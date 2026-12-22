@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 2: Trò chơi đoán số – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="01-bat-dau-voi-rust.html">← Chương 1: Bắt đầu với Rust</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="03-khai-niem-lap-trinh.html">Chương 3: Khái niệm lập trình phổ biến →</a></nav>
+<main data-chapter="c2">
+<h1 data-bid="b392"><strong>CHƯƠNG 2: LẬP TRÌNH TRÒ CHƠI ĐOÁN SỐ</strong></h1><p data-bid="b393"><em>(Programming a Guessing Game)</em></p><p data-bid="b394">Trong chương này, chúng ta sẽ bắt đầu thực hành Rust thông qua một dự án thực tế.</p><p data-bid="b395">Đây là chương giúp bạn làm quen với một số khái niệm phổ biến của Rust bằng cách áp dụng chúng vào một chương trình hoàn chỉnh.</p><p data-bid="b396">Bạn sẽ tìm hiểu về:</p><ul data-bid="b397">
+<li><code>let</code>: Khai báo biến.</li>
+<li><code>match</code>: Biểu thức đối sánh.</li>
+<li>Methods: Các phương thức.</li>
+<li>Associated Functions: Các hàm liên kết với kiểu dữ liệu.</li>
+<li>External Crates: Các thư viện bên ngoài.</li>
+<li>Và một số khái niệm khác.</li>
+</ul><p data-bid="b398">Trong những chương tiếp theo, chúng ta sẽ tìm hiểu sâu hơn về các khái niệm này. Còn trong chương này, mục tiêu chính là thực hành những kiến thức nền tảng.</p><p data-bid="b399">Chúng ta sẽ xây dựng một trò chơi lập trình kinh điển dành cho người mới bắt đầu: <strong>Trò chơi đoán số (Guessing Game)</strong>.</p><p data-bid="b400">Cách trò chơi hoạt động:</p><ol data-bid="b401">
+<li>Chương trình tạo ra một số nguyên ngẫu nhiên trong khoảng từ 1 đến 100.</li>
+<li>Chương trình yêu cầu người chơi nhập một số dự đoán.</li>
+<li>Sau khi người chơi nhập số, chương trình thông báo số dự đoán quá nhỏ hay quá lớn so với số bí mật.</li>
+<li>Nếu người chơi đoán chính xác, chương trình hiển thị thông báo chúc mừng và kết thúc.</li>
+</ol><h2 data-bid="b402"><strong>2.1. Thiết lập dự án mới (Setting Up a New Project)</strong></h2><p data-bid="b403">Để tạo dự án mới, hãy truy cập thư mục <code>projects</code> mà bạn đã tạo trong Chương 1.</p><p data-bid="b404">Sau đó, sử dụng Cargo để tạo dự án mới như sau:</p><pre data-bid="b405"><code>cargo new guessing_game
+cd guessing_game
+</code></pre><p data-bid="b406">Lệnh đầu tiên <code>cargo new</code> nhận tên dự án (<code>guessing_game</code>) làm đối số đầu tiên.</p><p data-bid="b407">Lệnh thứ hai chuyển thư mục làm việc hiện tại vào thư mục dự án vừa tạo.</p><p data-bid="b408">Hãy mở tệp <code>Cargo.toml</code> được tạo tự động:</p><p data-bid="b409">Tệp: Cargo.toml</p><pre data-bid="b410"><code>[package]
+name = "guessing_game"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+</code></pre><p data-bid="b411">Như đã tìm hiểu trong Chương 1, <code>cargo new</code> tự động tạo một chương trình <code>Hello, world!</code> cho bạn.</p><p data-bid="b412">Hãy mở tệp <code>src/main.rs</code> để kiểm tra:</p><p data-bid="b413">Tệp: src/main.rs</p><pre data-bid="b414"><code>fn main() {
+    println!("Hello, world!");
+}
+</code></pre><p data-bid="b415">Bây giờ, hãy biên dịch và chạy chương trình <code>Hello, world!</code> trong cùng một bước bằng lệnh <code>cargo run</code>:</p><pre data-bid="b416"><code>cargo run
+</code></pre><p data-bid="b417">Kết quả:</p><pre data-bid="b418"><code>Compiling guessing_game v0.1.0
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+Running `target/debug/guessing_game`
+Hello, world!
+</code></pre><p data-bid="b419">Lệnh <code>run</code> rất hữu ích khi bạn cần phát triển dự án theo từng bước nhỏ và liên tục kiểm tra kết quả của mỗi lần thay đổi.</p><p data-bid="b420">Đây chính là cách chúng ta sẽ làm việc trong quá trình xây dựng trò chơi này.</p><p data-bid="b421">Hãy mở lại tệp <code>src/main.rs</code>. Toàn bộ code của chúng ta sẽ được viết trong tệp này.</p><h2 data-bid="b422"><strong>2.2. Xử lý số dự đoán (Processing a Guess)</strong></h2><p data-bid="b423">Phần đầu tiên của chương trình trò chơi đoán số sẽ thực hiện những công việc sau:</p><ul data-bid="b424">
+<li>Yêu cầu người dùng nhập dữ liệu.</li>
+<li>Xử lý dữ liệu đầu vào.</li>
+<li>Kiểm tra xem dữ liệu nhập vào có đúng định dạng mong đợi hay không.</li>
+</ul><p data-bid="b425">Để bắt đầu, chúng ta sẽ cho phép người chơi nhập một số dự đoán.</p><p data-bid="b426">Hãy nhập đoạn code trong Listing 2-1 vào tệp <code>src/main.rs</code>.</p><p data-bid="b427">Tệp: src/main.rs</p><pre data-bid="b428"><code>use std::io;
+
+fn main() {
+    println!("Guess the number!");
+
+    println!("Please input your guess.");
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    println!("You guessed: {guess}");
+}
+</code></pre><p data-bid="b429">Listing 2-1: Đoạn code nhận số dự đoán từ người dùng và in giá trị đó ra màn hình.</p><p data-bid="b430">Đoạn code này chứa khá nhiều thông tin. Hãy cùng tìm hiểu từng dòng.</p><p data-bid="b431">Để nhận dữ liệu đầu vào từ người dùng và in kết quả ra màn hình, chúng ta cần đưa thư viện nhập/xuất dữ liệu <code>io</code> vào phạm vi sử dụng (Scope).</p><p data-bid="b432">Thư viện <code>io</code> thuộc thư viện chuẩn của Rust, có tên là <code>std</code>.</p><pre data-bid="b433"><code>use std::io;
+</code></pre><p data-bid="b434">Theo mặc định, Rust đưa một tập hợp các thành phần được định nghĩa trong thư viện chuẩn vào phạm vi sử dụng của mọi chương trình.</p><p data-bid="b435">Tập hợp này được gọi là <strong>Prelude</strong>.</p><p data-bid="b436">Bạn có thể xem toàn bộ các thành phần thuộc Prelude trong tài liệu thư viện chuẩn Rust.</p><p data-bid="b437">Nếu một kiểu dữ liệu mà bạn muốn sử dụng không nằm trong Prelude, bạn phải đưa nó vào phạm vi sử dụng một cách tường minh bằng câu lệnh <code>use</code>.</p><p data-bid="b438">Việc sử dụng thư viện <code>std::io</code> cung cấp cho bạn nhiều chức năng hữu ích, trong đó có khả năng nhận dữ liệu đầu vào từ người dùng.</p><p data-bid="b439">Như đã tìm hiểu trong Chương 1, hàm <code>main</code> là điểm bắt đầu thực thi của chương trình:</p><pre data-bid="b440"><code>fn main() {
+</code></pre><p data-bid="b441">Cú pháp <code>fn</code> dùng để khai báo một hàm mới.</p><p data-bid="b442">Cặp dấu ngoặc đơn <code>()</code> cho biết hàm không có tham số.</p><p data-bid="b443">Dấu ngoặc nhọn <code>{</code> đánh dấu điểm bắt đầu phần thân hàm.</p><p data-bid="b444">Như đã tìm hiểu trong Chương 1, <code>println!</code> là một Macro dùng để in chuỗi ký tự ra màn hình:</p><pre data-bid="b445"><code>println!("Guess the number!");
+
+println!("Please input your guess.");
+</code></pre><p data-bid="b446">Hai dòng code này hiển thị lời giới thiệu trò chơi và yêu cầu người dùng nhập dữ liệu.</p><h3 data-bid="b447"><strong>2.2.1. Lưu trữ giá trị bằng biến (Storing Values with Variables)</strong></h3><p data-bid="b448">Tiếp theo, chúng ta sẽ tạo một biến để lưu dữ liệu mà người dùng nhập vào:</p><pre data-bid="b449"><code>let mut guess = String::new();
+</code></pre><p data-bid="b450">Bây giờ, chương trình bắt đầu trở nên thú vị hơn!</p><p data-bid="b451">Mặc dù chỉ là một dòng code ngắn, nhưng có khá nhiều điều cần tìm hiểu.</p><p data-bid="b452">Chúng ta sử dụng câu lệnh <code>let</code> để tạo biến.</p><p data-bid="b453">Ví dụ:</p><pre data-bid="b454"><code>let apples = 5;
+</code></pre><p data-bid="b455">Dòng code này tạo một biến mới có tên <code>apples</code> và gán giá trị <code>5</code> cho biến đó.</p><p data-bid="b456">Trong Rust, biến mặc định là <strong>Immutable (không thể thay đổi)</strong>. Điều này có nghĩa là sau khi gán một giá trị cho biến, chúng ta không thể thay đổi giá trị đó.</p><p data-bid="b457">Chúng ta sẽ tìm hiểu kỹ hơn về khái niệm này trong mục 3.1 – Variables and Mutability của Chương 3.</p><p data-bid="b458">Để tạo một biến có thể thay đổi giá trị, chúng ta thêm từ khóa <code>mut</code> trước tên biến:</p><pre data-bid="b459"><code>let apples = 5;     // Immutable: không thể thay đổi
+let mut bananas = 5; // Mutable: có thể thay đổi
+</code></pre><p data-bid="b460"><strong>Lưu ý:</strong></p><p data-bid="b461">Cú pháp <code>//</code> bắt đầu một dòng chú thích (Comment). Chú thích tiếp tục cho đến hết dòng đó.</p><p data-bid="b462">Rust sẽ bỏ qua toàn bộ nội dung trong chú thích khi biên dịch chương trình.</p><p data-bid="b463">Chúng ta sẽ tìm hiểu chi tiết hơn về Comment trong Chương 3.</p><p data-bid="b464">Quay lại chương trình đoán số, bây giờ bạn đã hiểu rằng:</p><pre data-bid="b465"><code>let mut guess
+</code></pre><p data-bid="b466">Sẽ khai báo một biến có tên <code>guess</code> và cho phép thay đổi giá trị của biến đó.</p><p data-bid="b467">Dấu bằng (<code>=</code>) cho Rust biết rằng chúng ta muốn gán một giá trị cho biến.</p><p data-bid="b468">Ở phía bên phải dấu bằng là giá trị được gán cho <code>guess</code>, đó là kết quả trả về từ lời gọi hàm:</p><pre data-bid="b469"><code>String::new()
+</code></pre><p data-bid="b470"><code>String</code> là một kiểu dữ liệu chuỗi ký tự được cung cấp bởi thư viện chuẩn.</p><p data-bid="b471">Đây là một chuỗi có khả năng mở rộng kích thước và sử dụng mã hóa UTF-8.</p><p data-bid="b472">Cú pháp <code>::</code> trong <code>::new</code> cho biết <code>new</code> là một <strong>Associated Function (Hàm liên kết)</strong> của kiểu dữ liệu <code>String</code>.</p><p data-bid="b473">Associated Function là một hàm được triển khai trên một kiểu dữ liệu. Trong trường hợp này, kiểu dữ liệu đó là <code>String</code>.</p><p data-bid="b474">Hàm <code>new</code> tạo ra một chuỗi mới, ban đầu không chứa nội dung nào.</p><p data-bid="b475">Bạn sẽ bắt gặp hàm <code>new</code> ở nhiều kiểu dữ liệu khác nhau vì đây là một tên gọi phổ biến cho những hàm có nhiệm vụ tạo ra một giá trị mới.</p><p data-bid="b476">Tóm lại, toàn bộ dòng code:</p><pre data-bid="b477"><code>let mut guess = String::new();
+</code></pre><p data-bid="b478">Đã tạo một biến có thể thay đổi giá trị, hiện đang chứa một đối tượng <code>String</code> mới và rỗng.</p><h3 data-bid="b479"><strong>2.2.2. Nhận dữ liệu đầu vào từ người dùng (Receiving User Input)</strong></h3><p data-bid="b480">Hãy nhớ rằng chúng ta đã đưa chức năng nhập/xuất dữ liệu từ thư viện chuẩn vào phạm vi sử dụng bằng câu lệnh sau ở đầu chương trình:</p><pre data-bid="b481"><code>use std::io;
+</code></pre><p data-bid="b482">Bây giờ, chúng ta sẽ gọi hàm <code>stdin</code> từ module <code>io</code>. Hàm này cho phép chương trình xử lý dữ liệu đầu vào từ người dùng.</p><pre data-bid="b483"><code>io::stdin()
+</code></pre><p data-bid="b484">Nếu không import module <code>io</code> bằng câu lệnh <code>use std::io;</code> ở đầu chương trình, chúng ta vẫn có thể sử dụng hàm này bằng cách viết đầy đủ:</p><pre data-bid="b485"><code>std::io::stdin()
+</code></pre><p data-bid="b486">Hàm <code>stdin</code> trả về một đối tượng thuộc kiểu <code>std::io::Stdin</code>.</p><p data-bid="b487">Đây là kiểu dữ liệu đại diện cho một Handle (đối tượng tham chiếu quản lý truy cập) đến luồng nhập chuẩn (Standard Input) của Terminal.</p><p data-bid="b488">Tiếp theo, dòng code:</p><pre data-bid="b489"><code>.read_line(&amp;mut guess)
+</code></pre><p data-bid="b490">Gọi phương thức <code>read_line</code> trên đối tượng quản lý luồng nhập chuẩn để nhận dữ liệu từ người dùng.</p><p data-bid="b491">Chúng ta truyền <code>&amp;mut guess</code> làm đối số cho <code>read_line</code> nhằm chỉ định chuỗi mà phương thức này sẽ sử dụng để lưu dữ liệu đầu vào.</p><p data-bid="b492">Nhiệm vụ của <code>read_line</code> là lấy bất kỳ nội dung nào người dùng nhập vào Standard Input và nối nội dung đó vào chuỗi được cung cấp.</p><p data-bid="b493">Phương thức này không ghi đè nội dung hiện có của chuỗi mà nối thêm dữ liệu vào đó.</p><p data-bid="b494">Vì vậy, chúng ta truyền chuỗi làm đối số cho phương thức.</p><p data-bid="b495">Chuỗi được truyền vào phải có khả năng thay đổi (Mutable), vì phương thức cần thay đổi nội dung của chuỗi đó.</p><p data-bid="b496">Ký hiệu <code>&amp;</code> cho biết đối số được truyền vào là một <strong>Reference (Tham chiếu)</strong>.</p><p data-bid="b497">Reference cho phép nhiều phần khác nhau trong chương trình truy cập cùng một vùng dữ liệu mà không cần sao chép dữ liệu đó nhiều lần vào bộ nhớ.</p><p data-bid="b498">Reference là một tính năng khá phức tạp. Tuy nhiên, một trong những ưu điểm lớn của Rust là khả năng sử dụng Reference một cách an toàn và dễ dàng.</p><p data-bid="b499">Ở thời điểm hiện tại, bạn chưa cần hiểu tất cả chi tiết về Reference để hoàn thành chương trình này.</p><p data-bid="b500">Điều quan trọng cần nhớ là, giống như biến, Reference mặc định cũng không thể thay đổi dữ liệu mà nó tham chiếu.</p><p data-bid="b501">Do đó, chúng ta cần viết:</p><pre data-bid="b502"><code>&amp;mut guess
+</code></pre><p data-bid="b503">Thay vì:</p><pre data-bid="b504"><code>&amp;guess
+</code></pre><p data-bid="b505">Để tạo một Mutable Reference.</p><p data-bid="b506">Chúng ta sẽ giải thích chi tiết hơn về Reference trong Chương 4.</p><h3 data-bid="b507"><strong>2.2.3. Xử lý những lỗi có thể xảy ra bằng Result (Handling Potential Failure with </strong><code>Result</code><strong>)</strong></h3><p data-bid="b508">Chúng ta vẫn đang phân tích dòng code nhận dữ liệu đầu vào:</p><pre data-bid="b509"><code>io::stdin()
+    .read_line(&amp;mut guess)
+    .expect("Failed to read line");
+</code></pre><p data-bid="b510">Đây thực chất là một dòng lệnh logic duy nhất, mặc dù được trình bày trên nhiều dòng để dễ đọc.</p><p data-bid="b511">Chúng ta hoàn toàn có thể viết nó thành một dòng như sau:</p><pre data-bid="b512"><code>io::stdin().read_line(&amp;mut guess).expect("Failed to read line");
+</code></pre><p data-bid="b513">Tuy nhiên, một dòng code quá dài sẽ khó đọc.</p><p data-bid="b514">Vì vậy, khi gọi phương thức theo cú pháp <code>.method_name()</code>, việc xuống dòng và sử dụng khoảng trắng để chia nhỏ câu lệnh thường là một lựa chọn tốt.</p><p data-bid="b515">Bây giờ, hãy tìm hiểu chức năng của phần code này.</p><p data-bid="b516">Như đã đề cập, <code>read_line</code> đưa dữ liệu người dùng nhập vào chuỗi mà chúng ta truyền cho nó.</p><p data-bid="b517">Tuy nhiên, phương thức này còn trả về một giá trị thuộc kiểu <code>Result</code>.</p><p data-bid="b518"><code>Result</code> là một <strong>Enumeration (Kiểu liệt kê)</strong>, thường được gọi tắt là Enum.</p><p data-bid="b519">Enum là một kiểu dữ liệu có thể tồn tại ở một trong nhiều trạng thái khác nhau. Mỗi trạng thái có thể có của Enum được gọi là một Variant.</p><p data-bid="b520">Chúng ta sẽ tìm hiểu chi tiết về Enum trong Chương 6.</p><p data-bid="b521">Mục đích của kiểu <code>Result</code> là mã hóa thông tin liên quan đến việc xử lý lỗi.</p><p data-bid="b522"><code>Result</code> có hai Variant:</p><ul data-bid="b523">
+<li><code>Ok</code>: Cho biết thao tác đã thực hiện thành công và chứa giá trị được tạo ra sau khi thao tác hoàn tất.</li>
+<li><code>Err</code>: Cho biết thao tác đã thất bại và chứa thông tin về cách thức hoặc nguyên nhân xảy ra lỗi.</li>
+</ul><p data-bid="b524">Giá trị thuộc kiểu <code>Result</code>, giống như các kiểu dữ liệu khác, có những phương thức được định nghĩa trên nó.</p><p data-bid="b525">Một đối tượng <code>Result</code> có phương thức <code>expect</code> mà chúng ta có thể gọi.</p><p data-bid="b526">Nếu đối tượng <code>Result</code> chứa giá trị <code>Err</code>, phương thức <code>expect</code> sẽ khiến chương trình dừng lại (Crash) và hiển thị thông báo mà chúng ta truyền vào <code>expect</code> làm đối số.</p><p data-bid="b527">Nếu phương thức <code>read_line</code> trả về <code>Err</code>, nguyên nhân có thể đến từ một lỗi phát sinh trong hệ điều hành bên dưới.</p><p data-bid="b528">Ngược lại, nếu đối tượng <code>Result</code> chứa giá trị <code>Ok</code>, phương thức <code>expect</code> sẽ lấy giá trị mà <code>Ok</code> đang chứa và trả trực tiếp giá trị đó về cho chúng ta sử dụng.</p><p data-bid="b529">Trong trường hợp này, giá trị được trả về là số byte của dữ liệu người dùng đã nhập.</p><p data-bid="b530">Nếu không gọi <code>expect</code>, chương trình vẫn có thể biên dịch, nhưng bạn sẽ nhận được cảnh báo:</p><pre data-bid="b531"><code>warning: unused `Result` that must be used
+  --&gt; src/main.rs:10:5
+   |
+10 |     io::stdin().read_line(&amp;mut guess);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+</code></pre><p data-bid="b532">Rust cảnh báo rằng bạn chưa sử dụng giá trị <code>Result</code> được trả về từ <code>read_line</code>.</p><p data-bid="b533">Điều này cho thấy chương trình chưa xử lý một lỗi có thể xảy ra.</p><p data-bid="b534">Cách đúng để loại bỏ cảnh báo là thực sự viết code xử lý lỗi.</p><p data-bid="b535">Tuy nhiên, trong ví dụ này, chúng ta chỉ muốn chương trình dừng lại khi xảy ra sự cố. Vì vậy, có thể sử dụng <code>expect</code>.</p><p data-bid="b536">Chúng ta sẽ tìm hiểu cách phục hồi và xử lý lỗi một cách đầy đủ hơn trong Chương 9.</p><h3 data-bid="b537"><strong>2.2.4. In giá trị bằng Placeholder của println! (Printing Values with </strong><code>println!</code><strong> Placeholders)</strong></h3><p data-bid="b538">Ngoài dấu ngoặc nhọn đóng của hàm, chỉ còn một dòng code nữa cần phân tích:</p><pre data-bid="b539"><code>println!("You guessed: {guess}");
+</code></pre><p data-bid="b540">Dòng code này in chuỗi ký tự đang chứa dữ liệu người dùng vừa nhập ra màn hình.</p><p data-bid="b541">Cặp dấu ngoặc nhọn <code>{}</code> được sử dụng làm <strong>Placeholder (Vị trí giữ chỗ)</strong>.</p><p data-bid="b542">Bạn có thể hình dung <code>{}</code> giống như một chiếc kẹp nhỏ dùng để giữ một giá trị tại vị trí tương ứng trong chuỗi.</p><p data-bid="b543">Khi muốn in giá trị của một biến, bạn có thể đặt tên biến bên trong cặp dấu ngoặc nhọn.</p><p data-bid="b544">Khi muốn in kết quả của một biểu thức, hãy đặt cặp dấu ngoặc nhọn rỗng trong chuỗi định dạng, sau đó truyền danh sách các biểu thức cần in vào phía sau chuỗi, phân tách bằng dấu phẩy.</p><p data-bid="b545">Các biểu thức sẽ được đưa vào những Placeholder rỗng theo đúng thứ tự xuất hiện.</p><p data-bid="b546">Ví dụ, để in giá trị của một biến và kết quả của một biểu thức trong cùng một lời gọi <code>println!</code>, chúng ta có thể viết:</p><pre data-bid="b547"><code>fn main() {
+    let x = 5;
+    let y = 10;
+
+    println!("x = {x} and y + 2 = {}", y + 2);
+}
+</code></pre><p data-bid="b548">Kết quả:</p><pre data-bid="b549"><code>x = 5 and y + 2 = 12
+</code></pre><h3 data-bid="b550"><strong>2.2.5. Kiểm tra phần đầu tiên của chương trình (Testing the First Part)</strong></h3><p data-bid="b551">Bây giờ, hãy chạy thử phần đầu tiên của trò chơi đoán số bằng lệnh:</p><pre data-bid="b552"><code>cargo run
+</code></pre><p data-bid="b553">Kết quả:</p><pre data-bid="b554"><code>Guess the number!
+Please input your guess.
+6
+You guessed: 6
+</code></pre><p data-bid="b555">Tại thời điểm này, phần đầu tiên của trò chơi đã hoàn thành.</p><p data-bid="b556">Chúng ta đã có thể nhận dữ liệu từ bàn phím và in dữ liệu đó ra màn hình.</p><h2 data-bid="b557"><strong>2.3. Tạo số bí mật (Generating a Secret Number)</strong></h2><p data-bid="b558">Tiếp theo, chúng ta cần tạo một số bí mật để người chơi tìm cách đoán chính xác.</p><p data-bid="b559">Số bí mật phải thay đổi sau mỗi lần chơi để trò chơi luôn thú vị, kể cả khi người chơi chơi nhiều lần.</p><p data-bid="b560">Chúng ta sẽ sử dụng một số ngẫu nhiên trong khoảng từ 1 đến 100 để trò chơi không quá khó.</p><p data-bid="b561">Rust hiện không cung cấp chức năng tạo số ngẫu nhiên trong thư viện chuẩn.</p><p data-bid="b562">Tuy nhiên, nhóm Rust có cung cấp một crate tên là <code>rand</code>, chứa chức năng tạo số ngẫu nhiên.</p><h3 data-bid="b563"><strong>2.3.1. Mở rộng chức năng bằng Crate (Increasing Functionality with a Crate)</strong></h3><p data-bid="b564">Hãy nhớ rằng một crate là tập hợp các tệp mã nguồn Rust.</p><p data-bid="b565">Dự án chúng ta đang xây dựng là một <strong>Binary Crate (Crate nhị phân)</strong>, tức là một chương trình có thể thực thi.</p><p data-bid="b566">Trong khi đó, crate <code>rand</code> là một <strong>Library Crate (Crate thư viện)</strong>, chứa code được thiết kế để các chương trình khác sử dụng và bản thân nó không thể chạy độc lập như một chương trình thực thi.</p><p data-bid="b567">Đây chính là điểm mà Cargo thể hiện rõ thế mạnh trong việc quản lý các crate bên ngoài.</p><p data-bid="b568">Trước khi có thể viết code sử dụng <code>rand</code>, chúng ta cần chỉnh sửa tệp <code>Cargo.toml</code> để khai báo crate này như một dependency.</p><p data-bid="b569">Hãy mở tệp và thêm dòng sau bên dưới section <code>[dependencies]</code>.</p><p data-bid="b570"><strong>Lưu ý:</strong> Hãy khai báo chính xác phiên bản <code>rand</code> như ví dụ dưới đây để các đoạn code trong hướng dẫn này hoạt động đúng.</p><p data-bid="b571">Tệp: Cargo.toml</p><pre data-bid="b572"><code>[dependencies]
+rand = "0.10.1"
+</code></pre><p data-bid="b573">Trong tệp <code>Cargo.toml</code>, tất cả nội dung nằm sau một tiêu đề section đều thuộc section đó cho đến khi xuất hiện một section mới.</p><p data-bid="b574">Trong section <code>[dependencies]</code>, bạn khai báo những crate bên ngoài mà dự án phụ thuộc vào và phiên bản mà bạn yêu cầu sử dụng.</p><p data-bid="b575">Trong trường hợp này, chúng ta khai báo crate <code>rand</code> với bộ chỉ định phiên bản ngữ nghĩa (Semantic Versioning), viết tắt là SemVer:</p><pre data-bid="b576"><code>rand = "0.10.1"
+</code></pre><p data-bid="b577">Cargo hiểu Semantic Versioning, một tiêu chuẩn được sử dụng để biểu diễn số phiên bản phần mềm.</p><p data-bid="b578">Thực tế, ký hiệu <code>"0.10.1"</code> là cách viết rút gọn của:</p><pre data-bid="b579"><code>rand = "^0.10.1"
+</code></pre><p data-bid="b580">Điều này có nghĩa là Cargo có thể sử dụng bất kỳ phiên bản nào thỏa mãn:</p><ul data-bid="b581">
+<li>Lớn hơn hoặc bằng <code>0.10.1</code>.</li>
+<li>Nhỏ hơn <code>0.11.0</code>.</li>
+</ul><p data-bid="b582">Cargo xem những phiên bản này có API công khai tương thích với phiên bản <code>0.10.1</code>.</p><p data-bid="b583">Quy định này đảm bảo Cargo có thể lấy phiên bản bản vá (Patch Release) mới nhất mà vẫn tương thích với code trong chương này.</p><p data-bid="b584">Các phiên bản từ <code>0.11.0</code> trở lên không được đảm bảo có cùng API với những ví dụ tiếp theo.</p><p data-bid="b585">Bây giờ, không cần thay đổi bất kỳ code nào, hãy chạy lệnh sau để biên dịch dự án.</p><pre data-bid="b586"><code>cargo build
+</code></pre><p data-bid="b587">Kết quả minh họa:</p><pre data-bid="b588"><code>Updating crates.io index
+Locking 8 packages to latest compatible versions
+Downloaded rand_core v0.10.1
+Downloaded chacha20 v0.10.1
+Downloaded rand v0.10.1
+Downloaded 3 crates
+Compiling libc
+Compiling rand_core
+Compiling getrandom
+Compiling cfg-if
+Compiling chacha20
+Compiling rand
+Compiling guessing_game
+Finished `dev` profile
+</code></pre><p data-bid="b589">Listing 2-2: Kết quả chạy <code>cargo build</code> sau khi thêm crate <code>rand</code> làm dependency.</p><p data-bid="b590">Bạn có thể thấy các số phiên bản và các dòng thông báo khác nhau tùy theo hệ điều hành và môi trường của mình.</p><p data-bid="b591">Các phiên bản khác nhau vẫn có thể tương thích với code nhờ cơ chế Semantic Versioning.</p><p data-bid="b592">Khi chúng ta khai báo một dependency bên ngoài, Cargo sẽ lấy các phiên bản mới nhất của những package mà dependency đó cần từ Registry.</p><p data-bid="b593">Registry này là một bản sao dữ liệu từ <strong>Crates.io</strong>.</p><p data-bid="b594">Crates.io là nơi cộng đồng Rust đăng tải các dự án Rust mã nguồn mở để những người khác có thể sử dụng.</p><p data-bid="b595">Sau khi cập nhật Registry, Cargo kiểm tra section <code>[dependencies]</code> và tải xuống những crate được liệt kê nhưng chưa có trên máy tính.</p><p data-bid="b596">Trong trường hợp này, mặc dù chúng ta chỉ khai báo <code>rand</code> làm dependency, Cargo cũng tự động tải thêm các crate mà <code>rand</code> cần để hoạt động.</p><p data-bid="b597">Sau khi tải xuống, Rust sẽ biên dịch các crate đó, sau đó biên dịch dự án của chúng ta với những dependency đã sẵn sàng.</p><p data-bid="b598">Nếu bạn chạy lại <code>cargo build</code> ngay lập tức mà không thay đổi bất kỳ thứ gì, kết quả sẽ không có nhiều thông tin ngoài dòng <code>Finished</code>.</p><p data-bid="b599">Nguyên nhân là:</p><ul data-bid="b600">
+<li>Cargo biết các dependency đã được tải xuống và biên dịch.</li>
+<li>Bạn chưa thay đổi thông tin dependency trong <code>Cargo.toml</code>.</li>
+<li>Code của dự án cũng chưa thay đổi.</li>
+</ul><p data-bid="b601">Vì vậy, Cargo không cần thực hiện lại các bước biên dịch và sẽ kết thúc ngay.</p><p data-bid="b602">Nếu bạn mở tệp <code>src/main.rs</code>, thực hiện một thay đổi nhỏ, lưu lại rồi chạy <code>cargo build</code>, bạn sẽ chỉ thấy hai dòng tương tự:</p><pre data-bid="b603"><code>Compiling guessing_game v0.1.0
+Finished `dev` profile
+</code></pre><p data-bid="b604">Điều này cho thấy Cargo chỉ cập nhật quá trình build dựa trên thay đổi nhỏ trong tệp <code>src/main.rs</code>.</p><p data-bid="b605">Các dependency không thay đổi, vì vậy Cargo có thể sử dụng lại những gì đã tải xuống và biên dịch trước đó.</p><h4 data-bid="b606"><strong>Đảm bảo quá trình Build có thể tái lập (Ensuring Reproducible Builds)</strong></h4><p data-bid="b607">Cargo có một cơ chế đảm bảo rằng bạn hoặc bất kỳ ai khác đều có thể tạo lại cùng một kết quả build khi biên dịch code.</p><p data-bid="b608">Cụ thể, Cargo chỉ sử dụng những phiên bản dependency đã được xác định cho dự án, trừ khi bạn yêu cầu cập nhật.</p><p data-bid="b609">Ví dụ:</p><p data-bid="b610">Giả sử tuần tới crate <code>rand</code> phát hành phiên bản <code>0.10.2</code>.</p><p data-bid="b611">Phiên bản mới này có thể chứa một bản sửa lỗi quan trọng, nhưng đồng thời cũng vô tình xuất hiện một lỗi hồi quy (Regression) khiến chương trình của bạn không còn hoạt động đúng.</p><p data-bid="b612">Để xử lý vấn đề này, Rust/Cargo tạo tệp <code>Cargo.lock</code> ngay lần đầu tiên bạn chạy:</p><pre data-bid="b613"><code>cargo build
+</code></pre><p data-bid="b614">Vì vậy, hiện tại chúng ta đã có tệp <code>Cargo.lock</code> trong thư mục <code>guessing_game</code>.</p><p data-bid="b615">Khi biên dịch dự án lần đầu, Cargo sẽ xác định tất cả phiên bản dependency phù hợp với những điều kiện đã khai báo, sau đó ghi các phiên bản đó vào <code>Cargo.lock</code>.</p><p data-bid="b616">Trong những lần build tiếp theo, Cargo kiểm tra xem tệp <code>Cargo.lock</code> có tồn tại hay không.</p><p data-bid="b617">Nếu có, Cargo sẽ sử dụng các phiên bản được ghi trong tệp này thay vì phải tính toán lại toàn bộ quá trình lựa chọn phiên bản.</p><p data-bid="b618">Điều này giúp Cargo tự động đảm bảo tính tái lập của quá trình build.</p><p data-bid="b619">Nói cách khác, nhờ <code>Cargo.lock</code>, dự án của bạn sẽ tiếp tục sử dụng phiên bản <code>0.10.1</code> cho đến khi bạn chủ động yêu cầu nâng cấp.</p><p data-bid="b620">Vì <code>Cargo.lock</code> đóng vai trò quan trọng trong việc đảm bảo quá trình build có thể tái lập, tệp này thường được đưa vào hệ thống quản lý phiên bản cùng với những tệp code khác của dự án.</p><h4 data-bid="b621"><strong>Cập nhật Crate lên phiên bản mới (Updating a Crate to Get a New Version)</strong></h4><p data-bid="b622">Khi thực sự muốn cập nhật một crate, Cargo cung cấp lệnh:</p><pre data-bid="b623"><code>cargo update
+</code></pre><p data-bid="b624">Lệnh này bỏ qua những phiên bản đang được khóa trong <code>Cargo.lock</code> và tìm các phiên bản mới nhất thỏa mãn điều kiện được khai báo trong <code>Cargo.toml</code>.</p><p data-bid="b625">Sau đó, Cargo ghi các phiên bản mới vào <code>Cargo.lock</code>.</p><p data-bid="b626">Theo mặc định, Cargo chỉ tìm những phiên bản lớn hơn <code>0.10.1</code> và nhỏ hơn <code>0.11.0</code>.</p><p data-bid="b627">Ví dụ, giả sử crate <code>rand</code> phát hành thêm hai phiên bản:</p><ul data-bid="b628">
+<li><code>0.10.2</code></li>
+<li><code>0.999.0</code></li>
+</ul><p data-bid="b629">Khi chạy <code>cargo update</code>, bạn có thể nhận được kết quả:</p><pre data-bid="b630"><code>Updating crates.io index
+Locking 1 package to latest compatible version
+Updating rand v0.10.1 -&gt; v0.10.2
+</code></pre><p data-bid="b631">Cargo bỏ qua phiên bản <code>0.999.0</code> vì phiên bản này không thỏa mãn điều kiện đã khai báo trong <code>Cargo.toml</code>.</p><p data-bid="b632">Lúc này, bạn cũng sẽ thấy tệp <code>Cargo.lock</code> được cập nhật để ghi nhận phiên bản <code>rand</code> mới là <code>0.10.2</code>.</p><p data-bid="b633">Nếu muốn sử dụng phiên bản <code>rand</code> là <code>0.999.0</code> hoặc bất kỳ phiên bản nào thuộc dòng <code>0.999.x</code>, bạn cần sửa <code>Cargo.toml</code> như sau.</p><p data-bid="b634"><strong>Không thực hiện thay đổi này trong lúc thực hành chương này</strong>, vì các ví dụ tiếp theo giả định bạn đang sử dụng <code>rand</code> phiên bản <code>0.10</code>.</p><pre data-bid="b635"><code>[dependencies]
+rand = "0.999.0"
+</code></pre><p data-bid="b636">Lần tiếp theo bạn chạy <code>cargo build</code>, Cargo sẽ cập nhật Registry các crate hiện có và đánh giá lại yêu cầu phiên bản <code>rand</code> theo phiên bản mới mà bạn đã khai báo.</p><p data-bid="b637">Cargo và hệ sinh thái của nó còn rất nhiều nội dung đáng tìm hiểu. Chúng ta sẽ thảo luận chi tiết hơn trong Chương 14.</p><p data-bid="b638">Ở thời điểm hiện tại, bạn chỉ cần hiểu rằng Cargo giúp việc tái sử dụng thư viện trở nên rất dễ dàng.</p><p data-bid="b639">Nhờ đó, các lập trình viên Rust có thể xây dựng những dự án nhỏ hơn bằng cách kết hợp nhiều package khác nhau.</p><h3 data-bid="b640"><strong>2.3.2. Tạo số ngẫu nhiên (Generating a Random Number)</strong></h3><p data-bid="b641">Bây giờ, hãy bắt đầu sử dụng <code>rand</code> để tạo số mà người chơi cần đoán.</p><p data-bid="b642">Bước tiếp theo là cập nhật tệp <code>src/main.rs</code> như Listing 2-3.</p><p data-bid="b643">Tệp: src/main.rs</p><pre data-bid="b644"><code>use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    println!("The secret number is: {secret_number}");
+
+    println!("Please input your guess.");
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    println!("You guessed: {guess}");
+}
+</code></pre><p data-bid="b645">Listing 2-3: Bổ sung code tạo một số ngẫu nhiên.</p><p data-bid="b646">Đầu tiên, chúng ta thêm dòng:</p><pre data-bid="b647"><code>use rand::prelude::*;
+</code></pre><p data-bid="b648">Module <code>prelude</code> chứa những thành phần được sử dụng phổ biến nhất của crate <code>rand</code>.</p><p data-bid="b649">Câu lệnh <code>use</code> giúp những thành phần này có thể được sử dụng trong phạm vi của chương trình.</p><p data-bid="b650">Tiếp theo, chúng ta thêm hai dòng code vào giữa chương trình.</p><p data-bid="b651">Dòng đầu tiên gọi hàm:</p><pre data-bid="b652"><code>rand::rng()
+</code></pre><p data-bid="b653">Hàm này cung cấp một bộ tạo số ngẫu nhiên (Random Number Generator) mà chúng ta sẽ sử dụng.</p><p data-bid="b654">Đây là bộ tạo số ngẫu nhiên:</p><ul data-bid="b655">
+<li>Có phạm vi cục bộ trong luồng thực thi hiện tại (Current Thread).</li>
+<li>Được khởi tạo giá trị ban đầu (Seed) bởi hệ điều hành.</li>
+</ul><p data-bid="b656">Sau đó, chúng ta gọi phương thức <code>random_range</code> trên bộ tạo số ngẫu nhiên:</p><pre data-bid="b657"><code>.random_range(1..=100)
+</code></pre><p data-bid="b658">Phương thức này được định nghĩa bởi Trait <code>RngExt</code>, thuộc module <code>rand::prelude</code> mà chúng ta đã đưa vào phạm vi sử dụng bằng câu lệnh:</p><pre data-bid="b659"><code>use rand::prelude::*;
+</code></pre><p data-bid="b660">Phương thức <code>random_range</code> nhận một biểu thức phạm vi (Range Expression) làm đối số và tạo ra một số ngẫu nhiên nằm trong phạm vi đó.</p><p data-bid="b661">Trong ví dụ này, chúng ta sử dụng cú pháp:</p><pre data-bid="b662"><code>start..=end
+</code></pre><p data-bid="b663">Đây là một phạm vi bao gồm cả giá trị bắt đầu và giá trị kết thúc.</p><p data-bid="b664">Vì vậy, chúng ta cần viết:</p><pre data-bid="b665"><code>1..=100
+</code></pre><p data-bid="b666">Để yêu cầu chương trình tạo một số ngẫu nhiên từ 1 đến 100, bao gồm cả hai giá trị 1 và 100.</p><p data-bid="b667"><strong>Lưu ý:</strong></p><p data-bid="b668">Bạn sẽ không thể tự biết ngay cần đưa thành phần nào vào phạm vi sử dụng hoặc cần gọi phương thức và hàm nào từ một crate.</p><p data-bid="b669">Vì vậy, mỗi crate đều có tài liệu hướng dẫn cách sử dụng.</p><p data-bid="b670">Một tính năng hữu ích khác của Cargo là lệnh:</p><pre data-bid="b671"><code>cargo doc --open
+</code></pre><p data-bid="b672">Lệnh này sẽ tạo tài liệu cục bộ cho tất cả dependency của dự án và mở tài liệu trong trình duyệt.</p><p data-bid="b673">Ví dụ, nếu muốn tìm hiểu thêm về những chức năng khác của crate <code>rand</code>, hãy chạy:</p><pre data-bid="b674"><code>cargo doc --open
+</code></pre><p data-bid="b675">Sau đó, chọn <code>rand</code> trong thanh điều hướng bên trái.</p><p data-bid="b676">Dòng code mới thứ hai có nhiệm vụ in số bí mật ra màn hình:</p><pre data-bid="b677"><code>println!("The secret number is: {secret_number}");
+</code></pre><p data-bid="b678">Điều này hữu ích trong quá trình phát triển chương trình vì giúp chúng ta kiểm tra kết quả.</p><p data-bid="b679">Tuy nhiên, chúng ta sẽ xóa dòng code này trong phiên bản cuối cùng.</p><p data-bid="b680">Sẽ chẳng còn gì thú vị nếu chương trình tiết lộ đáp án ngay khi trò chơi bắt đầu!</p><p data-bid="b681">Bây giờ, hãy chạy chương trình một vài lần:</p><pre data-bid="b682"><code>cargo run
+</code></pre><p data-bid="b683">Kết quả lần thứ nhất:</p><pre data-bid="b684"><code>Guess the number!
+The secret number is: 7
+Please input your guess.
+4
+You guessed: 4
+</code></pre><p data-bid="b685">Kết quả lần thứ hai:</p><pre data-bid="b686"><code>Guess the number!
+The secret number is: 83
+Please input your guess.
+5
+You guessed: 5
+</code></pre><p data-bid="b687">Bạn sẽ nhận được những số ngẫu nhiên khác nhau sau mỗi lần chạy, và tất cả đều nằm trong khoảng từ 1 đến 100.</p><p data-bid="b688">Nếu nhận được cảnh báo, bạn có thể tạm thời bỏ qua chúng.</p><p data-bid="b689">Nếu gặp lỗi, hãy kiểm tra xem trong <code>Cargo.toml</code> bạn đã khai báo đúng hay chưa:</p><pre data-bid="b690"><code>rand = "0.10.1"
+</code></pre><p data-bid="b691">Vì các phiên bản <code>rand</code> trong tương lai có thể thay đổi API, nhưng các phiên bản thuộc dòng <code>0.10</code> đều có thể sử dụng với code trong chương này.</p><h2 data-bid="b692"><strong>2.4. So sánh số dự đoán với số bí mật (Comparing the Guess to the Secret Number)</strong></h2><p data-bid="b693">Bây giờ, chúng ta đã có dữ liệu đầu vào từ người dùng và một số ngẫu nhiên.</p><p data-bid="b694">Bước tiếp theo là so sánh hai giá trị này.</p><p data-bid="b695">Phần code được trình bày trong Listing 2-4.</p><p data-bid="b696"><strong>Lưu ý:</strong> Code này chưa thể biên dịch thành công. Chúng ta sẽ giải thích nguyên nhân ngay sau đây.</p><p data-bid="b697">Tệp: src/main.rs</p><pre data-bid="b698"><code>use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    println!("The secret number is: {secret_number}");
+
+    println!("Please input your guess.");
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    println!("You guessed: {guess}");
+
+    match guess.cmp(&amp;secret_number) {
+        Ordering::Less =&gt; println!("Too small!"),
+        Ordering::Greater =&gt; println!("Too big!"),
+        Ordering::Equal =&gt; println!("You win!"),
+    }
+}
+</code></pre><p data-bid="b699">Listing 2-4: Xử lý những kết quả có thể xảy ra khi so sánh hai giá trị.</p><p data-bid="b700">Đầu tiên, chúng ta thêm một câu lệnh <code>use</code>:</p><pre data-bid="b701"><code>use std::cmp::Ordering;
+</code></pre><p data-bid="b702">Câu lệnh này đưa kiểu dữ liệu <code>std::cmp::Ordering</code> từ thư viện chuẩn vào phạm vi sử dụng.</p><p data-bid="b703"><code>Ordering</code> cũng là một Enum và có ba Variant:</p><ul data-bid="b704">
+<li><code>Less</code>: Giá trị thứ nhất nhỏ hơn giá trị thứ hai.</li>
+<li><code>Greater</code>: Giá trị thứ nhất lớn hơn giá trị thứ hai.</li>
+<li><code>Equal</code>: Hai giá trị bằng nhau.</li>
+</ul><p data-bid="b705">Đây là ba kết quả có thể xảy ra khi so sánh hai giá trị.</p><p data-bid="b706">Tiếp theo, chúng ta thêm năm dòng code ở cuối chương trình để sử dụng kiểu <code>Ordering</code>.</p><p data-bid="b707">Phương thức <code>cmp</code> thực hiện so sánh hai giá trị và có thể được gọi trên bất kỳ kiểu dữ liệu nào hỗ trợ so sánh.</p><p data-bid="b708">Phương thức này nhận một Reference đến giá trị mà bạn muốn so sánh.</p><p data-bid="b709">Trong trường hợp này, chúng ta so sánh <code>guess</code> với <code>secret_number</code>.</p><p data-bid="b710">Sau đó, phương thức trả về một Variant của Enum <code>Ordering</code> mà chúng ta đã đưa vào phạm vi sử dụng bằng câu lệnh <code>use</code>.</p><p data-bid="b711">Chúng ta sử dụng biểu thức <code>match</code> để quyết định chương trình cần thực hiện hành động nào tiếp theo, dựa trên Variant của <code>Ordering</code> được trả về từ lời gọi <code>cmp</code>.</p><h3 data-bid="b712"><strong>Biểu thức Match hoạt động như thế nào?</strong></h3><p data-bid="b713">Một biểu thức <code>match</code> được cấu thành từ nhiều <strong>Arm (nhánh xử lý)</strong>.</p><p data-bid="b714">Mỗi Arm bao gồm:</p><ul data-bid="b715">
+<li>Một Pattern (Mẫu) dùng để đối chiếu với giá trị đầu vào.</li>
+<li>Đoạn code sẽ được thực thi nếu giá trị đầu vào khớp với Pattern đó.</li>
+</ul><p data-bid="b716">Rust lấy giá trị được truyền vào <code>match</code>, sau đó lần lượt kiểm tra với Pattern của từng Arm.</p><p data-bid="b717">Pattern và cấu trúc <code>match</code> là những tính năng mạnh mẽ của Rust.</p><p data-bid="b718">Chúng cho phép bạn biểu diễn nhiều tình huống khác nhau mà chương trình có thể gặp phải, đồng thời giúp đảm bảo rằng bạn đã xử lý đầy đủ những trường hợp cần thiết.</p><p data-bid="b719">Chúng ta sẽ tìm hiểu chi tiết hơn về Enum trong Chương 6 và Pattern trong Chương 19.</p><p data-bid="b720">Hãy xem một ví dụ cụ thể với biểu thức <code>match</code> trong chương trình này.</p><p data-bid="b721">Giả sử:</p><ul data-bid="b722">
+<li>Người dùng dự đoán số <code>50</code>.</li>
+<li>Số bí mật được tạo ngẫu nhiên là <code>38</code>.</li>
+</ul><p data-bid="b723">Khi chương trình so sánh <code>50</code> với <code>38</code>, phương thức <code>cmp</code> trả về:</p><pre data-bid="b724"><code>Ordering::Greater
+</code></pre><p data-bid="b725">Vì <code>50</code> lớn hơn <code>38</code>.</p><p data-bid="b726">Biểu thức <code>match</code> nhận giá trị <code>Ordering::Greater</code> và bắt đầu kiểm tra từng Pattern.</p><p data-bid="b727">Đầu tiên, nó kiểm tra Pattern:</p><pre data-bid="b728"><code>Ordering::Less
+</code></pre><p data-bid="b729">Vì giá trị thực tế là <code>Ordering::Greater</code>, nên không khớp.</p><p data-bid="b730">Do đó, Rust bỏ qua đoạn code trong Arm đầu tiên và chuyển sang Arm tiếp theo.</p><p data-bid="b731">Pattern tiếp theo là:</p><pre data-bid="b732"><code>Ordering::Greater
+</code></pre><p data-bid="b733">Lần này, giá trị khớp với Pattern.</p><p data-bid="b734">Vì vậy, đoạn code tương ứng sẽ được thực thi và in thông báo:</p><pre data-bid="b735"><code>Too big!
+</code></pre><p data-bid="b736">Biểu thức <code>match</code> kết thúc ngay sau khi tìm thấy kết quả khớp đầu tiên.</p><p data-bid="b737">Do đó, trong trường hợp này, nó không tiếp tục kiểm tra Arm cuối cùng.</p><h3 data-bid="b738"><strong>Lỗi biên dịch do không tương thích kiểu dữ liệu</strong></h3><p data-bid="b739">Code trong Listing 2-4 vẫn chưa thể biên dịch thành công.</p><p data-bid="b740">Hãy thử chạy:</p><pre data-bid="b741"><code>cargo build
+</code></pre><p data-bid="b742">Bạn sẽ nhận được lỗi tương tự:</p><pre data-bid="b743"><code>error[E0308]: mismatched types
+
+match guess.cmp(&amp;secret_number) {
+                ^^^^^^^^^^^^^^ expected `&amp;String`,
+                                found `&amp;{integer}`
+
+error: could not compile `guessing_game`
+</code></pre><p data-bid="b744">Nội dung cốt lõi của lỗi cho biết:</p><p data-bid="b745"><strong>Các kiểu dữ liệu không khớp nhau (Mismatched Types).</strong></p><p data-bid="b746">Rust có hệ thống kiểu dữ liệu tĩnh mạnh mẽ (Strong, Static Type System).</p><p data-bid="b747">Tuy nhiên, Rust cũng hỗ trợ suy luận kiểu dữ liệu (Type Inference).</p><p data-bid="b748">Ví dụ, khi chúng ta viết:</p><pre data-bid="b749"><code>let mut guess = String::new();
+</code></pre><p data-bid="b750">Rust có thể tự suy luận rằng <code>guess</code> phải có kiểu <code>String</code>, vì vậy chúng ta không cần khai báo kiểu dữ liệu một cách tường minh.</p><p data-bid="b751">Trong khi đó, <code>secret_number</code> lại là một giá trị số.</p><p data-bid="b752">Rust có một số kiểu số có thể biểu diễn giá trị từ 1 đến 100, chẳng hạn:</p><ul data-bid="b753">
+<li><code>i32</code>: Số nguyên có dấu 32 bit.</li>
+<li><code>u32</code>: Số nguyên không dấu 32 bit.</li>
+<li><code>i64</code>: Số nguyên có dấu 64 bit.</li>
+<li>Và một số kiểu khác.</li>
+</ul><p data-bid="b754">Nếu không có thông tin bổ sung, Rust mặc định sử dụng <code>i32</code> cho các số nguyên.</p><p data-bid="b755">Vì vậy, <code>secret_number</code> hiện có kiểu <code>i32</code>, trừ khi có thông tin kiểu dữ liệu khác khiến Rust suy luận ra một kiểu số khác.</p><p data-bid="b756">Nguyên nhân gây ra lỗi là Rust không thể trực tiếp so sánh một chuỗi (<code>String</code>) với một giá trị số.</p><p data-bid="b757">Cuối cùng, điều chúng ta cần làm là chuyển đổi <code>String</code> nhận được từ người dùng thành một kiểu số để có thể so sánh về mặt số học với số bí mật.</p><p data-bid="b758">Hãy thêm dòng code sau vào phần thân hàm <code>main</code>:</p><p data-bid="b759">Tệp: src/main.rs</p><pre data-bid="b760"><code>let guess: u32 = guess.trim().parse().expect("Please type a number!");
+</code></pre><p data-bid="b761">Toàn bộ phần code liên quan:</p><pre data-bid="b762"><code>let mut guess = String::new();
+
+io::stdin()
+    .read_line(&amp;mut guess)
+    .expect("Failed to read line");
+
+let guess: u32 = guess.trim().parse().expect("Please type a number!");
+
+println!("You guessed: {guess}");
+
+match guess.cmp(&amp;secret_number) {
+    Ordering::Less =&gt; println!("Too small!"),
+    Ordering::Greater =&gt; println!("Too big!"),
+    Ordering::Equal =&gt; println!("You win!"),
+}
+</code></pre><p data-bid="b763">Hãy cùng phân tích dòng code mới:</p><pre data-bid="b764"><code>let guess: u32 = guess.trim().parse().expect("Please type a number!");
+</code></pre><p data-bid="b765">Chúng ta tạo một biến có tên <code>guess</code>.</p><p data-bid="b766">Nhưng chẳng phải chương trình đã có một biến tên <code>guess</code> rồi sao?</p><p data-bid="b767">Đúng vậy!</p><p data-bid="b768">Tuy nhiên, Rust cho phép chúng ta sử dụng một tính năng gọi là <strong>Shadowing (Che khuất biến)</strong> để thay thế giá trị và kiểu dữ liệu của biến trước đó bằng một biến mới có cùng tên.</p><p data-bid="b769">Shadowing cho phép chúng ta tái sử dụng tên biến <code>guess</code>, thay vì phải tạo hai tên biến khác nhau, chẳng hạn như <code>guess_str</code> và <code>guess</code>.</p><p data-bid="b770">Chúng ta sẽ tìm hiểu chi tiết hơn về Shadowing trong Chương 3.</p><p data-bid="b771">Ở thời điểm hiện tại, bạn chỉ cần biết rằng tính năng này thường được sử dụng khi muốn chuyển đổi một giá trị từ kiểu dữ liệu này sang kiểu dữ liệu khác.</p><p data-bid="b772">Chúng ta gán cho biến mới kết quả của biểu thức:</p><pre data-bid="b773"><code>guess.trim().parse()
+</code></pre><p data-bid="b774">Trong biểu thức này, <code>guess</code> vẫn tham chiếu đến biến <code>guess</code> ban đầu, biến đang chứa dữ liệu đầu vào dưới dạng chuỗi.</p><p data-bid="b775">Phương thức <code>trim</code> của một đối tượng <code>String</code> sẽ loại bỏ những khoảng trắng ở đầu và cuối chuỗi.</p><p data-bid="b776">Chúng ta cần thực hiện việc này trước khi chuyển đổi chuỗi thành <code>u32</code>, bởi vì <code>u32</code> chỉ có thể chứa dữ liệu số.</p><p data-bid="b777">Người dùng cần nhấn phím Enter để hoàn tất thao tác nhập dữ liệu cho <code>read_line</code>.</p><p data-bid="b778">Thao tác này sẽ thêm một ký tự xuống dòng vào chuỗi.</p><p data-bid="b779">Ví dụ, nếu người dùng nhập <code>5</code> rồi nhấn Enter, biến <code>guess</code> sẽ có nội dung:</p><pre data-bid="b780"><code>5\n
+</code></pre><p data-bid="b781">Trong đó:</p><ul data-bid="b782">
+<li><code>\n</code> đại diện cho ký tự xuống dòng (Newline).</li>
+<li>Trên Windows, khi nhấn Enter, chuỗi thường chứa cả ký tự xuống dòng và ký tự Carriage Return: <code>\r\n</code>.</li>
+</ul><p data-bid="b783">Phương thức <code>trim</code> loại bỏ <code>\n</code> hoặc <code>\r\n</code>, giúp kết quả chỉ còn:</p><pre data-bid="b784"><code>5
+</code></pre><p data-bid="b785">Tiếp theo, phương thức <code>parse</code> của kiểu String có nhiệm vụ chuyển đổi một chuỗi thành một kiểu dữ liệu khác.</p><p data-bid="b786">Trong ví dụ này, chúng ta sử dụng nó để chuyển chuỗi thành số.</p><p data-bid="b787">Chúng ta cần thông báo chính xác cho Rust kiểu số muốn chuyển đổi bằng cách khai báo:</p><pre data-bid="b788"><code>let guess: u32
+</code></pre><p data-bid="b789">Dấu hai chấm (<code>:</code>) sau tên biến cho Rust biết rằng chúng ta đang khai báo kiểu dữ liệu của biến một cách tường minh (Type Annotation).</p><p data-bid="b790">Rust có một số kiểu dữ liệu số được tích hợp sẵn.</p><p data-bid="b791">Trong ví dụ này, <code>u32</code> là kiểu số nguyên không dấu 32 bit (Unsigned 32-bit Integer).</p><p data-bid="b792">Đây là một lựa chọn mặc định phù hợp cho những số nguyên dương có kích thước nhỏ.</p><p data-bid="b793">Chúng ta sẽ tìm hiểu những kiểu số khác trong Chương 3.</p><p data-bid="b794">Ngoài ra, việc khai báo <code>u32</code> cho biến <code>guess</code> kết hợp với phép so sánh <code>secret_number</code> cũng khiến Rust suy luận rằng <code>secret_number</code> phải có kiểu <code>u32</code>.</p><p data-bid="b795">Nhờ đó, hai giá trị được so sánh hiện đã có cùng kiểu dữ liệu.</p><p data-bid="b796"><strong>Xử lý lỗi khi chuyển đổi dữ liệu</strong></p><p data-bid="b797">Phương thức <code>parse</code> chỉ hoạt động với những ký tự có thể được chuyển đổi hợp lý thành số.</p><p data-bid="b798">Vì vậy, phương thức này có thể phát sinh lỗi.</p><p data-bid="b799">Ví dụ, nếu chuỗi chứa:</p><pre data-bid="b800"><code>A👍%
+</code></pre><p data-bid="b801">Thì không có cách nào chuyển đổi chuỗi này thành một số hợp lệ.</p><p data-bid="b802">Vì quá trình chuyển đổi có thể thất bại, phương thức <code>parse</code> trả về một giá trị thuộc kiểu <code>Result</code>, tương tự như phương thức <code>read_line</code> mà chúng ta đã tìm hiểu trước đó.</p><p data-bid="b803">Chúng ta cũng xử lý giá trị <code>Result</code> này bằng phương thức <code>expect</code>.</p><p data-bid="b804">Nếu <code>parse</code> trả về Variant <code>Err</code> vì không thể chuyển chuỗi thành số, lời gọi <code>expect</code> sẽ khiến trò chơi dừng lại và in thông báo lỗi mà chúng ta đã truyền vào.</p><p data-bid="b805">Ngược lại, nếu <code>parse</code> chuyển đổi chuỗi thành số thành công, nó sẽ trả về Variant <code>Ok</code> của <code>Result</code>.</p><p data-bid="b806">Sau đó, <code>expect</code> lấy giá trị số từ <code>Ok</code> và trả về cho chương trình.</p><p data-bid="b807">Bây giờ, hãy chạy chương trình:</p><pre data-bid="b808"><code>cargo run
+</code></pre><p data-bid="b809">Kết quả minh họa:</p><pre data-bid="b810"><code>Guess the number!
+The secret number is: 58
+Please input your guess.
+76
+You guessed: 76
+Too big!
+</code></pre><p data-bid="b811">Rất tốt!</p><p data-bid="b812">Ngay cả khi người dùng nhập thêm khoảng trắng trước số dự đoán, chương trình vẫn xác định chính xác giá trị người dùng đã nhập là <code>76</code>.</p><p data-bid="b813">Hãy chạy chương trình nhiều lần để kiểm tra những hành vi khác nhau:</p><ul data-bid="b814">
+<li>Đoán đúng số bí mật.</li>
+<li>Đoán một số lớn hơn số bí mật.</li>
+<li>Đoán một số nhỏ hơn số bí mật.</li>
+</ul><p data-bid="b815">Đến đây, chúng ta đã hoàn thành phần lớn chức năng của trò chơi.</p><p data-bid="b816">Tuy nhiên, người dùng hiện chỉ có thể đoán một lần.</p><p data-bid="b817">Hãy thay đổi điều này bằng cách bổ sung một vòng lặp!</p><h2 data-bid="b818"><strong>2.5. Cho phép đoán nhiều lần bằng vòng lặp (Allowing Multiple Guesses with Looping)</strong></h2><p data-bid="b819">Từ khóa <code>loop</code> trong Rust tạo ra một vòng lặp vô hạn (Infinite Loop).</p><p data-bid="b820">Chúng ta sẽ thêm vòng lặp để người chơi có nhiều cơ hội đoán số bí mật hơn.</p><p data-bid="b821">Hãy cập nhật tệp <code>src/main.rs</code> như sau:</p><p data-bid="b822">Tệp: src/main.rs</p><pre data-bid="b823"><code>use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    println!("The secret number is: {secret_number}");
+
+    loop {
+        println!("Please input your guess.");
+
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = guess.trim().parse().expect("Please type a number!");
+
+        println!("You guessed: {guess}");
+
+        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; println!("You win!"),
+        }
+    }
+}
+</code></pre><p data-bid="b824">Như bạn thấy, chúng ta đã đưa toàn bộ phần code từ đoạn yêu cầu nhập số dự đoán trở đi vào bên trong vòng lặp.</p><p data-bid="b825">Hãy đảm bảo rằng mỗi dòng code bên trong vòng lặp được thụt vào thêm bốn dấu cách.</p><p data-bid="b826">Sau đó, chạy lại chương trình.</p><p data-bid="b827">Bây giờ, chương trình sẽ liên tục yêu cầu người chơi nhập số dự đoán.</p><p data-bid="b828">Tuy nhiên, điều này lại tạo ra một vấn đề mới: Có vẻ như người dùng không thể thoát khỏi trò chơi!</p><p data-bid="b829">Người dùng luôn có thể dừng chương trình bằng cách sử dụng tổ hợp phím:</p><pre data-bid="b830"><code>Ctrl + C
+</code></pre><p data-bid="b831">Nhưng còn một cách khác để thoát khỏi vòng lặp vô tận này.</p><p data-bid="b832">Như đã đề cập khi tìm hiểu phương thức <code>parse</code> trong mục trước, nếu người dùng nhập một giá trị không phải số, chương trình sẽ bị lỗi và dừng lại.</p><p data-bid="b833">Chúng ta có thể tận dụng hành vi này để cho phép người dùng thoát khỏi trò chơi.</p><p data-bid="b834">Ví dụ:</p><pre data-bid="b835"><code>cargo run
+</code></pre><p data-bid="b836">Kết quả:</p><pre data-bid="b837"><code>Guess the number!
+The secret number is: 59
+Please input your guess.
+45
+You guessed: 45
+Too small!
+Please input your guess.
+60
+You guessed: 60
+Too big!
+Please input your guess.
+59
+You guessed: 59
+You win!
+Please input your guess.
+quit
+
+thread 'main' panicked at src/main.rs:
+Please type a number!: ParseIntError
+</code></pre><p data-bid="b838">Nhập <code>quit</code> sẽ khiến trò chơi kết thúc.</p><p data-bid="b839">Tuy nhiên, bạn sẽ nhận thấy rằng bất kỳ dữ liệu nào không phải số đều có thể khiến chương trình dừng lại.</p><p data-bid="b840">Đây rõ ràng không phải cách xử lý tối ưu.</p><p data-bid="b841">Ngoài ra, chúng ta cũng muốn trò chơi tự động kết thúc khi người chơi đoán đúng số bí mật.</p><h3 data-bid="b842"><strong>2.5.1. Thoát khỏi trò chơi sau khi đoán đúng (Quitting After a Correct Guess)</strong></h3><p data-bid="b843">Hãy lập trình để trò chơi tự động kết thúc khi người dùng chiến thắng bằng cách thêm câu lệnh <code>break</code>.</p><p data-bid="b844">Cập nhật phần <code>match</code> như sau:</p><pre data-bid="b845"><code>match guess.cmp(&amp;secret_number) {
+    Ordering::Less =&gt; println!("Too small!"),
+    Ordering::Greater =&gt; println!("Too big!"),
+    Ordering::Equal =&gt; {
+        println!("You win!");
+        break;
+    }
+}
+</code></pre><p data-bid="b846">Việc thêm dòng:</p><pre data-bid="b847"><code>break;
+</code></pre><p data-bid="b848">Ngay sau thông báo <code>You win!</code> khiến chương trình thoát khỏi vòng lặp khi người dùng đoán chính xác số bí mật.</p><p data-bid="b849">Thoát khỏi vòng lặp đồng nghĩa với việc kết thúc chương trình, bởi vì vòng lặp chính là phần cuối cùng trong hàm <code>main</code>.</p><h3 data-bid="b850"><strong>2.5.2. Xử lý dữ liệu đầu vào không hợp lệ (Handling Invalid Input)</strong></h3><p data-bid="b851">Để cải thiện hành vi của trò chơi, thay vì khiến chương trình bị lỗi khi người dùng nhập dữ liệu không phải số, chúng ta sẽ thay đổi để trò chơi bỏ qua dữ liệu không hợp lệ và tiếp tục cho phép người dùng đoán.</p><p data-bid="b852">Chúng ta có thể thực hiện điều này bằng cách thay đổi dòng code chuyển đổi <code>guess</code> từ <code>String</code> sang <code>u32</code>.</p><p data-bid="b853">Đây là phiên bản được trình bày trong Listing 2-5.</p><p data-bid="b854">Tệp: src/main.rs</p><pre data-bid="b855"><code>use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    println!("The secret number is: {secret_number}");
+
+    loop {
+        println!("Please input your guess.");
+
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) =&gt; num,
+            Err(_) =&gt; continue,
+        };
+
+        println!("You guessed: {guess}");
+
+        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}
+</code></pre><p data-bid="b856">Listing 2-5: Bỏ qua dữ liệu dự đoán không phải số và yêu cầu người dùng nhập lại thay vì khiến chương trình bị lỗi.</p><p data-bid="b857">Chúng ta đã thay thế lời gọi <code>expect</code> bằng một biểu thức <code>match</code>.</p><p data-bid="b858">Mục đích là chuyển từ cách xử lý khiến chương trình dừng lại khi xảy ra lỗi sang cách xử lý lỗi một cách chủ động.</p><p data-bid="b859">Hãy nhớ rằng phương thức <code>parse</code> trả về một giá trị thuộc kiểu <code>Result</code>.</p><p data-bid="b860"><code>Result</code> là một Enum có hai Variant:</p><ul data-bid="b861">
+<li><code>Ok</code></li>
+<li><code>Err</code></li>
+</ul><p data-bid="b862">Chúng ta sử dụng biểu thức <code>match</code> để xử lý kết quả này, tương tự cách đã làm với giá trị <code>Ordering</code> được trả về từ phương thức <code>cmp</code>.</p><p data-bid="b863"><strong>Trường hợp 1: Chuyển đổi thành công</strong></p><p data-bid="b864">Nếu <code>parse</code> có thể chuyển đổi chuỗi thành số thành công, nó sẽ trả về giá trị <code>Ok</code> chứa số vừa được chuyển đổi.</p><p data-bid="b865">Giá trị <code>Ok</code> sẽ khớp với Pattern của Arm đầu tiên:</p><pre data-bid="b866"><code>Ok(num) =&gt; num,
+</code></pre><p data-bid="b867">Biểu thức <code>match</code> sẽ lấy giá trị <code>num</code> được chứa bên trong <code>Ok</code> và trả về giá trị đó.</p><p data-bid="b868">Số này sau đó sẽ được gán vào biến <code>guess</code> mới mà chúng ta đang tạo.</p><p data-bid="b869"><strong>Trường hợp 2: Chuyển đổi thất bại</strong></p><p data-bid="b870">Nếu <code>parse</code> không thể chuyển đổi chuỗi thành số, nó sẽ trả về giá trị <code>Err</code> chứa thêm thông tin về lỗi.</p><p data-bid="b871">Giá trị <code>Err</code> không khớp với Pattern <code>Ok(num)</code> của Arm đầu tiên.</p><p data-bid="b872">Tuy nhiên, nó sẽ khớp với Pattern của Arm thứ hai:</p><pre data-bid="b873"><code>Err(_) =&gt; continue,
+</code></pre><p data-bid="b874">Dấu gạch dưới <code>_</code> là một Pattern có khả năng khớp với mọi giá trị.</p><p data-bid="b875">Trong ví dụ này, chúng ta muốn xử lý tất cả giá trị <code>Err</code>, bất kể chúng chứa thông tin lỗi gì.</p><p data-bid="b876">Khi đó, chương trình sẽ thực thi:</p><pre data-bid="b877"><code>continue;
+</code></pre><p data-bid="b878">Lệnh <code>continue</code> yêu cầu chương trình bỏ qua phần code còn lại của vòng lặp hiện tại và chuyển sang lần lặp tiếp theo.</p><p data-bid="b879">Nói cách khác, chương trình sẽ bỏ qua dữ liệu không hợp lệ và yêu cầu người dùng nhập số dự đoán mới.</p><p data-bid="b880">Như vậy, chúng ta đã xử lý được các lỗi có thể xảy ra trong quá trình chuyển đổi dữ liệu bằng <code>parse</code>.</p><p data-bid="b881">Bây giờ, mọi thứ trong chương trình sẽ hoạt động như mong đợi.</p><p data-bid="b882">Hãy thử chạy:</p><pre data-bid="b883"><code>cargo run
+</code></pre><p data-bid="b884">Kết quả:</p><pre data-bid="b885"><code>Guess the number!
+The secret number is: 61
+Please input your guess.
+10
+You guessed: 10
+Too small!
+Please input your guess.
+99
+You guessed: 99
+Too big!
+Please input your guess.
+foo
+Please input your guess.
+61
+You guessed: 61
+You win!
+</code></pre><p data-bid="b886">Rất tốt!</p><p data-bid="b887">Chỉ với một thay đổi nhỏ, chúng ta đã có thể xử lý dữ liệu đầu vào không hợp lệ mà không khiến chương trình bị dừng đột ngột.</p><p data-bid="b888">Người dùng có thể nhập dữ liệu không phải số, chương trình sẽ bỏ qua dữ liệu đó và tiếp tục yêu cầu một số dự đoán mới.</p><p data-bid="b889">Cuối cùng, chúng ta chỉ còn một thay đổi nhỏ để hoàn thiện trò chơi.</p><p data-bid="b890">Hãy nhớ rằng chương trình vẫn đang in số bí mật ra màn hình.</p><p data-bid="b891">Điều này hữu ích trong quá trình kiểm thử, nhưng lại phá hỏng trải nghiệm của trò chơi.</p><p data-bid="b892">Hãy xóa dòng <code>println!</code> có nhiệm vụ in số bí mật.</p><p data-bid="b893">Listing 2-6 trình bày phiên bản code cuối cùng.</p><p data-bid="b894">Tệp: src/main.rs</p><pre data-bid="b895"><code>use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    loop {
+        println!("Please input your guess.");
+
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) =&gt; num,
+            Err(_) =&gt; continue,
+        };
+
+        println!("You guessed: {guess}");
+
+        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}
+</code></pre><p data-bid="b896">Listing 2-6: Code hoàn chỉnh của trò chơi đoán số.</p><p data-bid="b897">Bây giờ, trò chơi đã hoàn thành!</p><p data-bid="b898">Bạn có thể chạy chương trình bằng:</p><pre data-bid="b899"><code>cargo run
+</code></pre><p data-bid="b900">Chương trình sẽ tạo một số bí mật ngẫu nhiên từ 1 đến 100 và yêu cầu người dùng đoán.</p><p data-bid="b901">Nếu đoán sai, chương trình sẽ thông báo số dự đoán quá lớn hay quá nhỏ.</p><p data-bid="b902">Nếu nhập dữ liệu không hợp lệ, chương trình sẽ bỏ qua dữ liệu đó và yêu cầu nhập lại.</p><p data-bid="b903">Nếu đoán đúng, chương trình sẽ thông báo chiến thắng và kết thúc.</p><h1 data-bid="b904"><strong>2.6. Tổng kết chương (Summary)</strong></h1><p data-bid="b905">Trong chương này, chúng ta đã xây dựng một trò chơi đoán số hoàn chỉnh bằng cách kết hợp nhiều khái niệm cơ bản của Rust.</p><p data-bid="b906">Bạn đã tìm hiểu cách:</p><ul data-bid="b907">
+<li>Sử dụng <code>let</code> để khai báo biến.</li>
+<li>Sử dụng <code>String</code> và <code>String::new()</code> để lưu trữ dữ liệu đầu vào.</li>
+<li>Sử dụng <code>std::io</code> để nhận dữ liệu từ bàn phím.</li>
+<li>Sử dụng <code>read_line</code> để đọc dữ liệu đầu vào.</li>
+<li>Xử lý kết quả có thể thất bại bằng kiểu <code>Result</code>.</li>
+<li>Sử dụng <code>expect</code> để xử lý trường hợp xảy ra lỗi.</li>
+<li>Sử dụng <code>println!</code> để in dữ liệu và Placeholder.</li>
+<li>Sử dụng crate bên ngoài thông qua Cargo.</li>
+<li>Tạo số ngẫu nhiên bằng crate <code>rand</code>.</li>
+<li>Sử dụng <code>match</code> để xử lý nhiều trường hợp khác nhau.</li>
+<li>Sử dụng Enum <code>Ordering</code> để so sánh hai giá trị.</li>
+<li>Sử dụng <code>parse</code> để chuyển đổi chuỗi thành số.</li>
+<li>Sử dụng Shadowing để tái sử dụng tên biến.</li>
+<li>Sử dụng <code>loop</code>, <code>break</code> và <code>continue</code> để điều khiển vòng lặp.</li>
+<li>Xử lý dữ liệu đầu vào không hợp lệ mà không khiến chương trình bị dừng.</li>
+</ul><p data-bid="b908">Bạn đã xây dựng được một chương trình Rust thực tế đầu tiên!</p><p data-bid="b909">Trong Chương 3, chúng ta sẽ tìm hiểu những khái niệm lập trình phổ biến hơn, đồng thời đi sâu vào cách Rust xử lý biến, kiểu dữ liệu, hàm và luồng điều khiển.</p><h2 data-bid="b910"><strong>Tổng kết kiến thức quan trọng của Chương 2</strong></h2><table data-bid="b911">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let</code></td>
+<td>Khai báo biến.</td>
+</tr>
+<tr>
+<td><code>mut</code></td>
+<td>Cho phép thay đổi giá trị biến.</td>
+</tr>
+<tr>
+<td><code>String::new()</code></td>
+<td>Tạo một chuỗi rỗng mới.</td>
+</tr>
+<tr>
+<td><code>std::io</code></td>
+<td>Thư viện nhập/xuất dữ liệu.</td>
+</tr>
+<tr>
+<td><code>stdin()</code></td>
+<td>Truy cập luồng nhập chuẩn.</td>
+</tr>
+<tr>
+<td><code>read_line()</code></td>
+<td>Đọc dữ liệu từ bàn phím.</td>
+</tr>
+<tr>
+<td><code>&amp;mut</code></td>
+<td>Tạo Mutable Reference.</td>
+</tr>
+<tr>
+<td><code>Result</code></td>
+<td>Biểu diễn kết quả thành công hoặc thất bại.</td>
+</tr>
+<tr>
+<td><code>Ok</code> / <code>Err</code></td>
+<td>Hai Variant của <code>Result</code>.</td>
+</tr>
+<tr>
+<td><code>expect()</code></td>
+<td>Lấy giá trị thành công hoặc dừng chương trình khi có lỗi.</td>
+</tr>
+<tr>
+<td><code>trim()</code></td>
+<td>Loại bỏ khoảng trắng ở đầu và cuối chuỗi.</td>
+</tr>
+<tr>
+<td><code>parse()</code></td>
+<td>Chuyển đổi chuỗi sang kiểu dữ liệu khác.</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>Đối chiếu và xử lý các trường hợp.</td>
+</tr>
+<tr>
+<td><code>Ordering</code></td>
+<td>Biểu diễn kết quả so sánh.</td>
+</tr>
+<tr>
+<td><code>loop</code></td>
+<td>Tạo vòng lặp vô hạn.</td>
+</tr>
+<tr>
+<td><code>break</code></td>
+<td>Thoát khỏi vòng lặp.</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>Chuyển sang lần lặp tiếp theo.</td>
+</tr>
+<tr>
+<td><code>rand</code></td>
+<td>Crate hỗ trợ tạo số ngẫu nhiên.</td>
+</tr>
+<tr>
+<td><code>Cargo.toml</code></td>
+<td>Khai báo cấu hình và dependency.</td>
+</tr>
+<tr>
+<td><code>Cargo.lock</code></td>
+<td>Khóa phiên bản dependency đã được lựa chọn.</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b912"><strong>Tiến độ học sách</strong></h2><p data-bid="b913"><strong>Chapter 2 – Programming a Guessing Game</strong></p><p data-bid="b914">Hoàn thành</p><p data-bid="b915">2.1 Setting Up a New Project · 2.2 Processing a Guess · 2.3 Generating a Secret Number · 2.4 Comparing the Guess · 2.5 Multiple Guesses · 2.6 Summary</p><p data-bid="b916"><strong>Chương tiếp theo: Chapter 3 – Common Programming Concepts</strong></p><p data-bid="b917">Nội dung chính:</p><ul data-bid="b918">
+<li>Variables and Mutability.</li>
+<li>Data Types.</li>
+<li>Functions.</li>
+<li>Comments.</li>
+<li>Control Flow.</li>
+</ul><p data-bid="b919">Nguồn đối chiếu: <a href="https://doc.rust-lang.org/stable/book/ch02-00-guessing-game-tutorial.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 2: Programming a Guessing Game</a>.</p><p data-bid="b920"><strong>Lưu ý về phiên bản:</strong> Bản dịch này bám theo tài liệu Rust Book hiện tại, sử dụng Edition 2024 và <code>rand = "0.10.1"</code>. Vì vậy, code có thể khác các hướng dẫn Rust cũ sử dụng <code>rand 0.8</code> hoặc <code>rand 0.9</code>.</p><hr data-bid="b921"/>
+</main>
+<nav class="ch-nav"><a href="01-bat-dau-voi-rust.html">← Chương 1: Bắt đầu với Rust</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="03-khai-niem-lap-trinh.html">Chương 3: Khái niệm lập trình phổ biến →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

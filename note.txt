@@ -1,0 +1,4 @@
+thêm chỉ mục phụ luc
+them dấu trang
+thêm ghi chú
+nhấn link = ctrl + click

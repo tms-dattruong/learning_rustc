@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 7: Packages, Crates và Modules trong Rust – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="06-enum-pattern.html">← Chương 6: Enum và đối sánh mẫu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="08-collection.html">Chương 8: Collection phổ biến →</a></nav>
+<main data-chapter="c7">
+<h1 data-bid="b3043"><strong>Chương 7: Packages, Crates và Modules trong Rust</strong></h1><p data-bid="b3044"><strong>Quản lý các dự án lớn bằng Package, Crate và Module</strong></p><p data-bid="b3045">Dưới đây là bản diễn giải tiếng Việt theo nội dung của <a href="https://doc.rust-lang.org/stable/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 7</a>, được rút gọn để dễ học nhưng vẫn giữ các kiến thức quan trọng và ví dụ code.</p><h2 data-bid="b3046"><strong>7.0. Tổng quan</strong></h2><p data-bid="b3047">Khi dự án Rust ngày càng lớn, chúng ta cần tổ chức code để:</p><ul data-bid="b3048">
+<li>Dễ đọc và bảo trì.</li>
+<li>Tái sử dụng code.</li>
+<li>Phân chia chức năng rõ ràng.</li>
+<li>Kiểm soát quyền truy cập.</li>
+<li>Che giấu chi tiết triển khai bên trong.</li>
+</ul><p data-bid="b3049">Rust cung cấp 4 thành phần chính:</p><table data-bid="b3050">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td>Quản lý một hoặc nhiều crate bằng Cargo</td>
+</tr>
+<tr>
+<td>Crate</td>
+<td>Đơn vị biên dịch của Rust</td>
+</tr>
+<tr>
+<td>Module</td>
+<td>Tổ chức code theo chức năng</td>
+</tr>
+<tr>
+<td>Path</td>
+<td>Đường dẫn đến function, struct, enum, module...</td>
+</tr>
+</tbody>
+</table><p data-bid="b3051"><a href="https://images.openai.com/static-rsc-4/O71TX_TKJpDPAGKYfTgJR-cZSxGBgIzIJSkEJi1kOMg21ItZ_TZKApbHe61W_J20SPDbK4KoPEAxkwNujAypENItt3u3qv2p7g2W8BTh2pH-EdD9XDbhGN08Lj0-BbMqNuuBcNgzgR_2pkgQc_9gSS9DGdyomjrsWNH13ecW8b8?purpose=inline">Rust中的代码组织:package/crate/mod-腾讯云开发者社区-腾讯云</a></p><p data-bid="b3052"><a href="https://cloud.tencent.com/developer/article/1899628?utm_source=chatgpt.com">cloud.tencent.com</a></p><p data-bid="b3053">Các từ khóa quan trọng trong chương này:</p><ul data-bid="b3054">
+<li><code>mod</code>: Khai báo module.</li>
+<li><code>pub</code>: Cho phép truy cập từ bên ngoài.</li>
+<li><code>use</code>: Đưa đường dẫn vào phạm vi hiện tại.</li>
+<li><code>crate</code>: Truy cập từ gốc crate.</li>
+<li><code>super</code>: Truy cập module cha.</li>
+<li><code>self</code>: Tham chiếu module hiện tại.</li>
+</ul><h2 data-bid="b3055"><strong>7.1. Packages and Crates</strong></h2><h3 data-bid="b3056"><strong>1. Crate là gì?</strong></h3><p data-bid="b3057">Crate là đơn vị code nhỏ nhất mà trình biên dịch Rust xử lý.</p><p data-bid="b3058">Có hai loại crate:</p><table data-bid="b3059">
+<thead>
+<tr>
+<th>Binary Crate</th>
+<th>Library Crate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tạo chương trình thực thi</td>
+<td>Tạo thư viện</td>
+</tr>
+<tr>
+<td>Có hàm <code>main()</code></td>
+<td>Không cần hàm <code>main()</code></td>
+</tr>
+<tr>
+<td><code>src/main.rs</code></td>
+<td><code>src/lib.rs</code></td>
+</tr>
+<tr>
+<td>Dùng để chạy ứng dụng</td>
+<td>Dùng để tái sử dụng code</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b3060"><strong>2. Package là gì?</strong></h3><p data-bid="b3061">Package là một tập hợp gồm một hoặc nhiều crate, được quản lý bằng Cargo.</p><p data-bid="b3062">Một Package:</p><ul data-bid="b3063">
+<li>Phải có ít nhất một crate.</li>
+<li>Có tối đa một Library Crate.</li>
+<li>Có thể có nhiều Binary Crate.</li>
+<li>Có file <code>Cargo.toml</code> để cấu hình.</li>
+</ul><h3 data-bid="b3064"><strong>3. Cấu trúc thư mục</strong></h3><pre data-bid="b3065"><code>my_project/
+├── Cargo.toml
+└── src/
+    ├── main.rs
+    └── lib.rs
+</code></pre><p data-bid="b3066">Trong đó:</p><ul data-bid="b3067">
+<li><code>Cargo.toml</code>: Cấu hình package và dependencies.</li>
+<li><code>main.rs</code>: Crate root của Binary Crate.</li>
+<li><code>lib.rs</code>: Crate root của Library Crate.</li>
+</ul><p data-bid="b3068">Nếu muốn có nhiều chương trình thực thi:</p><pre data-bid="b3069"><code>src/
+├── main.rs
+├── lib.rs
+└── bin/
+    ├── server.rs
+    └── client.rs
+</code></pre><p data-bid="b3070">Mỗi file trong <code>src/bin/</code> có thể trở thành một Binary Crate riêng.</p><h3 data-bid="b3071"><strong>4. Crate Root</strong></h3><p data-bid="b3072">Crate Root là file mà Rust bắt đầu đọc khi biên dịch crate.</p><p data-bid="b3073">Ví dụ:</p><ul data-bid="b3074">
+<li>Binary: <code>main.rs</code></li>
+<li>Library: <code>lib.rs</code></li>
+</ul><p data-bid="b3075"><strong>Ghi nhớ:</strong> Package quản lý Crate, Crate chứa các Module. </p><p data-bid="b3076"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3077">The Rust Programming Language</p><h2 data-bid="b3078"><strong>7.2. Control Scope and Privacy with Modules</strong></h2><p data-bid="b3079"><strong>Kiểm soát phạm vi và quyền truy cập bằng Module.</strong></p><h3 data-bid="b3080"><strong>1. Module là gì?</strong></h3><p data-bid="b3081">Module giúp nhóm những đoạn code có liên quan vào cùng một nơi.</p><p data-bid="b3082">Ví dụ:</p><pre data-bid="b3083"><code>mod restaurant {
+    fn cook() {
+        println!("Cooking");
+    }
+}
+</code></pre><p data-bid="b3084">Cấu trúc:</p><pre data-bid="b3085"><code>crate
+└── restaurant
+    └── cook
+</code></pre><p data-bid="b3086">Module có thể chứa:</p><ul data-bid="b3087">
+<li>Function</li>
+<li>Struct</li>
+<li>Enum</li>
+<li>Constant</li>
+<li>Module khác</li>
+</ul><h3 data-bid="b3088"><strong>2. Module mặc định là Private</strong></h3><p data-bid="b3089">Rust mặc định không cho module cha truy cập trực tiếp các thành phần private bên trong module con.</p><pre data-bid="b3090"><code>mod restaurant {
+    fn cook() {}
+}
+
+fn main() {
+    restaurant::cook(); // Error
+}
+</code></pre><p data-bid="b3091">Nguyên nhân: <code>cook()</code> là private.</p><h3 data-bid="b3092"><strong>3. Sử dụng </strong><code>pub</code></h3><pre data-bid="b3093"><code>mod restaurant {
+    pub fn cook() {
+        println!("Cooking");
+    }
+}
+
+fn main() {
+    restaurant::cook();
+}
+</code></pre><p data-bid="b3094">Lúc này có thể truy cập <code>cook()</code> từ module cha.</p><table data-bid="b3095">
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mod</code></td>
+<td>Khai báo module</td>
+</tr>
+<tr>
+<td><code>pub</code></td>
+<td>Cho phép truy cập công khai</td>
+</tr>
+<tr>
+<td>Không có <code>pub</code></td>
+<td>Private mặc định</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b3096"><strong>4. Ví dụ trong tài liệu</strong></h3><pre data-bid="b3097"><code>mod front_of_house {
+    mod hosting {
+        fn add_to_waitlist() {}
+    }
+
+    mod serving {
+        fn take_order() {}
+        fn serve_order() {}
+    }
+}
+</code></pre><p data-bid="b3098">Cây Module:</p><p data-bid="b3099"><strong>crate</strong></p><p data-bid="b3100"><strong>front_of_house</strong></p><p data-bid="b3101"><strong>hosting</strong></p><p data-bid="b3102">add_to_waitlist()</p><p data-bid="b3103"><strong>serving</strong></p><p data-bid="b3104">take_order()serve_order()</p><ul data-bid="b3105">
+<li><code>front_of_house</code>: Khu vực phục vụ khách.</li>
+<li><code>hosting</code>: Đón khách.</li>
+<li><code>serving</code>: Phục vụ khách.</li>
+</ul><h3 data-bid="b3106"><strong>5. Quy tắc hoạt động</strong></h3><ul data-bid="b3107">
+<li>Module được khai báo bằng <code>mod</code>.</li>
+<li>Module có thể chứa module con.</li>
+<li>Các thành phần mặc định là private.</li>
+<li>Sử dụng <code>pub</code> khi muốn cho phép truy cập.</li>
+<li>Module con có thể truy cập các thành phần private của module cha.</li>
+</ul><p data-bid="b3108"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3109">The Rust Programming Language</p><h2 data-bid="b3110"><strong>7.3. Paths for Referring to an Item</strong></h2><p data-bid="b3111"><strong>Sử dụng đường dẫn để truy cập các thành phần trong cây Module.</strong></p><p data-bid="b3112">Rust có hai loại Path.</p><h3 data-bid="b3113"><strong>1. Absolute Path – Đường dẫn tuyệt đối</strong></h3><p data-bid="b3114">Bắt đầu từ gốc crate bằng <code>crate</code>.</p><pre data-bid="b3115"><code>crate::front_of_house::hosting::add_to_waitlist();
+</code></pre><h3 data-bid="b3116"><strong>2. Relative Path – Đường dẫn tương đối</strong></h3><p data-bid="b3117">Bắt đầu từ module hiện tại.</p><pre data-bid="b3118"><code>front_of_house::hosting::add_to_waitlist();
+</code></pre><p data-bid="b3119">Hoặc sử dụng:</p><ul data-bid="b3120">
+<li><code>self</code>: Module hiện tại.</li>
+<li><code>super</code>: Module cha.</li>
+</ul><table data-bid="b3121">
+<thead>
+<tr>
+<th>Absolute Path</th>
+<th>Relative Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bắt đầu từ crate root</td>
+<td>Bắt đầu từ phạm vi hiện tại</td>
+</tr>
+<tr>
+<td><code>crate::...</code></td>
+<td><code>self::...</code>, <code>super::...</code></td>
+</tr>
+<tr>
+<td>Ít phụ thuộc vị trí gọi</td>
+<td>Phụ thuộc vị trí gọi</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b3122"><strong>3. Ví dụ truy cập thành công</strong></h3><pre data-bid="b3123"><code>mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {
+            println!("Added");
+        }
+    }
+}
+
+fn main() {
+    crate::front_of_house::hosting::add_to_waitlist();
+}
+</code></pre><p data-bid="b3124"><strong>Lưu ý:</strong> Các thành phần trên đường dẫn phải cho phép truy cập từ vị trí đang gọi.</p><h3 data-bid="b3125"><strong>4. Sử dụng </strong><code>super</code></h3><p data-bid="b3126"><code>super</code> dùng để truy cập module cha.</p><pre data-bid="b3127"><code>fn serve_order() {
+    println!("Serving order");
+}
+
+mod kitchen {
+    pub fn cook() {
+        super::serve_order();
+    }
+}
+</code></pre><p data-bid="b3128">Ở đây, <code>super</code> đại diện cho module cha của <code>kitchen</code>.</p><h3 data-bid="b3129"><strong>5. Public Struct</strong></h3><pre data-bid="b3130"><code>pub struct User {
+    pub name: String,
+    age: u32,
+}
+</code></pre><ul data-bid="b3131">
+<li><code>User</code>: Public.</li>
+<li><code>name</code>: Public.</li>
+<li><code>age</code>: Private.</li>
+</ul><p data-bid="b3132">Khai báo <code>pub struct</code> không tự động biến tất cả field thành public.</p><h3 data-bid="b3133"><strong>6. Public Enum</strong></h3><pre data-bid="b3134"><code>pub enum Status {
+    Pending,
+    Completed,
+}
+</code></pre><p data-bid="b3135">Khi Enum là public, các variant của nó cũng public.</p><h3 data-bid="b3136"><strong>7. Giới hạn phạm vi truy cập</strong></h3><table data-bid="b3137">
+<thead>
+<tr>
+<th>Cú pháp</th>
+<th>Phạm vi truy cập</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pub</code></td>
+<td>Công khai nếu đường dẫn cho phép</td>
+</tr>
+<tr>
+<td><code>pub(crate)</code></td>
+<td>Trong cùng crate</td>
+</tr>
+<tr>
+<td><code>pub(super)</code></td>
+<td>Trong module cha và các module con của nó</td>
+</tr>
+<tr>
+<td>Không có <code>pub</code></td>
+<td>Module hiện tại và các module con</td>
+</tr>
+</tbody>
+</table><p data-bid="b3138"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3139">The Rust Programming Language</p><h2 data-bid="b3140"><strong>7.4. Bringing Paths into Scope with </strong><code>use</code></h2><p data-bid="b3141"><strong>Sử dụng </strong><code>use</code><strong> để rút ngắn đường dẫn.</strong></p><h3 data-bid="b3142"><strong>1. Tại sao cần </strong><code>use</code><strong>?</strong></h3><p data-bid="b3143">Nếu không sử dụng <code>use</code>, chúng ta phải viết đường dẫn dài nhiều lần.</p><pre data-bid="b3144"><code>crate::front_of_house::hosting::add_to_waitlist();
+</code></pre><p data-bid="b3145">Sử dụng <code>use</code>:</p><pre data-bid="b3146"><code>use crate::front_of_house::hosting;
+
+fn main() {
+    hosting::add_to_waitlist();
+}
+</code></pre><p data-bid="b3147">Code ngắn gọn và dễ đọc hơn.</p><h3 data-bid="b3148"><strong>2. Quy tắc sử dụng </strong><code>use</code></h3><p data-bid="b3149"><code>use</code> chỉ có hiệu lực trong scope mà nó được khai báo.</p><pre data-bid="b3150"><code>mod customer {
+    use crate::front_of_house::hosting;
+
+    pub fn eat() {
+        hosting::add_to_waitlist();
+    }
+}
+</code></pre><h3 data-bid="b3151"><strong>3. Cách sử dụng phổ biến</strong></h3><p data-bid="b3152">Đối với function, thường import module cha:</p><pre data-bid="b3153"><code>use std::collections::HashMap;
+</code></pre><p data-bid="b3154">Đối với function trong module:</p><pre data-bid="b3155"><code>use std::fs;
+
+fn main() {
+    fs::File::open("data.txt");
+}
+</code></pre><p data-bid="b3156">Đối với struct và enum, thường import trực tiếp:</p><pre data-bid="b3157"><code>use std::collections::HashMap;
+
+fn main() {
+    let mut map = HashMap::new();
+}
+</code></pre><h3 data-bid="b3158"><strong>4. Đổi tên bằng </strong><code>as</code></h3><p data-bid="b3159">Dùng khi trùng tên hoặc muốn tên ngắn hơn.</p><pre data-bid="b3160"><code>use std::fmt::Result;
+use std::io::Result as IoResult;
+</code></pre><p data-bid="b3161">Lúc này:</p><ul data-bid="b3162">
+<li><code>Result</code>: Kiểu của <code>std::fmt</code>.</li>
+<li><code>IoResult</code>: Kiểu của <code>std::io</code>.</li>
+</ul><h3 data-bid="b3163"><strong>5. Re-export bằng </strong><code>pub use</code></h3><pre data-bid="b3164"><code>pub use crate::front_of_house::hosting;
+</code></pre><p data-bid="b3165"><code>pub use</code> vừa tạo đường dẫn ngắn, vừa công khai đường dẫn đó cho code bên ngoài.</p><h3 data-bid="b3166"><strong>6. Gộp nhiều </strong><code>use</code></h3><p data-bid="b3167">Thay vì:</p><pre data-bid="b3168"><code>use std::io;
+use std::io::Write;
+</code></pre><p data-bid="b3169">Có thể viết:</p><pre data-bid="b3170"><code>use std::io::{self, Write};
+</code></pre><p data-bid="b3171">Hoặc:</p><pre data-bid="b3172"><code>use std::collections::{HashMap, HashSet};
+</code></pre><h3 data-bid="b3173"><strong>7. Glob Operator </strong><code>*</code></h3><pre data-bid="b3174"><code>use std::collections::*;
+</code></pre><p data-bid="b3175">Import tất cả thành phần public có thể truy cập trong module.</p><p data-bid="b3176">Tuy nhiên, không nên lạm dụng vì dễ gây trùng tên và khó xác định nguồn code.</p><p data-bid="b3177"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3178">The Rust Programming Language</p><h2 data-bid="b3179"><strong>7.5. Separating Modules into Different Files</strong></h2><p data-bid="b3180"><strong>Tách Module thành các file riêng biệt.</strong></p><h3 data-bid="b3181"><strong>1. Tách module ra file</strong></h3><p data-bid="b3182">Ban đầu:</p><pre data-bid="b3183"><code>mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+</code></pre><p data-bid="b3184">Khi code lớn hơn, chúng ta tách thành nhiều file.</p><pre data-bid="b3185"><code>src/
+├── lib.rs
+└── front_of_house.rs
+</code></pre><p data-bid="b3186"><strong>File </strong><code>lib.rs</code><strong>:</strong></p><pre data-bid="b3187"><code>mod front_of_house;
+
+pub use crate::front_of_house::hosting;
+
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+}
+</code></pre><p data-bid="b3188"><strong>File </strong><code>front_of_house.rs</code><strong>:</strong></p><pre data-bid="b3189"><code>pub mod hosting {
+    pub fn add_to_waitlist() {}
+}
+</code></pre><h3 data-bid="b3190"><strong>2. Tách module con</strong></h3><p data-bid="b3191">Tiếp tục tách <code>hosting</code> thành file riêng.</p><pre data-bid="b3192"><code>src/
+├── lib.rs
+├── front_of_house.rs
+└── front_of_house/
+    └── hosting.rs
+</code></pre><p data-bid="b3193"><strong>File </strong><code>front_of_house.rs</code><strong>:</strong></p><pre data-bid="b3194"><code>pub mod hosting;
+</code></pre><p data-bid="b3195"><strong>File </strong><code>front_of_house/hosting.rs</code><strong>:</strong></p><pre data-bid="b3196"><code>pub fn add_to_waitlist() {
+    println!("Added to waitlist");
+}
+</code></pre><p data-bid="b3197">Rust tự tìm file tương ứng với module đã khai báo.</p><h3 data-bid="b3198"><strong>3. Cấu trúc </strong><code>mod.rs</code><strong> cũ</strong></h3><p data-bid="b3199">Rust cũng hỗ trợ cách tổ chức:</p><pre data-bid="b3200"><code>src/
+├── lib.rs
+└── front_of_house/
+    ├── mod.rs
+    └── hosting.rs
+</code></pre><p data-bid="b3201">Hai cách đều hợp lệ:</p><table data-bid="b3202">
+<thead>
+<tr>
+<th>Cách hiện đại</th>
+<th>Cách cũ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>front_of_house.rs</code></td>
+<td><code>front_of_house/mod.rs</code></td>
+</tr>
+<tr>
+<td>Dễ phân biệt tên file</td>
+<td>Có thể có nhiều file <code>mod.rs</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3203">Không được sử dụng đồng thời cả hai cách cho cùng một module.</p><h3 data-bid="b3204"><strong>4. Phân biệt </strong><code>mod</code><strong> và </strong><code>use</code></h3><p data-bid="b3205">Đây là kiến thức rất quan trọng.</p><table data-bid="b3206">
+<thead>
+<tr>
+<th><code>mod</code></th>
+<th><code>use</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Khai báo module</td>
+<td>Tạo đường dẫn ngắn</td>
+</tr>
+<tr>
+<td>Đưa module vào cây module</td>
+<td>Đưa tên vào scope</td>
+</tr>
+<tr>
+<td>Có thể yêu cầu Rust đọc file</td>
+<td>Không tự động nạp file</td>
+</tr>
+<tr>
+<td><code>mod database;</code></td>
+<td><code>use crate::database;</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3207"><strong>Không sử dụng </strong><code>mod</code><strong> như một lệnh include file.</strong> Một module chỉ cần được khai báo một lần tại đúng vị trí trong cây module. </p><p data-bid="b3208"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3209">The Rust Programming Language</p><h1 data-bid="b3210"><strong>Tổng kết chương 7</strong></h1><h2 data-bid="b3211"><strong>1. Bảng từ khóa cần nhớ</strong></h2><table data-bid="b3212">
+<thead>
+<tr>
+<th>Từ khóa</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mod</code></td>
+<td>Khai báo module</td>
+</tr>
+<tr>
+<td><code>pub</code></td>
+<td>Công khai thành phần</td>
+</tr>
+<tr>
+<td><code>use</code></td>
+<td>Đưa tên vào scope</td>
+</tr>
+<tr>
+<td><code>crate</code></td>
+<td>Truy cập từ gốc crate</td>
+</tr>
+<tr>
+<td><code>super</code></td>
+<td>Truy cập module cha</td>
+</tr>
+<tr>
+<td><code>self</code></td>
+<td>Module hiện tại</td>
+</tr>
+<tr>
+<td><code>as</code></td>
+<td>Đổi tên</td>
+</tr>
+<tr>
+<td><code>pub use</code></td>
+<td>Re-export</td>
+</tr>
+<tr>
+<td><code>pub(crate)</code></td>
+<td>Public trong crate</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Import các tên public</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3213"><strong>2. Ví dụ tổng hợp thực tế</strong></h2><p data-bid="b3214">Giả sử xây dựng một ứng dụng quản lý sản phẩm bằng Rust.</p><pre data-bid="b3215"><code>src/
+├── main.rs
+├── product.rs
+└── services/
+    ├── mod.rs
+    └── product_service.rs
+</code></pre><p data-bid="b3216"><code>product.rs</code></p><pre data-bid="b3217"><code>pub struct Product {
+    pub name: String,
+    pub price: f64,
+}
+</code></pre><p data-bid="b3218"><code>services/mod.rs</code></p><pre data-bid="b3219"><code>pub mod product_service;
+</code></pre><p data-bid="b3220"><code>services/product_service.rs</code></p><pre data-bid="b3221"><code>use crate::product::Product;
+
+pub fn print_product(product: &amp;Product) {
+    println!("{} - {}", product.name, product.price);
+}
+</code></pre><p data-bid="b3222"><code>main.rs</code></p><pre data-bid="b3223"><code>mod product;
+mod services;
+
+use product::Product;
+use services::product_service::print_product;
+
+fn main() {
+    let product = Product {
+        name: String::from("Laptop"),
+        price: 1500.0,
+    };
+
+    print_product(&amp;product);
+}
+</code></pre><p data-bid="b3224">Kết quả:</p><pre data-bid="b3225"><code>Laptop - 1500
+</code></pre><h2 data-bid="b3226"><strong>3. Những kiến thức quan trọng nhất</strong></h2><p data-bid="b3227">Sau khi học xong chương 7, bạn cần hiểu:</p><ul data-bid="b3228">
+<li>Phân biệt Package, Crate và Module.</li>
+<li>Biết tổ chức code thành nhiều file.</li>
+<li>Phân biệt Absolute Path và Relative Path.</li>
+<li>Biết sử dụng <code>pub</code> để kiểm soát quyền truy cập.</li>
+<li>Biết sử dụng <code>use</code> để rút ngắn đường dẫn.</li>
+<li>Hiểu sự khác biệt giữa <code>mod</code> và <code>use</code>.</li>
+<li>Biết sử dụng <code>crate</code>, <code>super</code>, <code>self</code>.</li>
+<li>Biết sử dụng <code>pub use</code> để re-export.</li>
+</ul><p data-bid="b3229"><strong>Tài liệu gốc:</strong> <a href="https://doc.rust-lang.org/stable/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 7</a>.</p><p data-bid="b3230">Đây là chương rất quan trọng để xây dựng các dự án Rust có cấu trúc tương tự cách tổ chức Controller, Service và Repository trong .NET.</p>
+</main>
+<nav class="ch-nav"><a href="06-enum-pattern.html">← Chương 6: Enum và đối sánh mẫu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="08-collection.html">Chương 8: Collection phổ biến →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

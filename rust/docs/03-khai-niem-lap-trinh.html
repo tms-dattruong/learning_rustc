@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 3: Khái niệm lập trình phổ biến – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="02-tro-choi-doan-so.html">← Chương 2: Trò chơi đoán số</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="04-ownership.html">Chương 4: Quyền sở hữu →</a></nav>
+<main data-chapter="c3">
+<h1 data-bid="b922"><strong>CHƯƠNG 3: CÁC KHÁI NIỆM LẬP TRÌNH PHỔ BIẾN</strong></h1><p data-bid="b923"><em>(Common Programming Concepts)</em></p><p data-bid="b924">Trong chương này, chúng ta sẽ tìm hiểu những khái niệm xuất hiện trong hầu hết các ngôn ngữ lập trình và cách chúng hoạt động trong Rust.</p><p data-bid="b925">Nhiều ngôn ngữ lập trình có những khái niệm nền tảng tương tự nhau. Những khái niệm được trình bày trong chương này không phải là đặc điểm riêng của Rust. Tuy nhiên, chúng ta sẽ tìm hiểu chúng trong ngữ cảnh của Rust và giải thích những quy ước khi sử dụng chúng.</p><p data-bid="b926">Cụ thể, bạn sẽ học về:</p><ol data-bid="b927">
+<li><strong>Variables and Mutability:</strong> Biến và khả năng thay đổi giá trị.</li>
+<li><strong>Data Types:</strong> Các kiểu dữ liệu.</li>
+<li><strong>Functions:</strong> Hàm.</li>
+<li><strong>Comments:</strong> Chú thích trong code.</li>
+<li><strong>Control Flow:</strong> Luồng điều khiển chương trình.</li>
+</ol><p data-bid="b928">Đây là những nền tảng xuất hiện trong mọi chương trình Rust. Nắm vững chúng ngay từ đầu sẽ giúp bạn xây dựng nền tảng kiến thức vững chắc để tiếp tục học Rust.</p><h2 data-bid="b929"><strong>Từ khóa trong Rust (Keywords)</strong></h2><p data-bid="b930">Ngôn ngữ Rust có một tập hợp các từ khóa (Keywords) được dành riêng để sử dụng cho những mục đích của ngôn ngữ, tương tự như nhiều ngôn ngữ lập trình khác.</p><p data-bid="b931">Bạn cần lưu ý rằng không thể sử dụng những từ này làm tên biến hoặc tên hàm.</p><p data-bid="b932">Phần lớn từ khóa có ý nghĩa đặc biệt và được sử dụng để thực hiện những công việc khác nhau trong chương trình Rust.</p><p data-bid="b933">Một số từ khóa hiện chưa có chức năng cụ thể, nhưng đã được dành riêng để sử dụng cho những tính năng có thể được bổ sung vào Rust trong tương lai.</p><p data-bid="b934">Bạn có thể tìm thấy danh sách đầy đủ các từ khóa trong Phụ lục A (Appendix A).</p><h1 data-bid="b935"><strong>3.1. Biến và khả năng thay đổi giá trị (Variables and Mutability)</strong></h1><p data-bid="b936">Như đã đề cập trong Chương 2, mặc định các biến trong Rust là không thể thay đổi giá trị (Immutable).</p><p data-bid="b937">Đây là một trong nhiều cách Rust khuyến khích bạn viết code theo hướng an toàn và dễ dàng xử lý lỗi.</p><p data-bid="b938">Tuy nhiên, bạn vẫn có thể thay đổi giá trị của biến nếu muốn. Hãy cùng tìm hiểu cách thức hoạt động của tính năng này và lý do tại sao Rust khuyến khích sử dụng biến Immutable theo mặc định.</p><p data-bid="b939">Khi một biến là Immutable, sau khi đã gán giá trị cho nó, bạn không thể thay đổi giá trị đó.</p><p data-bid="b940">Để minh họa, hãy tạo một dự án mới có tên <code>variables</code> bằng Cargo:</p><pre data-bid="b941"><code>cargo new variables
+cd variables
+</code></pre><p data-bid="b942">Sau đó, mở tệp <code>src/main.rs</code> và thay thế nội dung bằng đoạn code sau:</p><p data-bid="b943">Tệp: src/main.rs</p><pre data-bid="b944"><code>fn main() {
+    let x = 5;
+    println!("The value of x is: {x}");
+    x = 6;
+    println!("The value of x is: {x}");
+}
+</code></pre><p data-bid="b945">Lưu tệp và chạy chương trình bằng lệnh:</p><pre data-bid="b946"><code>cargo run
+</code></pre><p data-bid="b947">Bạn sẽ nhận được thông báo lỗi tương tự:</p><pre data-bid="b948"><code>error[E0384]: cannot assign twice to immutable variable `x`
+ --&gt; src/main.rs:4:5
+  |
+2 |     let x = 5;
+  |         - first assignment to `x`
+3 |     println!("The value of x is: {x}");
+4 |     x = 6;
+  |     ^^^^^ cannot assign twice to immutable variable
+</code></pre><p data-bid="b949">Ví dụ này cho thấy trình biên dịch giúp bạn phát hiện lỗi ngay từ sớm.</p><p data-bid="b950">Lỗi này cho biết bạn không thể gán giá trị mới cho biến Immutable <code>x</code>.</p><p data-bid="b951">Điều này rất quan trọng vì những tình huống như vậy có thể dẫn đến lỗi trong quá trình thực thi chương trình.</p><p data-bid="b952">Nếu một phần code giả định rằng giá trị của biến không bao giờ thay đổi, nhưng một phần code khác lại thay đổi giá trị đó, phần code đầu tiên có thể không hoạt động như mong đợi.</p><p data-bid="b953">Nguyên nhân khiến Rust mặc định sử dụng biến Immutable là vì chương trình sẽ dễ hiểu và dễ dự đoán hơn khi các giá trị không thay đổi.</p><p data-bid="b954">Tuy nhiên, khả năng thay đổi giá trị vẫn rất hữu ích trong nhiều trường hợp. Vì vậy, Rust cho phép bạn khai báo biến Mutable bằng cách sử dụng từ khóa <code>mut</code>.</p><p data-bid="b955">Hãy thay đổi chương trình như sau:</p><pre data-bid="b956"><code>fn main() {
+    let mut x = 5;
+    println!("The value of x is: {x}");
+    x = 6;
+    println!("The value of x is: {x}");
+}
+</code></pre><p data-bid="b957">Bây giờ, chương trình có thể biên dịch và chạy thành công:</p><pre data-bid="b958"><code>The value of x is: 5
+The value of x is: 6
+</code></pre><p data-bid="b959">Việc thêm <code>mut</code> trước tên biến cho biết rằng biến này có thể thay đổi giá trị.</p><p data-bid="b960">Khi sử dụng <code>mut</code>, bạn đang thể hiện rõ ý định rằng giá trị của biến có thể được thay đổi trong quá trình thực thi chương trình.</p><p data-bid="b961">Đây cũng là một lời nhắc dành cho những người khác khi đọc code: Giá trị của biến này có thể thay đổi ở những vị trí khác trong chương trình.</p><h2 data-bid="b962"><strong>3.1.1. Khai báo hằng số (Declaring Constants)</strong></h2><p data-bid="b963">Tương tự như biến Immutable, <strong>Constant (Hằng số)</strong> là một giá trị được gắn với một tên và không được phép thay đổi.</p><p data-bid="b964">Tuy nhiên, giữa hằng số và biến có một số điểm khác biệt.</p><p data-bid="b965"><strong>Thứ nhất: Không thể sử dụng </strong><code>mut</code><strong> với hằng số.</strong></p><p data-bid="b966">Hằng số không chỉ đơn thuần là Immutable theo mặc định mà luôn luôn Immutable.</p><p data-bid="b967">Bạn khai báo hằng số bằng từ khóa <code>const</code> thay vì <code>let</code>.</p><p data-bid="b968">Ngoài ra, bạn bắt buộc phải khai báo kiểu dữ liệu của giá trị hằng số một cách tường minh.</p><p data-bid="b969">Chúng ta sẽ tìm hiểu về kiểu dữ liệu và khai báo kiểu dữ liệu trong phần tiếp theo. Hiện tại, bạn chỉ cần nhớ rằng kiểu dữ liệu của hằng số luôn phải được khai báo.</p><p data-bid="b970"><strong>Thứ hai: Hằng số có thể được khai báo ở bất kỳ phạm vi nào.</strong></p><p data-bid="b971">Bạn có thể khai báo hằng số trong mọi Scope, bao gồm cả phạm vi toàn cục (Global Scope).</p><p data-bid="b972">Điều này khiến hằng số trở nên hữu ích khi nhiều phần khác nhau trong chương trình cần sử dụng cùng một giá trị.</p><p data-bid="b973"><strong>Thứ ba: Hằng số chỉ được gán bằng biểu thức hằng (Constant Expression).</strong></p><p data-bid="b974">Bạn không thể gán cho hằng số kết quả của một giá trị chỉ có thể được tính toán trong thời gian chạy chương trình (Runtime).</p><p data-bid="b975">Ví dụ khai báo hằng số:</p><pre data-bid="b976"><code>const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
+</code></pre><p data-bid="b977">Tên của hằng số là <code>THREE_HOURS_IN_SECONDS</code>.</p><p data-bid="b978">Giá trị của nó được tính bằng phép nhân:</p><ul data-bid="b979">
+<li><code>60</code>: Số giây trong một phút.</li>
+<li><code>60</code>: Số phút trong một giờ.</li>
+<li><code>3</code>: Số giờ mà chúng ta muốn tính.</li>
+</ul><p data-bid="b980">Quy ước đặt tên hằng số trong Rust là viết tất cả chữ cái bằng chữ in hoa và sử dụng dấu gạch dưới (<code>_</code>) để phân tách các từ.</p><p data-bid="b981">Trình biên dịch có thể tính toán một tập hợp giới hạn các phép toán ngay trong thời gian biên dịch (Compile Time).</p><p data-bid="b982">Nhờ vậy, chúng ta có thể viết biểu thức:</p><pre data-bid="b983"><code>60 * 60 * 3
+</code></pre><p data-bid="b984">Thay vì ghi trực tiếp giá trị:</p><pre data-bid="b985"><code>10800
+</code></pre><p data-bid="b986">Cách viết này giúp ý nghĩa của hằng số dễ hiểu và dễ kiểm tra hơn.</p><p data-bid="b987">Bạn có thể tham khảo mục Constant Evaluation trong Rust Reference để tìm hiểu những phép toán được phép sử dụng khi khai báo hằng số.</p><p data-bid="b988">Hằng số có hiệu lực trong toàn bộ thời gian chương trình chạy, bên trong phạm vi mà chúng được khai báo.</p><p data-bid="b989">Đặc điểm này khiến hằng số phù hợp để lưu trữ những giá trị thuộc phạm vi nghiệp vụ của ứng dụng mà nhiều phần trong chương trình cần biết.</p><p data-bid="b990">Ví dụ:</p><ul data-bid="b991">
+<li>Điểm số tối đa mà một người chơi có thể đạt được.</li>
+<li>Tốc độ ánh sáng.</li>
+<li>Giới hạn số lượng phần tử.</li>
+<li>Thời gian chờ mặc định.</li>
+</ul><p data-bid="b992">Việc đặt tên cho những giá trị được viết cố định trong chương trình (Hardcoded Values) bằng hằng số giúp người bảo trì code sau này hiểu được ý nghĩa của chúng.</p><p data-bid="b993">Ngoài ra, nếu cần thay đổi giá trị, bạn chỉ cần chỉnh sửa tại một vị trí duy nhất trong code.</p><h2 data-bid="b994"><strong>3.1.2. Shadowing – Che khuất biến</strong></h2><p data-bid="b995">Như đã thấy trong trò chơi đoán số ở Chương 2, Rust cho phép bạn khai báo một biến mới có cùng tên với một biến đã tồn tại trước đó.</p><p data-bid="b996">Lập trình viên Rust gọi hiện tượng này là <strong>Shadowing (Che khuất biến)</strong>.</p><p data-bid="b997">Điều đó có nghĩa là khi sử dụng tên biến, trình biên dịch sẽ nhận diện biến được khai báo sau cùng.</p><p data-bid="b998">Biến mới sẽ che khuất biến cũ và tiếp tục được sử dụng cho đến khi chính nó bị một biến khác che khuất hoặc phạm vi chứa nó kết thúc.</p><p data-bid="b999">Bạn có thể thực hiện Shadowing bằng cách sử dụng lại tên biến cũ và lặp lại từ khóa <code>let</code> như sau:</p><p data-bid="b1000">Tệp: src/main.rs</p><pre data-bid="b1001"><code>fn main() {
+    let x = 5;
+
+    let x = x + 1;
+
+    {
+        let x = x * 2;
+        println!("The value of x in the inner scope is: {x}");
+    }
+
+    println!("The value of x is: {x}");
+}
+</code></pre><p data-bid="b1002">Hãy phân tích chương trình trên theo từng bước:</p><p data-bid="b1003"><strong>Bước 1:</strong> Khai báo biến <code>x</code> với giá trị ban đầu là <code>5</code>.</p><pre data-bid="b1004"><code>let x = 5;
+</code></pre><p data-bid="b1005"><strong>Bước 2:</strong> Khai báo một biến mới cũng có tên <code>x</code>, sử dụng giá trị của biến trước đó cộng thêm <code>1</code>.</p><pre data-bid="b1006"><code>let x = x + 1;
+</code></pre><p data-bid="b1007">Lúc này, biến <code>x</code> mới có giá trị <code>6</code> và che khuất biến <code>x</code> cũ.</p><p data-bid="b1008"><strong>Bước 3:</strong> Tạo một Scope bên trong bằng cặp dấu ngoặc nhọn <code>{}</code>.</p><pre data-bid="b1009"><code>{
+    let x = x * 2;
+    println!("The value of x in the inner scope is: {x}");
+}
+</code></pre><p data-bid="b1010">Bên trong Scope này, chúng ta tiếp tục khai báo một biến <code>x</code> mới.</p><p data-bid="b1011">Giá trị của nó bằng giá trị <code>x</code> hiện tại nhân với <code>2</code>, tức là:</p><p data-bid="b1012">\[ 6 \times 2 = 12 \]</p><p data-bid="b1013">Vì vậy, giá trị được in ra bên trong Scope là <code>12</code>.</p><p data-bid="b1014"><strong>Bước 4:</strong> Khi Scope bên trong kết thúc, biến <code>x</code> được khai báo trong Scope đó không còn hiệu lực.</p><p data-bid="b1015">Biến <code>x</code> bên ngoài lại trở thành biến được sử dụng.</p><p data-bid="b1016">Do đó, giá trị được in ra ở dòng cuối cùng là <code>6</code>.</p><p data-bid="b1017">Kết quả chương trình:</p><pre data-bid="b1018"><code>The value of x in the inner scope is: 12
+The value of x is: 6
+</code></pre><h3 data-bid="b1019"><strong>Shadowing khác gì với </strong><code>mut</code><strong>?</strong></h3><p data-bid="b1020">Shadowing và việc sử dụng <code>mut</code> có vẻ giống nhau vì cả hai đều cho phép chúng ta tiếp tục sử dụng cùng một tên biến sau khi giá trị thay đổi.</p><p data-bid="b1021">Tuy nhiên, chúng có sự khác biệt quan trọng.</p><table data-bid="b1022">
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th><code>mut</code></th>
+<th>Shadowing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cú pháp</td>
+<td><code>let mut x = 5;</code></td>
+<td><code>let x = 5; let x = 6;</code></td>
+</tr>
+<tr>
+<td>Khai báo biến mới</td>
+<td>Không</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>Có cần <code>let</code> khi thay đổi giá trị?</td>
+<td>Không</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>Thay đổi kiểu dữ liệu</td>
+<td>Không thể chỉ bằng phép gán</td>
+<td>Có thể</td>
+</tr>
+<tr>
+<td>Biến cũ</td>
+<td>Vẫn là cùng một biến</td>
+<td>Bị biến mới che khuất</td>
+</tr>
+</tbody>
+</table><p data-bid="b1023">Ví dụ, với <code>mut</code>:</p><pre data-bid="b1024"><code>let mut spaces = "   ";
+spaces = spaces.len();
+</code></pre><p data-bid="b1025">Code này không biên dịch được vì biến <code>spaces</code> ban đầu có kiểu <code>&amp;str</code>, trong khi giá trị mới có kiểu <code>usize</code>.</p><p data-bid="b1026">Nhưng nếu sử dụng Shadowing:</p><pre data-bid="b1027"><code>let spaces = "   ";
+let spaces = spaces.len();
+</code></pre><p data-bid="b1028">Code sẽ biên dịch thành công.</p><p data-bid="b1029">Lý do là chúng ta đang tạo một biến mới có cùng tên, nhưng kiểu dữ liệu có thể khác với biến trước đó.</p><p data-bid="b1030">Nhờ Shadowing, bạn có thể thực hiện một số phép chuyển đổi trên giá trị, sau đó tiếp tục sử dụng tên biến cũ mà không cần tạo nhiều tên biến khác nhau.</p><p data-bid="b1031">Đây cũng chính là cách chúng ta đã sử dụng trong Chương 2 khi chuyển dữ liệu đầu vào từ <code>String</code> sang <code>u32</code>.</p><h1 data-bid="b1032"><strong>3.2. Các kiểu dữ liệu (Data Types)</strong></h1><p data-bid="b1033">Mỗi giá trị trong Rust đều thuộc một kiểu dữ liệu nhất định.</p><p data-bid="b1034">Kiểu dữ liệu cho Rust biết loại dữ liệu đang được sử dụng để trình biên dịch có thể xác định cách xử lý dữ liệu đó.</p><p data-bid="b1035">Trong phần này, chúng ta sẽ tìm hiểu hai nhóm kiểu dữ liệu:</p><ol data-bid="b1036">
+<li><strong>Scalar Types:</strong> Kiểu dữ liệu đơn.</li>
+<li><strong>Compound Types:</strong> Kiểu dữ liệu tổng hợp.</li>
+</ol><p data-bid="b1037">Hãy nhớ rằng Rust là một ngôn ngữ có kiểu dữ liệu tĩnh (Statically Typed Language).</p><p data-bid="b1038">Điều này có nghĩa là Rust phải xác định được kiểu dữ liệu của tất cả biến tại thời điểm biên dịch (Compile Time).</p><p data-bid="b1039">Thông thường, trình biên dịch có thể tự suy luận kiểu dữ liệu dựa trên giá trị được gán và cách chúng ta sử dụng biến.</p><p data-bid="b1040">Tuy nhiên, trong một số trường hợp có nhiều kiểu dữ liệu có thể được sử dụng, chúng ta phải khai báo kiểu dữ liệu một cách tường minh.</p><p data-bid="b1041">Ví dụ, trong Chương 2, khi chuyển đổi một <code>String</code> thành kiểu số bằng phương thức <code>parse</code>, chúng ta đã phải khai báo kiểu dữ liệu:</p><pre data-bid="b1042"><code>let guess: u32 = "42".parse().expect("Not a number!");
+</code></pre><p data-bid="b1043">Nếu không khai báo <code>: u32</code>, Rust sẽ báo lỗi vì trình biên dịch không đủ thông tin để xác định kiểu dữ liệu mà bạn muốn sử dụng.</p><p data-bid="b1044">Ví dụ:</p><pre data-bid="b1045"><code>let guess = "42".parse().expect("Not a number!");
+</code></pre><p data-bid="b1046">Lỗi có nội dung tương tự:</p><pre data-bid="b1047"><code>error[E0284]: type annotations needed
+</code></pre><p data-bid="b1048">Trình biên dịch yêu cầu bạn cung cấp thêm thông tin về kiểu dữ liệu.</p><p data-bid="b1049">Bạn sẽ gặp những cách khai báo kiểu dữ liệu khác nhau trong các phần tiếp theo.</p><h2 data-bid="b1050"><strong>3.2.1. Kiểu dữ liệu đơn (Scalar Types)</strong></h2><p data-bid="b1051">Kiểu dữ liệu Scalar đại diện cho một giá trị đơn lẻ.</p><p data-bid="b1052">Rust có bốn nhóm Scalar Type chính:</p><ol data-bid="b1053">
+<li>Integer (Số nguyên).</li>
+<li>Floating-Point Numbers (Số thực dấu phẩy động).</li>
+<li>Boolean (Kiểu logic).</li>
+<li>Character (Ký tự).</li>
+</ol><p data-bid="b1054">Bạn có thể đã quen thuộc với những kiểu dữ liệu này từ các ngôn ngữ lập trình khác.</p><p data-bid="b1055">Bây giờ, chúng ta sẽ tìm hiểu cách chúng hoạt động trong Rust.</p><h3 data-bid="b1056"><strong>Kiểu số nguyên (Integer Types)</strong></h3><p data-bid="b1057">Số nguyên là những số không có phần thập phân.</p><p data-bid="b1058">Trong Chương 2, chúng ta đã sử dụng một kiểu số nguyên là <code>u32</code>.</p><p data-bid="b1059">Khai báo kiểu <code>u32</code> cho biết giá trị tương ứng phải là một số nguyên không dấu (Unsigned Integer) và sử dụng 32 bit bộ nhớ.</p><p data-bid="b1060">Các kiểu số nguyên được tích hợp sẵn trong Rust được trình bày trong bảng sau.</p><p data-bid="b1061"><strong>Bảng 3-1: Các kiểu số nguyên trong Rust</strong></p><table data-bid="b1062">
+<thead>
+<tr>
+<th>Kích thước</th>
+<th>Có dấu (Signed)</th>
+<th>Không dấu (Unsigned)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 bit</td>
+<td><code>i8</code></td>
+<td><code>u8</code></td>
+</tr>
+<tr>
+<td>16 bit</td>
+<td><code>i16</code></td>
+<td><code>u16</code></td>
+</tr>
+<tr>
+<td>32 bit</td>
+<td><code>i32</code></td>
+<td><code>u32</code></td>
+</tr>
+<tr>
+<td>64 bit</td>
+<td><code>i64</code></td>
+<td><code>u64</code></td>
+</tr>
+<tr>
+<td>128 bit</td>
+<td><code>i128</code></td>
+<td><code>u128</code></td>
+</tr>
+<tr>
+<td>Phụ thuộc kiến trúc</td>
+<td><code>isize</code></td>
+<td><code>usize</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b1063">Mỗi kiểu số nguyên có thể là Signed hoặc Unsigned và có kích thước được xác định rõ ràng.</p><p data-bid="b1064"><strong>Signed và Unsigned khác nhau như thế nào?</strong></p><ul data-bid="b1065">
+<li>Signed: Có thể biểu diễn số âm và số dương.</li>
+<li>Unsigned: Chỉ biểu diễn số không và số dương.</li>
+</ul><p data-bid="b1066">Bạn có thể hình dung tương tự cách viết số trên giấy:</p><ul data-bid="b1067">
+<li>Khi dấu của số có ý nghĩa, chúng ta sử dụng dấu cộng hoặc dấu trừ.</li>
+<li>Khi chắc chắn số luôn không âm, chúng ta có thể biểu diễn mà không cần dấu.</li>
+</ul><p data-bid="b1068">Các số Signed được lưu trữ bằng phương pháp biểu diễn số bù hai (Two's Complement).</p><p data-bid="b1069">Với một kiểu số nguyên Signed có kích thước \(n\) bit, phạm vi giá trị có thể biểu diễn là:</p><p data-bid="b1070">\[ -2^{n-1} \text{ đến } 2^{n-1}-1 \]</p><p data-bid="b1071">Ví dụ, <code>i8</code> có thể lưu trữ các giá trị từ:</p><p data-bid="b1072">\[ -128 \text{ đến } 127 \]</p><p data-bid="b1073">Trong khi đó, kiểu Unsigned có thể lưu trữ giá trị từ:</p><p data-bid="b1074">\[ 0 \text{ đến } 2^n-1 \]</p><p data-bid="b1075">Ví dụ, <code>u8</code> có thể lưu trữ các giá trị từ:</p><p data-bid="b1076">\[ 0 \text{ đến } 255 \]</p><p data-bid="b1077">Ngoài ra, hai kiểu <code>isize</code> và <code>usize</code> phụ thuộc vào kiến trúc của máy tính mà chương trình đang chạy:</p><ul data-bid="b1078">
+<li>Trên kiến trúc 64 bit: Sử dụng 64 bit.</li>
+<li>Trên kiến trúc 32 bit: Sử dụng 32 bit.</li>
+</ul><p data-bid="b1079">Thông thường, <code>usize</code> được sử dụng khi truy cập phần tử trong một Collection (Tập hợp dữ liệu), chẳng hạn như chỉ số của một phần tử trong mảng.</p><h3 data-bid="b1080"><strong>Các cách viết số nguyên (Integer Literals)</strong></h3><p data-bid="b1081">Rust cho phép viết số nguyên theo nhiều hệ cơ số khác nhau.</p><p data-bid="b1082"><strong>Bảng 3-2: Các cách biểu diễn số nguyên trong Rust</strong></p><table data-bid="b1083">
+<thead>
+<tr>
+<th>Hệ biểu diễn</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thập phân (Decimal)</td>
+<td><code>98_222</code></td>
+</tr>
+<tr>
+<td>Thập lục phân (Hexadecimal)</td>
+<td><code>0xff</code></td>
+</tr>
+<tr>
+<td>Bát phân (Octal)</td>
+<td><code>0o77</code></td>
+</tr>
+<tr>
+<td>Nhị phân (Binary)</td>
+<td><code>0b1111_0000</code></td>
+</tr>
+<tr>
+<td>Byte (chỉ <code>u8</code>)</td>
+<td><code>b'A'</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b1084">Đối với những số có thể thuộc nhiều kiểu dữ liệu khác nhau, bạn có thể thêm hậu tố kiểu dữ liệu (Type Suffix) để chỉ định kiểu mong muốn.</p><p data-bid="b1085">Ví dụ:</p><pre data-bid="b1086"><code>let x = 57u8;
+</code></pre><p data-bid="b1087">Ở đây, hậu tố <code>u8</code> cho biết giá trị <code>57</code> thuộc kiểu số nguyên không dấu 8 bit.</p><p data-bid="b1088">Ngoài ra, bạn có thể sử dụng dấu gạch dưới <code>_</code> để phân tách các chữ số, giúp số dễ đọc hơn.</p><p data-bid="b1089">Ví dụ:</p><pre data-bid="b1090"><code>let x = 1_000;
+</code></pre><p data-bid="b1091">Giá trị này hoàn toàn giống với:</p><pre data-bid="b1092"><code>let x = 1000;
+</code></pre><h3 data-bid="b1093"><strong>Nên sử dụng kiểu số nguyên nào?</strong></h3><p data-bid="b1094">Nếu chưa chắc chắn nên sử dụng kiểu nào, bạn có thể bắt đầu với những giá trị mặc định của Rust.</p><p data-bid="b1095">Theo mặc định, Rust sử dụng <code>i32</code> cho các số nguyên.</p><p data-bid="b1096">Trường hợp phổ biến nhất cần sử dụng <code>isize</code> hoặc <code>usize</code> là khi truy cập một phần tử trong Collection.</p><h3 data-bid="b1097"><strong>Tràn số nguyên (Integer Overflow)</strong></h3><p data-bid="b1098">Giả sử bạn có một biến thuộc kiểu <code>u8</code>, có thể lưu trữ giá trị từ <code>0</code> đến <code>255</code>.</p><p data-bid="b1099">Nếu bạn cố gắng thay đổi giá trị của biến thành một số nằm ngoài phạm vi này, chẳng hạn <code>256</code>, hiện tượng <strong>Integer Overflow (Tràn số nguyên)</strong> sẽ xảy ra.</p><p data-bid="b1100">Tùy thuộc vào chế độ biên dịch, Rust có thể xử lý tình huống này theo hai cách khác nhau.</p><p data-bid="b1101"><strong>Trong chế độ Debug:</strong></p><p data-bid="b1102">Khi biên dịch ở chế độ Debug, Rust thực hiện kiểm tra tràn số nguyên.</p><p data-bid="b1103">Nếu xảy ra Overflow, chương trình sẽ bị Panic trong thời gian chạy (Runtime).</p><p data-bid="b1104">Panic là thuật ngữ Rust sử dụng khi chương trình kết thúc do gặp lỗi không thể tiếp tục xử lý theo cách thông thường.</p><p data-bid="b1105">Chúng ta sẽ tìm hiểu chi tiết hơn về Panic trong Chương 9, mục Unrecoverable Errors with <code>panic!</code>.</p><p data-bid="b1106"><strong>Trong chế độ Release:</strong></p><p data-bid="b1107">Khi biên dịch với tùy chọn:</p><pre data-bid="b1108"><code>cargo build --release
+</code></pre><p data-bid="b1109">Rust không thực hiện những kiểm tra Overflow gây Panic như chế độ Debug.</p><p data-bid="b1110">Thay vào đó, nếu xảy ra Overflow, Rust thực hiện phép cuộn vòng theo biểu diễn số bù hai (Two's Complement Wrapping).</p><p data-bid="b1111">Điều này có nghĩa là giá trị vượt quá giới hạn tối đa sẽ quay vòng về giá trị nhỏ nhất mà kiểu dữ liệu có thể lưu trữ.</p><p data-bid="b1112">Ví dụ với <code>u8</code>:</p><table data-bid="b1113">
+<thead>
+<tr>
+<th>Giá trị trước Overflow</th>
+<th>Giá trị sau khi cuộn vòng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256</td>
+<td>0</td>
+</tr>
+<tr>
+<td>257</td>
+<td>1</td>
+</tr>
+<tr>
+<td>258</td>
+<td>2</td>
+</tr>
+</tbody>
+</table><p data-bid="b1114">Chương trình không bị Panic, nhưng biến sẽ chứa một giá trị có thể hoàn toàn khác với điều bạn mong đợi.</p><p data-bid="b1115">Việc dựa vào hành vi cuộn vòng mặc định của Integer Overflow được xem là một lỗi cần tránh.</p><p data-bid="b1116">Nếu muốn chủ động xử lý khả năng xảy ra Overflow, thư viện chuẩn Rust cung cấp bốn nhóm phương thức cho các kiểu số nguyên:</p><table data-bid="b1117">
+<thead>
+<tr>
+<th>Nhóm phương thức</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wrapping_*</code></td>
+<td>Thực hiện cuộn vòng trong mọi chế độ biên dịch. Ví dụ: <code>wrapping_add</code>.</td>
+</tr>
+<tr>
+<td><code>checked_*</code></td>
+<td>Trả về <code>None</code> nếu xảy ra Overflow.</td>
+</tr>
+<tr>
+<td><code>overflowing_*</code></td>
+<td>Trả về giá trị kết quả và một Boolean cho biết có xảy ra Overflow hay không.</td>
+</tr>
+<tr>
+<td><code>saturating_*</code></td>
+<td>Giới hạn kết quả ở giá trị nhỏ nhất hoặc lớn nhất của kiểu dữ liệu.</td>
+</tr>
+</tbody>
+</table><p data-bid="b1118">Các phương thức này giúp bạn kiểm soát Overflow một cách tường minh, thay vì phụ thuộc vào hành vi mặc định.</p><h3 data-bid="b1119"><strong>Kiểu số thực dấu phẩy động (Floating-Point Types)</strong></h3><p data-bid="b1120">Rust có hai kiểu dữ liệu nguyên thủy dành cho số thực dấu phẩy động:</p><ul data-bid="b1121">
+<li><code>f32</code>: Số thực sử dụng 32 bit.</li>
+<li><code>f64</code>: Số thực sử dụng 64 bit.</li>
+</ul><p data-bid="b1122">Theo mặc định, Rust sử dụng <code>f64</code>.</p><p data-bid="b1123">Nguyên nhân là vì trên các CPU hiện đại, <code>f64</code> có tốc độ xử lý gần tương đương <code>f32</code>, nhưng lại cung cấp độ chính xác cao hơn.</p><p data-bid="b1124">Tất cả các kiểu số thực trong Rust đều là kiểu có dấu (Signed).</p><p data-bid="b1125">Ví dụ:</p><pre data-bid="b1126"><code>fn main() {
+    let x = 2.0;       // f64
+
+    let y: f32 = 3.0;  // f32
+}
+</code></pre><p data-bid="b1127">Các số thực dấu phẩy động trong Rust được biểu diễn theo tiêu chuẩn IEEE-754.</p><h3 data-bid="b1128"><strong>Các phép toán số học (Numeric Operations)</strong></h3><p data-bid="b1129">Rust hỗ trợ những phép toán cơ bản dành cho các kiểu số, bao gồm:</p><ul data-bid="b1130">
+<li>Cộng.</li>
+<li>Trừ.</li>
+<li>Nhân.</li>
+<li>Chia.</li>
+<li>Chia lấy phần dư.</li>
+</ul><p data-bid="b1131">Đối với phép chia số nguyên, Rust loại bỏ phần thập phân theo hướng tiến về 0 để thu được kết quả là số nguyên gần nhất.</p><p data-bid="b1132">Ví dụ:</p><p data-bid="b1133">Tệp: src/main.rs</p><pre data-bid="b1134"><code>fn main() {
+    // Phép cộng
+    let sum = 5 + 10;
+
+    // Phép trừ
+    let difference = 95.5 - 4.3;
+
+    // Phép nhân
+    let product = 4 * 30;
+
+    // Phép chia
+    let quotient = 56.7 / 32.2;
+    let truncated = -5 / 3; // Kết quả là -1
+
+    // Phép chia lấy phần dư
+    let remainder = 43 % 5;
+}
+</code></pre><p data-bid="b1135">Mỗi biểu thức trong những câu lệnh trên sử dụng một toán tử số học và trả về một giá trị duy nhất. Giá trị đó sau đó được gán cho một biến.</p><p data-bid="b1136">Bạn có thể tìm thấy danh sách đầy đủ các toán tử mà Rust cung cấp trong Phụ lục B (Appendix B).</p><h3 data-bid="b1137"><strong>Kiểu Boolean (The Boolean Type)</strong></h3><p data-bid="b1138">Tương tự như phần lớn các ngôn ngữ lập trình khác, kiểu Boolean trong Rust có hai giá trị:</p><ul data-bid="b1139">
+<li><code>true</code>: Đúng.</li>
+<li><code>false</code>: Sai.</li>
+</ul><p data-bid="b1140">Một giá trị Boolean có kích thước 1 byte.</p><p data-bid="b1141">Kiểu dữ liệu Boolean trong Rust được khai báo bằng từ khóa <code>bool</code>.</p><p data-bid="b1142">Ví dụ:</p><pre data-bid="b1143"><code>fn main() {
+    let t = true;
+
+    let f: bool = false; // Khai báo kiểu dữ liệu tường minh
+}
+</code></pre><p data-bid="b1144">Cách sử dụng Boolean phổ biến nhất là trong các biểu thức điều kiện, chẳng hạn như biểu thức <code>if</code>.</p><p data-bid="b1145">Chúng ta sẽ tìm hiểu chi tiết về <code>if</code> trong mục Control Flow của chương này.</p><h3 data-bid="b1146"><strong>Kiểu ký tự (The Character Type)</strong></h3><p data-bid="b1147">Kiểu <code>char</code> trong Rust là kiểu dữ liệu nguyên thủy dùng để biểu diễn một giá trị Unicode Scalar.</p><p data-bid="b1148">Ví dụ khai báo biến kiểu <code>char</code>:</p><pre data-bid="b1149"><code>fn main() {
+    let c = 'z';
+    let z: char = 'ℤ'; // Khai báo kiểu dữ liệu tường minh
+    let heart_eyed_cat = '😻';
+}
+</code></pre><p data-bid="b1150">Hãy chú ý sự khác biệt giữa cách viết ký tự và chuỗi ký tự:</p><ul data-bid="b1151">
+<li>Ký tự sử dụng dấu nháy đơn <code>' '</code>.</li>
+<li>Chuỗi ký tự sử dụng dấu nháy kép <code>" "</code>.</li>
+</ul><p data-bid="b1152">Kiểu <code>char</code> trong Rust có kích thước 4 byte và biểu diễn một giá trị Unicode Scalar.</p><p data-bid="b1153">Điều này có nghĩa là <code>char</code> có thể biểu diễn nhiều ký tự hơn rất nhiều so với bộ ký tự ASCII thông thường.</p><p data-bid="b1154">Các giá trị hợp lệ bao gồm:</p><ul data-bid="b1155">
+<li>Các chữ cái có dấu.</li>
+<li>Ký tự tiếng Trung.</li>
+<li>Ký tự tiếng Nhật.</li>
+<li>Ký tự tiếng Hàn.</li>
+<li>Emoji.</li>
+<li>Khoảng trắng có độ rộng bằng 0 (Zero-Width Space).</li>
+</ul><p data-bid="b1156">Phạm vi giá trị Unicode Scalar mà <code>char</code> có thể biểu diễn là:</p><ul data-bid="b1157">
+<li>Từ <code>U+0000</code> đến <code>U+D7FF</code>.</li>
+<li>Từ <code>U+E000</code> đến <code>U+10FFFF</code>.</li>
+</ul><p data-bid="b1158">Tuy nhiên, cần lưu ý rằng trong Unicode, khái niệm một "ký tự" không đơn giản như cách chúng ta thường hình dung.</p><p data-bid="b1159">Vì vậy, cách con người nhận biết một ký tự có thể không hoàn toàn tương ứng với cách kiểu <code>char</code> trong Rust biểu diễn dữ liệu.</p><p data-bid="b1160">Chúng ta sẽ tìm hiểu chi tiết hơn về vấn đề này trong Chương 8, mục Storing UTF-8 Encoded Text with Strings.</p><h2 data-bid="b1161"><strong>3.2.2. Kiểu dữ liệu tổng hợp (Compound Types)</strong></h2><p data-bid="b1162">Compound Types cho phép nhóm nhiều giá trị lại với nhau thành một kiểu dữ liệu duy nhất.</p><p data-bid="b1163">Rust có hai kiểu dữ liệu tổng hợp nguyên thủy:</p><ol data-bid="b1164">
+<li>Tuple (Bộ dữ liệu).</li>
+<li>Array (Mảng).</li>
+</ol><h3 data-bid="b1165"><strong>Kiểu Tuple (The Tuple Type)</strong></h3><p data-bid="b1166">Tuple là một cách tổng quát để nhóm nhiều giá trị có thể thuộc các kiểu dữ liệu khác nhau vào cùng một kiểu dữ liệu tổng hợp.</p><p data-bid="b1167">Tuple có độ dài cố định.</p><p data-bid="b1168">Điều này có nghĩa là sau khi được khai báo, Tuple không thể tăng hoặc giảm số lượng phần tử.</p><p data-bid="b1169">Chúng ta tạo Tuple bằng cách đặt một danh sách các giá trị, phân tách bằng dấu phẩy, bên trong cặp dấu ngoặc đơn <code>()</code>.</p><p data-bid="b1170">Mỗi vị trí trong Tuple có một kiểu dữ liệu riêng và các kiểu dữ liệu này không bắt buộc phải giống nhau.</p><p data-bid="b1171">Ví dụ:</p><pre data-bid="b1172"><code>fn main() {
+    let tup: (i32, f64, u8) = (500, 6.4, 1);
+}
+</code></pre><p data-bid="b1173">Trong ví dụ trên, Tuple có ba phần tử:</p><table data-bid="b1174">
+<thead>
+<tr>
+<th>Vị trí</th>
+<th>Giá trị</th>
+<th>Kiểu dữ liệu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>500</td>
+<td><code>i32</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>6.4</td>
+<td><code>f64</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td><code>u8</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b1175">Biến <code>tup</code> liên kết với toàn bộ Tuple vì Tuple được xem là một phần tử tổng hợp duy nhất.</p><p data-bid="b1176">Để lấy các giá trị riêng lẻ bên trong Tuple, chúng ta có thể sử dụng Pattern Matching để phân rã Tuple (Destructuring).</p><p data-bid="b1177">Ví dụ:</p><pre data-bid="b1178"><code>fn main() {
+    let tup = (500, 6.4, 1);
+
+    let (x, y, z) = tup;
+
+    println!("The value of y is: {y}");
+}
+</code></pre><p data-bid="b1179">Chương trình thực hiện các bước:</p><ol data-bid="b1180">
+<li>Tạo Tuple và gán cho biến <code>tup</code>.</li>
+<li>Sử dụng Pattern trong câu lệnh <code>let</code> để phân rã Tuple thành ba biến riêng biệt: <code>x</code>, <code>y</code> và <code>z</code>.</li>
+<li>In giá trị của biến <code>y</code> ra màn hình.</li>
+</ol><p data-bid="b1181">Đây được gọi là Destructuring vì chúng ta chia một Tuple duy nhất thành nhiều phần nhỏ.</p><p data-bid="b1182">Kết quả:</p><pre data-bid="b1183"><code>The value of y is: 6.4
+</code></pre><p data-bid="b1184">Ngoài cách phân rã Tuple, bạn cũng có thể truy cập trực tiếp từng phần tử bằng cách sử dụng dấu chấm (<code>.</code>) theo sau là chỉ số của phần tử cần truy cập.</p><p data-bid="b1185">Ví dụ:</p><pre data-bid="b1186"><code>fn main() {
+    let x: (i32, f64, u8) = (500, 6.4, 1);
+
+    let five_hundred = x.0;
+
+    let six_point_four = x.1;
+
+    let one = x.2;
+}
+</code></pre><p data-bid="b1187">Chương trình tạo Tuple <code>x</code> và truy cập từng phần tử bằng chỉ số tương ứng.</p><p data-bid="b1188">Tương tự như phần lớn ngôn ngữ lập trình khác, chỉ số đầu tiên của Tuple trong Rust là <code>0</code>.</p><p data-bid="b1189"><strong>Tuple rỗng (Unit)</strong></p><p data-bid="b1190">Tuple không chứa bất kỳ giá trị nào có một tên gọi đặc biệt là <strong>Unit</strong>.</p><p data-bid="b1191">Cả giá trị và kiểu dữ liệu tương ứng đều được biểu diễn bằng:</p><pre data-bid="b1192"><code>()
+</code></pre><p data-bid="b1193">Unit đại diện cho một giá trị rỗng hoặc kiểu trả về rỗng.</p><p data-bid="b1194">Nếu một biểu thức không trả về giá trị nào khác, Rust sẽ ngầm trả về giá trị Unit.</p><h3 data-bid="b1195"><strong>Kiểu Array (The Array Type)</strong></h3><p data-bid="b1196">Một cách khác để lưu trữ nhiều giá trị trong cùng một cấu trúc dữ liệu là sử dụng Array (Mảng).</p><p data-bid="b1197">Khác với Tuple, tất cả phần tử trong một Array bắt buộc phải có cùng kiểu dữ liệu.</p><p data-bid="b1198">Ngoài ra, khác với một số ngôn ngữ lập trình khác, Array trong Rust có độ dài cố định.</p><p data-bid="b1199">Chúng ta khai báo Array bằng cách đặt danh sách các giá trị, phân tách bằng dấu phẩy, bên trong cặp dấu ngoặc vuông <code>[]</code>.</p><p data-bid="b1200">Ví dụ:</p><pre data-bid="b1201"><code>fn main() {
+    let a = [1, 2, 3, 4, 5];
+}
+</code></pre><p data-bid="b1202">Array hữu ích khi bạn muốn dữ liệu được cấp phát trên Stack, tương tự những kiểu dữ liệu đã tìm hiểu trước đó, thay vì Heap (chúng ta sẽ tìm hiểu Stack và Heap trong Chương 4).</p><p data-bid="b1203">Array cũng phù hợp khi bạn muốn đảm bảo rằng cấu trúc dữ liệu luôn chứa một số lượng phần tử cố định.</p><p data-bid="b1204">Tuy nhiên, Array không linh hoạt bằng kiểu dữ liệu Vector.</p><p data-bid="b1205"><strong>Vector</strong> là một kiểu Collection tương tự được cung cấp bởi thư viện chuẩn Rust.</p><p data-bid="b1206">Vector có thể tăng hoặc giảm kích thước vì nội dung của nó được lưu trữ trên Heap.</p><p data-bid="b1207">Nếu chưa chắc chắn nên sử dụng Array hay Vector, trong phần lớn trường hợp bạn nên cân nhắc sử dụng Vector.</p><p data-bid="b1208">Chúng ta sẽ tìm hiểu chi tiết về Vector trong Chương 8.</p><h3 data-bid="b1209"><strong>Khai báo kiểu dữ liệu của Array</strong></h3><p data-bid="b1210">Bạn có thể khai báo kiểu dữ liệu của Array bằng cách sử dụng dấu ngoặc vuông, bên trong gồm:</p><ol data-bid="b1211">
+<li>Kiểu dữ liệu của từng phần tử.</li>
+<li>Dấu chấm phẩy <code>;</code>.</li>
+<li>Số lượng phần tử của Array.</li>
+</ol><p data-bid="b1212">Ví dụ:</p><pre data-bid="b1213"><code>let a: [i32; 5] = [1, 2, 3, 4, 5];
+</code></pre><p data-bid="b1214">Trong đó:</p><ul data-bid="b1215">
+<li><code>i32</code>: Kiểu dữ liệu của mỗi phần tử.</li>
+<li><code>5</code>: Số lượng phần tử trong Array.</li>
+</ul><p data-bid="b1216">Bạn cũng có thể khởi tạo Array với cùng một giá trị cho tất cả phần tử bằng cách chỉ định giá trị ban đầu, dấu chấm phẩy và số lượng phần tử.</p><p data-bid="b1217">Ví dụ:</p><pre data-bid="b1218"><code>let a = [3; 5];
+</code></pre><p data-bid="b1219">Array <code>a</code> sẽ có 5 phần tử và tất cả đều được khởi tạo bằng giá trị <code>3</code>.</p><p data-bid="b1220">Cách viết này tương đương với:</p><pre data-bid="b1221"><code>let a = [3, 3, 3, 3, 3];
+</code></pre><p data-bid="b1222">Nhưng ngắn gọn hơn.</p><h3 data-bid="b1223"><strong>Truy cập phần tử trong Array (Array Element Access)</strong></h3><p data-bid="b1224">Array là một vùng bộ nhớ liên tục có kích thước cố định và đã được xác định trước. Vùng bộ nhớ này có thể được cấp phát trên Stack.</p><p data-bid="b1225">Bạn có thể truy cập từng phần tử trong Array bằng cách sử dụng chỉ số (Index).</p><p data-bid="b1226">Ví dụ:</p><pre data-bid="b1227"><code>fn main() {
+    let a = [1, 2, 3, 4, 5];
+
+    let first = a[0];
+    let second = a[1];
+}
+</code></pre><p data-bid="b1228">Trong ví dụ này:</p><ul data-bid="b1229">
+<li>Biến <code>first</code> nhận giá trị <code>1</code>, vì đây là giá trị nằm tại chỉ số <code>0</code>.</li>
+<li>Biến <code>second</code> nhận giá trị <code>2</code>, vì đây là giá trị nằm tại chỉ số <code>1</code>.</li>
+</ul><p data-bid="b1230"><strong>Truy cập phần tử ngoài phạm vi (Invalid Array Element Access)</strong></p><p data-bid="b1231">Điều gì xảy ra nếu bạn cố gắng truy cập một phần tử nằm ngoài phạm vi của Array?</p><p data-bid="b1232">Ví dụ:</p><pre data-bid="b1233"><code>fn main() {
+    let a = [1, 2, 3, 4, 5];
+
+    let index = 10;
+
+    let element = a[index];
+
+    println!("The value of element is: {element}");
+}
+</code></pre><p data-bid="b1234">Hãy chạy chương trình:</p><pre data-bid="b1235"><code>cargo run
+</code></pre><p data-bid="b1236">Bạn sẽ nhận được thông báo lỗi tương tự:</p><pre data-bid="b1237"><code>thread 'main' panicked at src/main.rs:
+index out of bounds: the len is 5 but the index is 10
+</code></pre><p data-bid="b1238">Lỗi này cho biết chương trình đã cố gắng truy cập chỉ số <code>10</code>, trong khi Array chỉ có 5 phần tử.</p><p data-bid="b1239">Rust kiểm tra chỉ số của Array tại thời điểm chạy chương trình (Runtime) và đảm bảo rằng chỉ số truy cập nằm trong phạm vi hợp lệ.</p><p data-bid="b1240">Nếu chỉ số nằm ngoài phạm vi, Rust sẽ gây Panic thay vì cho phép truy cập vào vùng bộ nhớ không hợp lệ.</p><p data-bid="b1241">Đây là một trong những đặc điểm quan trọng giúp Rust đảm bảo an toàn bộ nhớ (Memory Safety).</p><h1 data-bid="b1242"><strong>3.3. Hàm (Functions)</strong></h1><p data-bid="b1243">Hàm xuất hiện rất phổ biến trong code Rust.</p><p data-bid="b1244">Bạn đã biết một trong những hàm quan trọng nhất của ngôn ngữ này: hàm <code>main</code>, là điểm bắt đầu thực thi của nhiều chương trình.</p><p data-bid="b1245">Bạn cũng đã làm quen với từ khóa <code>fn</code>, được sử dụng để khai báo hàm mới.</p><p data-bid="b1246">Rust sử dụng quy ước đặt tên <strong>Snake Case</strong> cho hàm và biến.</p><p data-bid="b1247">Theo quy ước này:</p><ul data-bid="b1248">
+<li>Tất cả chữ cái đều viết thường.</li>
+<li>Các từ được phân tách bằng dấu gạch dưới (<code>_</code>).</li>
+</ul><p data-bid="b1249">Ví dụ:</p><pre data-bid="b1250"><code>fn main() {
+    println!("Hello, world!");
+
+    another_function();
+}
+
+fn another_function() {
+    println!("Another function.");
+}
+</code></pre><p data-bid="b1251">Chúng ta khai báo một hàm trong Rust bằng cách viết từ khóa <code>fn</code>, theo sau là tên hàm và một cặp dấu ngoặc đơn <code>()</code>.</p><p data-bid="b1252">Cặp dấu ngoặc nhọn <code>{}</code> cho trình biên dịch biết vị trí bắt đầu và kết thúc phần thân hàm.</p><p data-bid="b1253">Để gọi một hàm đã khai báo, bạn chỉ cần viết tên hàm theo sau bởi cặp dấu ngoặc đơn.</p><p data-bid="b1254">Vì <code>another_function</code> đã được định nghĩa trong chương trình, chúng ta có thể gọi hàm này từ bên trong <code>main</code>.</p><p data-bid="b1255">Hãy chú ý rằng trong ví dụ trên, chúng ta khai báo <code>another_function</code> sau hàm <code>main</code>.</p><p data-bid="b1256">Tuy nhiên, bạn cũng có thể khai báo <code>another_function</code> trước <code>main</code>.</p><p data-bid="b1257">Rust không quan tâm thứ tự khai báo hàm trong mã nguồn. Điều quan trọng là hàm phải được định nghĩa trong một Scope mà nơi gọi hàm có thể truy cập được.</p><p data-bid="b1258">Hãy tạo một dự án Binary mới có tên <code>functions</code> để tìm hiểu sâu hơn về hàm.</p><p data-bid="b1259">Đặt ví dụ <code>another_function</code> vào tệp <code>src/main.rs</code> và chạy chương trình.</p><p data-bid="b1260">Kết quả:</p><pre data-bid="b1261"><code>Hello, world!
+Another function.
+</code></pre><p data-bid="b1262">Các dòng code được thực thi theo thứ tự xuất hiện bên trong hàm <code>main</code>.</p><p data-bid="b1263">Đầu tiên, chương trình in thông báo <code>Hello, world!</code>.</p><p data-bid="b1264">Sau đó, hàm <code>another_function</code> được gọi và in thông báo <code>Another function.</code>.</p><h2 data-bid="b1265"><strong>3.3.1. Tham số (Parameters)</strong></h2><p data-bid="b1266">Chúng ta có thể khai báo hàm với các tham số.</p><p data-bid="b1267">Tham số là những biến đặc biệt thuộc phần khai báo của hàm (Function Signature).</p><p data-bid="b1268">Khi một hàm có tham số, bạn có thể truyền các giá trị cụ thể cho những tham số đó khi gọi hàm.</p><p data-bid="b1269">Về mặt kỹ thuật:</p><ul data-bid="b1270">
+<li>Giá trị được khai báo trong định nghĩa hàm được gọi là Parameter (Tham số).</li>
+<li>Giá trị cụ thể được truyền vào khi gọi hàm được gọi là Argument (Đối số).</li>
+</ul><p data-bid="b1271">Tuy nhiên, trong giao tiếp thông thường, mọi người thường sử dụng hai thuật ngữ này thay thế cho nhau để nói về biến trong định nghĩa hàm hoặc giá trị được truyền vào khi gọi hàm.</p><p data-bid="b1272">Ví dụ, chúng ta thay đổi <code>another_function</code> bằng cách thêm một tham số:</p><pre data-bid="b1273"><code>fn main() {
+    another_function(5);
+}
+
+fn another_function(x: i32) {
+    println!("The value of x is: {x}");
+}
+</code></pre><p data-bid="b1274">Kết quả:</p><pre data-bid="b1275"><code>The value of x is: 5
+</code></pre><p data-bid="b1276">Khai báo của <code>another_function</code> có một tham số tên là <code>x</code>.</p><p data-bid="b1277">Kiểu dữ liệu của <code>x</code> được xác định là <code>i32</code>.</p><p data-bid="b1278">Khi truyền giá trị <code>5</code> vào hàm <code>another_function</code>, Macro <code>println!</code> sẽ đặt giá trị <code>5</code> vào vị trí cặp dấu ngoặc nhọn <code>{x}</code> trong chuỗi định dạng.</p><p data-bid="b1279"><strong>Quy tắc quan trọng:</strong></p><p data-bid="b1280">Trong Function Signature, bạn bắt buộc phải khai báo kiểu dữ liệu của từng tham số.</p><p data-bid="b1281">Đây là một quyết định có chủ ý trong thiết kế của Rust.</p><p data-bid="b1282">Việc yêu cầu khai báo kiểu dữ liệu trong định nghĩa hàm giúp trình biên dịch hầu như không cần bạn phải cung cấp thêm thông tin kiểu dữ liệu ở những vị trí khác trong code.</p><p data-bid="b1283">Ngoài ra, khi biết trước những kiểu dữ liệu mà hàm mong đợi, trình biên dịch cũng có thể đưa ra thông báo lỗi hữu ích và chính xác hơn.</p><h3 data-bid="b1284"><strong>Hàm có nhiều tham số</strong></h3><p data-bid="b1285">Khi định nghĩa hàm có nhiều tham số, hãy phân tách các khai báo tham số bằng dấu phẩy.</p><p data-bid="b1286">Ví dụ:</p><pre data-bid="b1287"><code>fn main() {
+    print_labeled_measurement(5, 'h');
+}
+
+fn print_labeled_measurement(value: i32, unit_label: char) {
+    println!("The measurement is: {value}{unit_label}");
+}
+</code></pre><p data-bid="b1288">Ví dụ này tạo một hàm tên là <code>print_labeled_measurement</code> với hai tham số:</p><ul data-bid="b1289">
+<li><code>value</code>: Kiểu <code>i32</code>.</li>
+<li><code>unit_label</code>: Kiểu <code>char</code>.</li>
+</ul><p data-bid="b1290">Hàm sau đó in ra nội dung chứa cả giá trị <code>value</code> và <code>unit_label</code>.</p><p data-bid="b1291">Hãy chạy chương trình bằng lệnh:</p><pre data-bid="b1292"><code>cargo run
+</code></pre><p data-bid="b1293">Kết quả:</p><pre data-bid="b1294"><code>The measurement is: 5h
+</code></pre><p data-bid="b1295">Vì chúng ta gọi hàm với giá trị <code>5</code> cho tham số <code>value</code> và ký tự <code>'h'</code> cho tham số <code>unit_label</code>, kết quả in ra chứa chính xác hai giá trị đó.</p><h2 data-bid="b1296"><strong>3.3.2. Câu lệnh và biểu thức (Statements and Expressions)</strong></h2><p data-bid="b1297">Phần thân của hàm trong Rust được tạo thành từ một chuỗi các Statement (Câu lệnh), có thể kết thúc bằng một Expression (Biểu thức).</p><p data-bid="b1298">Cho đến thời điểm này, các hàm chúng ta đã tìm hiểu chưa có biểu thức ở cuối phần thân hàm. Tuy nhiên, bạn đã từng sử dụng biểu thức bên trong một câu lệnh.</p><p data-bid="b1299">Vì Rust là ngôn ngữ lập trình dựa trên biểu thức (Expression-Based Language), nên việc hiểu rõ sự khác biệt giữa Statement và Expression là rất quan trọng.</p><p data-bid="b1300">Một số ngôn ngữ khác không phân biệt hai khái niệm này giống Rust.</p><p data-bid="b1301">Vì vậy, hãy cùng tìm hiểu chúng và cách sự khác biệt này ảnh hưởng đến phần thân của hàm.</p><ul data-bid="b1302">
+<li><strong>Statement:</strong> Là chỉ thị thực hiện một hành động nhưng không trả về giá trị.</li>
+<li><strong>Expression:</strong> Là biểu thức được đánh giá và tạo ra một giá trị kết quả.</li>
+</ul><p data-bid="b1303">Hãy xem một số ví dụ.</p><p data-bid="b1304">Thực tế, chúng ta đã sử dụng Statement và Expression trước đó.</p><p data-bid="b1305">Việc tạo một biến và gán giá trị cho biến bằng từ khóa <code>let</code> là một Statement.</p><p data-bid="b1306">Ví dụ:</p><pre data-bid="b1307"><code>fn main() {
+    let y = 6;
+}
+</code></pre><p data-bid="b1308">Trong ví dụ này:</p><pre data-bid="b1309"><code>let y = 6;
+</code></pre><p data-bid="b1310">Là một Statement.</p><p data-bid="b1311">Việc định nghĩa hàm cũng là một Statement. Toàn bộ ví dụ trên là một Statement.</p><p data-bid="b1312">Như chúng ta sẽ tìm hiểu ngay sau đây, việc gọi hàm không phải là Statement.</p><h3 data-bid="b1313"><strong>Statement không trả về giá trị</strong></h3><p data-bid="b1314">Statement không trả về giá trị.</p><p data-bid="b1315">Do đó, bạn không thể gán một Statement <code>let</code> cho một biến khác.</p><p data-bid="b1316">Ví dụ sau sẽ gây lỗi:</p><pre data-bid="b1317"><code>fn main() {
+    let x = (let y = 6);
+}
+</code></pre><p data-bid="b1318">Khi chạy chương trình, bạn sẽ nhận được lỗi tương tự:</p><pre data-bid="b1319"><code>error: expected expression, found `let` statement
+ --&gt; src/main.rs:2:14
+  |
+2 |     let x = (let y = 6);
+  |              ^^^
+</code></pre><p data-bid="b1320">Nguyên nhân là Statement:</p><pre data-bid="b1321"><code>let y = 6
+</code></pre><p data-bid="b1322">Không trả về bất kỳ giá trị nào.</p><p data-bid="b1323">Vì vậy, không có giá trị để gán cho biến <code>x</code>.</p><p data-bid="b1324">Điều này khác với một số ngôn ngữ như C và Ruby, trong đó phép gán có thể trả về chính giá trị được gán.</p><p data-bid="b1325">Ở những ngôn ngữ đó, bạn có thể viết:</p><pre data-bid="b1326"><code>x = y = 6
+</code></pre><p data-bid="b1327">Và cả <code>x</code> lẫn <code>y</code> đều nhận giá trị <code>6</code>.</p><p data-bid="b1328">Rust không hoạt động theo cách này.</p><h3 data-bid="b1329"><strong>Expression tạo ra giá trị</strong></h3><p data-bid="b1330">Expression đánh giá và trả về một giá trị.</p><p data-bid="b1331">Phần lớn code mà bạn viết trong Rust sẽ là các Expression.</p><p data-bid="b1332">Ví dụ, phép toán:</p><pre data-bid="b1333"><code>5 + 6
+</code></pre><p data-bid="b1334">Là một Expression tạo ra giá trị <code>11</code>.</p><p data-bid="b1335">Expression cũng có thể nằm bên trong Statement.</p><p data-bid="b1336">Trong ví dụ:</p><pre data-bid="b1337"><code>let y = 6;
+</code></pre><p data-bid="b1338">Giá trị <code>6</code> là một Expression tạo ra kết quả <code>6</code>.</p><p data-bid="b1339">Ngoài ra:</p><ul data-bid="b1340">
+<li>Gọi hàm là một Expression.</li>
+<li>Gọi Macro là một Expression.</li>
+<li>Một Block Scope được tạo bằng cặp dấu ngoặc nhọn <code>{}</code> cũng là một Expression.</li>
+</ul><p data-bid="b1341">Ví dụ:</p><pre data-bid="b1342"><code>fn main() {
+    let y = {
+        let x = 3;
+        x + 1
+    };
+
+    println!("The value of y is: {y}");
+}
+</code></pre><p data-bid="b1343">Khối biểu thức sau:</p><pre data-bid="b1344"><code>{
+    let x = 3;
+    x + 1
+}
+</code></pre><p data-bid="b1345">Trong trường hợp này, tạo ra giá trị <code>4</code>.</p><p data-bid="b1346">Giá trị đó được gán cho biến <code>y</code> thông qua Statement <code>let</code>.</p><p data-bid="b1347">Hãy chú ý dòng:</p><pre data-bid="b1348"><code>x + 1
+</code></pre><p data-bid="b1349">Không có dấu chấm phẩy ở cuối.</p><p data-bid="b1350">Điều này khác với phần lớn những dòng code mà chúng ta đã viết trước đó.</p><p data-bid="b1351"><strong>Expression không kết thúc bằng dấu chấm phẩy.</strong></p><p data-bid="b1352">Nếu thêm dấu chấm phẩy vào cuối Expression, bạn sẽ biến nó thành Statement và nó sẽ không còn trả về giá trị nữa.</p><p data-bid="b1353">Hãy ghi nhớ điều này khi tìm hiểu về giá trị trả về của hàm trong phần tiếp theo.</p><h2 data-bid="b1354"><strong>3.3.3. Hàm có giá trị trả về (Functions with Return Values)</strong></h2><p data-bid="b1355">Hàm có thể trả về giá trị cho đoạn code gọi nó.</p><p data-bid="b1356">Trong Rust, chúng ta không đặt tên riêng cho giá trị trả về, nhưng phải khai báo kiểu dữ liệu của giá trị đó sau dấu mũi tên <code>-&gt;</code>.</p><p data-bid="b1357">Giá trị trả về của hàm chính là giá trị của Expression cuối cùng trong Block thuộc phần thân hàm.</p><p data-bid="b1358">Bạn cũng có thể chủ động trả về giá trị sớm bằng cách sử dụng từ khóa <code>return</code> và chỉ định giá trị cần trả về.</p><p data-bid="b1359">Tuy nhiên, phần lớn hàm trong Rust trả về giá trị thông qua Expression cuối cùng một cách ngầm định.</p><p data-bid="b1360">Ví dụ:</p><pre data-bid="b1361"><code>fn five() -&gt; i32 {
+    5
+}
+
+fn main() {
+    let x = five();
+
+    println!("The value of x is: {x}");
+}
+</code></pre><p data-bid="b1362">Trong hàm <code>five</code>, chúng ta không gọi hàm nào khác, không gọi Macro và thậm chí không có Statement <code>let</code>.</p><p data-bid="b1363">Phần thân hàm chỉ chứa một giá trị số <code>5</code>.</p><p data-bid="b1364">Đây hoàn toàn là một hàm hợp lệ trong Rust.</p><p data-bid="b1365">Hãy chú ý kiểu trả về của hàm được khai báo bằng:</p><pre data-bid="b1366"><code>-&gt; i32
+</code></pre><p data-bid="b1367">Kết quả chương trình:</p><pre data-bid="b1368"><code>The value of x is: 5
+</code></pre><p data-bid="b1369">Giá trị <code>5</code> trong hàm <code>five</code> chính là giá trị trả về, vì vậy kiểu trả về của hàm là <code>i32</code>.</p><p data-bid="b1370">Hãy phân tích kỹ hơn hai điểm quan trọng.</p><p data-bid="b1371"><strong>Điểm thứ nhất:</strong></p><pre data-bid="b1372"><code>let x = five();
+</code></pre><p data-bid="b1373">Dòng code này cho thấy chúng ta sử dụng giá trị trả về của một hàm để khởi tạo biến.</p><p data-bid="b1374">Vì hàm <code>five</code> trả về giá trị <code>5</code>, nên dòng code trên tương đương với:</p><pre data-bid="b1375"><code>let x = 5;
+</code></pre><p data-bid="b1376"><strong>Điểm thứ hai:</strong></p><p data-bid="b1377">Hàm <code>five</code> không có tham số và khai báo kiểu dữ liệu trả về.</p><p data-bid="b1378">Phần thân hàm chỉ chứa giá trị <code>5</code>, không có dấu chấm phẩy ở cuối.</p><p data-bid="b1379">Nguyên nhân là vì <code>5</code> là một Expression và chúng ta muốn trả về chính giá trị mà Expression này tạo ra.</p><p data-bid="b1380">Hãy xem thêm một ví dụ:</p><pre data-bid="b1381"><code>fn main() {
+    let x = plus_one(5);
+
+    println!("The value of x is: {x}");
+}
+
+fn plus_one(x: i32) -&gt; i32 {
+    x + 1
+}
+</code></pre><p data-bid="b1382">Chạy chương trình sẽ in:</p><pre data-bid="b1383"><code>The value of x is: 6
+</code></pre><p data-bid="b1384">Điều gì xảy ra nếu chúng ta thêm dấu chấm phẩy vào cuối dòng <code>x + 1</code>, khiến Expression trở thành Statement?</p><p data-bid="b1385">Ví dụ:</p><pre data-bid="b1386"><code>fn main() {
+    let x = plus_one(5);
+
+    println!("The value of x is: {x}");
+}
+
+fn plus_one(x: i32) -&gt; i32 {
+    x + 1;
+}
+</code></pre><p data-bid="b1387">Khi biên dịch, chương trình sẽ phát sinh lỗi:</p><pre data-bid="b1388"><code>error[E0308]: mismatched types
+ --&gt; src/main.rs:7:24
+  |
+7 | fn plus_one(x: i32) -&gt; i32 {
+  |    --------            ^^^ expected `i32`, found `()`
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+8 |     x + 1;
+  |          - help: remove this semicolon to return this value
+</code></pre><p data-bid="b1389">Nguyên nhân là vì dấu chấm phẩy đã biến Expression:</p><pre data-bid="b1390"><code>x + 1
+</code></pre><p data-bid="b1391">Thành một Statement.</p><p data-bid="b1392">Khi đó, hàm không còn trả về giá trị <code>i32</code> như đã khai báo.</p><p data-bid="b1393">Thay vào đó, hàm trả về Unit <code>()</code>.</p><p data-bid="b1394">Do đó, kiểu dữ liệu trả về thực tế không khớp với kiểu dữ liệu được khai báo trong Function Signature.</p><p data-bid="b1395"><strong>Quy tắc cần nhớ:</strong> Nếu muốn hàm trả về kết quả của Expression cuối cùng, hãy không thêm dấu chấm phẩy vào Expression đó.</p><h1 data-bid="b1396"><strong>3.4. Chú thích (Comments)</strong></h1><p data-bid="b1397">Tất cả lập trình viên đều muốn code của mình dễ hiểu.</p><p data-bid="b1398">Tuy nhiên, đôi khi chúng ta cần bổ sung những lời giải thích để giúp người khác hiểu rõ hơn về mục đích hoặc cách hoạt động của code.</p><p data-bid="b1399">Trong những trường hợp này, lập trình viên sử dụng <strong>Comment (Chú thích)</strong> trong mã nguồn.</p><p data-bid="b1400">Comment sẽ bị trình biên dịch bỏ qua, nhưng lại hữu ích đối với những người đọc và bảo trì mã nguồn.</p><p data-bid="b1401">Đây là một Comment đơn giản:</p><pre data-bid="b1402"><code>fn main() {
+    // hello, world
+}
+</code></pre><p data-bid="b1403">Trong Rust, quy ước viết Comment thông thường là bắt đầu bằng hai dấu gạch chéo:</p><pre data-bid="b1404"><code>//
+</code></pre><p data-bid="b1405">Comment sẽ tiếp tục cho đến hết dòng hiện tại.</p><p data-bid="b1406">Nếu Comment kéo dài trên nhiều dòng, bạn cần thêm <code>//</code> vào đầu mỗi dòng.</p><p data-bid="b1407">Ví dụ:</p><pre data-bid="b1408"><code>fn main() {
+    // Chúng ta đang thực hiện một công việc khá phức tạp,
+    // đủ dài để cần nhiều dòng chú thích nhằm giải thích.
+    // Hy vọng những dòng chú thích này giúp người đọc
+    // hiểu rõ điều gì đang diễn ra.
+}
+</code></pre><p data-bid="b1409">Bạn cũng có thể đặt Comment ở cuối dòng code.</p><p data-bid="b1410">Ví dụ:</p><pre data-bid="b1411"><code>fn main() {
+    let lucky_number = 7; // Hôm nay tôi cảm thấy mình may mắn.
+}
+</code></pre><p data-bid="b1412">Tuy nhiên, bạn sẽ thường thấy Comment được viết trên một dòng riêng, nằm phía trên đoạn code mà nó giải thích.</p><p data-bid="b1413">Ví dụ:</p><pre data-bid="b1414"><code>fn main() {
+    // Hôm nay tôi cảm thấy mình may mắn.
+    let lucky_number = 7;
+}
+</code></pre><p data-bid="b1415">Rust còn hỗ trợ một loại Comment khác gọi là <strong>Documentation Comments (Chú thích tài liệu)</strong>.</p><p data-bid="b1416">Chúng ta sẽ tìm hiểu về loại Comment này trong Chương 14, mục Publishing a Crate to Crates.io.</p><h1 data-bid="b1417"><strong>3.5. Luồng điều khiển (Control Flow)</strong></h1><p data-bid="b1418">Khả năng thực thi một đoạn code tùy thuộc vào việc một điều kiện có giá trị <code>true</code> hay không, cũng như khả năng lặp lại một đoạn code trong khi điều kiện vẫn là <code>true</code>, là những thành phần nền tảng của hầu hết các ngôn ngữ lập trình.</p><p data-bid="b1419">Những cấu trúc phổ biến nhất được Rust sử dụng để điều khiển luồng thực thi chương trình là:</p><ul data-bid="b1420">
+<li>Biểu thức <code>if</code>.</li>
+<li>Các vòng lặp (Loops).</li>
+</ul><h2 data-bid="b1421"><strong>3.5.1. Biểu thức if (if Expressions)</strong></h2><p data-bid="b1422">Biểu thức <code>if</code> cho phép chương trình phân nhánh dựa trên các điều kiện.</p><p data-bid="b1423">Bạn cung cấp một điều kiện và xác định:</p><ul data-bid="b1424">
+<li>Nếu điều kiện được thỏa mãn, thực thi khối code tương ứng.</li>
+<li>Nếu điều kiện không được thỏa mãn, không thực thi khối code đó.</li>
+</ul><p data-bid="b1425">Để tìm hiểu về biểu thức <code>if</code>, hãy tạo một dự án mới có tên <code>branches</code> trong thư mục <code>projects</code>.</p><p data-bid="b1426">Sau đó, nhập đoạn code sau vào tệp <code>src/main.rs</code>.</p><pre data-bid="b1427"><code>fn main() {
+    let number = 3;
+
+    if number &lt; 5 {
+        println!("condition was true");
+    } else {
+        println!("condition was false");
+    }
+}
+</code></pre><p data-bid="b1428">Tất cả biểu thức <code>if</code> đều bắt đầu bằng từ khóa <code>if</code>, theo sau là một điều kiện.</p><p data-bid="b1429">Trong ví dụ này, điều kiện kiểm tra xem biến <code>number</code> có giá trị nhỏ hơn <code>5</code> hay không.</p><p data-bid="b1430">Khối code cần thực thi khi điều kiện có giá trị <code>true</code> được đặt ngay sau điều kiện và nằm bên trong cặp dấu ngoặc nhọn <code>{}</code>.</p><p data-bid="b1431">Những khối code gắn với các điều kiện trong biểu thức <code>if</code> đôi khi cũng được gọi là Arm (Nhánh xử lý), tương tự các Arm trong biểu thức <code>match</code> mà chúng ta đã tìm hiểu ở Chương 2.</p><p data-bid="b1432">Bạn cũng có thể sử dụng biểu thức <code>else</code> để cung cấp một khối code thay thế, được thực thi khi điều kiện có giá trị <code>false</code>.</p><p data-bid="b1433">Nếu không cung cấp <code>else</code> và điều kiện có giá trị <code>false</code>, chương trình sẽ bỏ qua khối <code>if</code> và tiếp tục thực thi đoạn code tiếp theo.</p><p data-bid="b1434">Hãy chạy chương trình:</p><pre data-bid="b1435"><code>cargo run
+</code></pre><p data-bid="b1436">Kết quả:</p><pre data-bid="b1437"><code>condition was true
+</code></pre><p data-bid="b1438">Bây giờ, hãy thay đổi giá trị của <code>number</code> thành một giá trị khiến điều kiện có kết quả <code>false</code>.</p><p data-bid="b1439">Ví dụ:</p><pre data-bid="b1440"><code>fn main() {
+    let number = 7;
+
+    if number &lt; 5 {
+        println!("condition was true");
+    } else {
+        println!("condition was false");
+    }
+}
+</code></pre><p data-bid="b1441">Chạy lại chương trình:</p><pre data-bid="b1442"><code>condition was false
+</code></pre><h3 data-bid="b1443"><strong>Điều kiện của if bắt buộc phải là Boolean</strong></h3><p data-bid="b1444">Một điểm quan trọng cần lưu ý là điều kiện trong biểu thức <code>if</code> bắt buộc phải có kiểu <code>bool</code>.</p><p data-bid="b1445">Nếu điều kiện không phải Boolean, Rust sẽ báo lỗi.</p><p data-bid="b1446">Ví dụ:</p><pre data-bid="b1447"><code>fn main() {
+    let number = 3;
+
+    if number {
+        println!("number was three");
+    }
+}
+</code></pre><p data-bid="b1448">Trong ví dụ này, biểu thức điều kiện <code>number</code> có giá trị <code>3</code>.</p><p data-bid="b1449">Do đó, Rust sẽ báo lỗi:</p><pre data-bid="b1450"><code>error[E0308]: mismatched types
+ --&gt; src/main.rs:4:8
+  |
+4 |     if number {
+  |        ^^^^^^ expected `bool`, found integer
+</code></pre><p data-bid="b1451">Thông báo lỗi cho biết Rust mong đợi một giá trị Boolean nhưng lại nhận được một số nguyên.</p><p data-bid="b1452">Khác với những ngôn ngữ như Ruby và JavaScript, Rust không tự động chuyển đổi các kiểu dữ liệu không phải Boolean thành Boolean.</p><p data-bid="b1453">Bạn phải cung cấp rõ ràng một giá trị Boolean cho điều kiện của <code>if</code>.</p><p data-bid="b1454">Ví dụ, nếu muốn khối code <code>if</code> chỉ được thực thi khi một số khác <code>0</code>, hãy viết:</p><pre data-bid="b1455"><code>fn main() {
+    let number = 3;
+
+    if number != 0 {
+        println!("number was something other than zero");
+    }
+}
+</code></pre><p data-bid="b1456">Kết quả:</p><pre data-bid="b1457"><code>number was something other than zero
+</code></pre><h2 data-bid="b1458"><strong>3.5.2. Xử lý nhiều điều kiện bằng else if (Handling Multiple Conditions with else if)</strong></h2><p data-bid="b1459">Bạn có thể xử lý nhiều điều kiện bằng cách kết hợp <code>if</code> và <code>else</code> thành cấu trúc <code>else if</code>.</p><p data-bid="b1460">Ví dụ:</p><pre data-bid="b1461"><code>fn main() {
+    let number = 6;
+
+    if number % 4 == 0 {
+        println!("number is divisible by 4");
+    } else if number % 3 == 0 {
+        println!("number is divisible by 3");
+    } else if number % 2 == 0 {
+        println!("number is divisible by 2");
+    } else {
+        println!("number is not divisible by 4, 3, or 2");
+    }
+}
+</code></pre><p data-bid="b1462">Chương trình này có bốn nhánh thực thi có thể xảy ra.</p><p data-bid="b1463">Chạy chương trình:</p><pre data-bid="b1464"><code>cargo run
+</code></pre><p data-bid="b1465">Kết quả:</p><pre data-bid="b1466"><code>number is divisible by 3
+</code></pre><p data-bid="b1467">Khi chương trình chạy, nó lần lượt kiểm tra từng biểu thức <code>if</code> và thực thi khối code đầu tiên có điều kiện trả về <code>true</code>.</p><p data-bid="b1468">Hãy chú ý rằng mặc dù <code>6</code> chia hết cho <code>2</code>, chương trình không in ra:</p><pre data-bid="b1469"><code>number is divisible by 2
+</code></pre><p data-bid="b1470">Chương trình cũng không in nội dung trong khối <code>else</code>:</p><pre data-bid="b1471"><code>number is not divisible by 4, 3, or 2
+</code></pre><p data-bid="b1472">Nguyên nhân là Rust chỉ thực thi khối code tương ứng với điều kiện <code>true</code> đầu tiên mà nó tìm thấy.</p><p data-bid="b1473">Sau khi tìm được điều kiện đúng, chương trình sẽ không kiểm tra những điều kiện còn lại.</p><p data-bid="b1474">Việc sử dụng quá nhiều biểu thức <code>else if</code> có thể khiến code trở nên khó đọc và phức tạp.</p><p data-bid="b1475">Nếu có nhiều hơn một nhánh <code>else if</code>, bạn nên cân nhắc tái cấu trúc code.</p><p data-bid="b1476">Trong Chương 6, chúng ta sẽ tìm hiểu một cấu trúc phân nhánh mạnh mẽ của Rust có tên là <code>match</code>, phù hợp với những trường hợp như vậy.</p><h2 data-bid="b1477"><strong>3.5.3. Sử dụng if trong câu lệnh let (Using if in a let Statement)</strong></h2><p data-bid="b1478">Vì <code>if</code> là một Expression (Biểu thức), chúng ta có thể sử dụng nó ở phía bên phải của câu lệnh <code>let</code> để gán kết quả cho một biến.</p><p data-bid="b1479">Ví dụ trong Listing 3-2:</p><pre data-bid="b1480"><code>fn main() {
+    let condition = true;
+    let number = if condition { 5 } else { 6 };
+
+    println!("The value of number is: {number}");
+}
+</code></pre><p data-bid="b1481">Listing 3-2: Gán kết quả của biểu thức if cho một biến.</p><p data-bid="b1482">Biến <code>number</code> sẽ nhận giá trị dựa trên kết quả của biểu thức <code>if</code>.</p><p data-bid="b1483">Hãy chạy chương trình:</p><pre data-bid="b1484"><code>cargo run
+</code></pre><p data-bid="b1485">Kết quả:</p><pre data-bid="b1486"><code>The value of number is: 5
+</code></pre><p data-bid="b1487">Hãy nhớ rằng một Block Code trả về giá trị của Expression cuối cùng bên trong nó.</p><p data-bid="b1488">Bản thân các giá trị số cũng là những Expression.</p><p data-bid="b1489">Trong ví dụ này, giá trị của toàn bộ biểu thức <code>if</code> phụ thuộc vào khối code nào được thực thi.</p><p data-bid="b1490">Điều này có nghĩa là các giá trị có khả năng trở thành kết quả của từng Arm trong biểu thức <code>if</code> bắt buộc phải có cùng kiểu dữ liệu.</p><p data-bid="b1491">Trong Listing 3-2:</p><ul data-bid="b1492">
+<li>Nhánh <code>if</code> trả về số nguyên <code>i32</code>.</li>
+<li>Nhánh <code>else</code> cũng trả về số nguyên <code>i32</code>.</li>
+</ul><p data-bid="b1493">Vì vậy, chương trình hoạt động bình thường.</p><p data-bid="b1494">Nếu hai nhánh có kiểu dữ liệu không tương thích, chương trình sẽ phát sinh lỗi.</p><p data-bid="b1495">Ví dụ:</p><pre data-bid="b1496"><code>fn main() {
+    let condition = true;
+
+    let number = if condition { 5 } else { "six" };
+
+    println!("The value of number is: {number}");
+}
+</code></pre><p data-bid="b1497">Khi biên dịch chương trình, bạn sẽ nhận được lỗi:</p><pre data-bid="b1498"><code>error[E0308]: `if` and `else` have incompatible types
+ --&gt; src/main.rs:4:44
+  |
+4 |     let number = if condition { 5 } else { "six" };
+  |                                 -          ^^^^^ expected integer, found `&amp;str`
+  |                                 |
+  |                                 expected because of this
+</code></pre><p data-bid="b1499">Biểu thức trong nhánh <code>if</code> trả về một số nguyên, trong khi biểu thức trong nhánh <code>else</code> trả về một chuỗi.</p><p data-bid="b1500">Điều này không hợp lệ vì một biến phải có một kiểu dữ liệu duy nhất.</p><p data-bid="b1501">Rust cần xác định chính xác kiểu dữ liệu của biến <code>number</code> ngay tại thời điểm biên dịch.</p><p data-bid="b1502">Việc biết kiểu dữ liệu của <code>number</code> cho phép trình biên dịch xác minh rằng kiểu dữ liệu đó hợp lệ ở mọi vị trí sử dụng biến.</p><p data-bid="b1503">Nếu kiểu dữ liệu của <code>number</code> chỉ được xác định trong thời gian chạy (Runtime), trình biên dịch sẽ trở nên phức tạp hơn và không thể đưa ra nhiều đảm bảo như hiện tại, vì nó phải theo dõi nhiều kiểu dữ liệu giả định cho cùng một biến.</p><h1 data-bid="b1504"><strong>3.5.4. Lặp lại bằng vòng lặp (Repetition with Loops)</strong></h1><p data-bid="b1505">Trong nhiều trường hợp, chúng ta cần thực thi một khối code nhiều lần.</p><p data-bid="b1506">Để thực hiện điều này, Rust cung cấp một số loại vòng lặp.</p><p data-bid="b1507">Mỗi vòng lặp sẽ thực thi code bên trong phần thân cho đến khi kết thúc, sau đó quay trở lại đầu vòng lặp để bắt đầu lần lặp tiếp theo.</p><p data-bid="b1508">Để thực hành, hãy tạo một dự án mới có tên <code>loops</code>.</p><p data-bid="b1509">Rust có ba loại vòng lặp:</p><ol data-bid="b1510">
+<li><code>loop</code></li>
+<li><code>while</code></li>
+<li><code>for</code></li>
+</ol><p data-bid="b1511">Chúng ta sẽ tìm hiểu lần lượt từng loại.</p><h2 data-bid="b1512"><strong>Lặp lại code bằng loop (Repeating Code with loop)</strong></h2><p data-bid="b1513">Từ khóa <code>loop</code> yêu cầu Rust thực thi một khối code lặp đi lặp lại, có thể vô hạn hoặc cho đến khi bạn chủ động yêu cầu dừng lại.</p><p data-bid="b1514">Ví dụ, thay đổi nội dung tệp <code>src/main.rs</code> trong dự án <code>loops</code> như sau:</p><pre data-bid="b1515"><code>fn main() {
+    loop {
+        println!("again!");
+    }
+}
+</code></pre><p data-bid="b1516">Khi chạy chương trình, bạn sẽ thấy dòng chữ <code>again!</code> được in ra liên tục cho đến khi bạn chủ động dừng chương trình.</p><p data-bid="b1517">Hầu hết Terminal đều hỗ trợ tổ hợp phím:</p><pre data-bid="b1518"><code>Ctrl + C
+</code></pre><p data-bid="b1519">Để ngắt một chương trình đang bị mắc kẹt trong vòng lặp vô hạn.</p><p data-bid="b1520">Hãy thử chạy:</p><pre data-bid="b1521"><code>cargo run
+</code></pre><p data-bid="b1522">Kết quả:</p><pre data-bid="b1523"><code>again!
+again!
+again!
+again!
+^C
+</code></pre><p data-bid="b1524">Ký hiệu <code>^C</code> đại diện cho thời điểm bạn nhấn tổ hợp phím <code>Ctrl + C</code>.</p><p data-bid="b1525">Tùy thuộc vào vị trí thực thi của chương trình khi nhận tín hiệu ngắt, bạn có thể nhìn thấy hoặc không nhìn thấy thêm dòng <code>again!</code> sau ký hiệu <code>^C</code>.</p><p data-bid="b1526">Ngoài ra, Rust cung cấp một cách để thoát khỏi vòng lặp bằng code.</p><p data-bid="b1527">Bạn có thể đặt từ khóa <code>break</code> bên trong vòng lặp để thông báo cho chương trình biết khi nào cần dừng thực thi vòng lặp.</p><p data-bid="b1528">Hãy nhớ rằng chúng ta đã sử dụng <code>break</code> trong trò chơi đoán số ở Chương 2 để kết thúc chương trình khi người chơi đoán đúng số bí mật.</p><p data-bid="b1529">Chúng ta cũng đã sử dụng <code>continue</code> trong trò chơi đó.</p><p data-bid="b1530">Trong vòng lặp, <code>continue</code> yêu cầu chương trình bỏ qua phần code còn lại của lần lặp hiện tại và chuyển sang lần lặp tiếp theo.</p><h2 data-bid="b1531"><strong>Trả về giá trị từ vòng lặp (Returning Values from Loops)</strong></h2><p data-bid="b1532">Một trong những ứng dụng của <code>loop</code> là thử lại một thao tác mà bạn biết có thể thất bại.</p><p data-bid="b1533">Ví dụ, kiểm tra xem một Thread đã hoàn thành công việc hay chưa.</p><p data-bid="b1534">Trong một số trường hợp, bạn cũng cần lấy kết quả của thao tác đó ra khỏi vòng lặp để sử dụng ở những phần khác trong chương trình.</p><p data-bid="b1535">Để thực hiện điều này, bạn có thể đặt giá trị muốn trả về ngay sau biểu thức <code>break</code> dùng để kết thúc vòng lặp.</p><p data-bid="b1536">Giá trị đó sẽ được trả ra khỏi vòng lặp để bạn có thể tiếp tục sử dụng.</p><p data-bid="b1537">Ví dụ:</p><pre data-bid="b1538"><code>fn main() {
+    let mut counter = 0;
+
+    let result = loop {
+        counter += 1;
+
+        if counter == 10 {
+            break counter * 2;
+        }
+    };
+
+    println!("The result is {result}");
+}
+</code></pre><p data-bid="b1539">Hãy phân tích chương trình:</p><p data-bid="b1540"><strong>Trước vòng lặp:</strong></p><p data-bid="b1541">Chúng ta khai báo biến <code>counter</code> và khởi tạo giá trị bằng <code>0</code>.</p><p data-bid="b1542">Tiếp theo, khai báo biến <code>result</code> để lưu giá trị được trả về từ vòng lặp.</p><p data-bid="b1543"><strong>Trong mỗi lần lặp:</strong></p><p data-bid="b1544">Chương trình tăng giá trị <code>counter</code> thêm <code>1</code>:</p><pre data-bid="b1545"><code>counter += 1;
+</code></pre><p data-bid="b1546">Sau đó kiểm tra xem <code>counter</code> có bằng <code>10</code> hay không:</p><pre data-bid="b1547"><code>if counter == 10
+</code></pre><p data-bid="b1548">Khi điều kiện đúng, chương trình sử dụng <code>break</code> kèm theo giá trị:</p><pre data-bid="b1549"><code>break counter * 2;
+</code></pre><p data-bid="b1550">Điều này vừa kết thúc vòng lặp vừa trả về giá trị của biểu thức <code>counter * 2</code>.</p><p data-bid="b1551">Sau khi vòng lặp kết thúc, dấu chấm phẩy được sử dụng để kết thúc Statement gán giá trị cho biến <code>result</code>.</p><p data-bid="b1552">Cuối cùng, chương trình in giá trị của <code>result</code>.</p><p data-bid="b1553">Kết quả:</p><pre data-bid="b1554"><code>The result is 20
+</code></pre><p data-bid="b1555">Bạn cũng có thể sử dụng <code>return</code> bên trong một vòng lặp.</p><p data-bid="b1556">Tuy nhiên, cần phân biệt:</p><ul data-bid="b1557">
+<li><code>break</code>: Chỉ thoát khỏi vòng lặp hiện tại.</li>
+<li><code>return</code>: Luôn thoát khỏi hàm hiện tại.</li>
+</ul><h2 data-bid="b1558"><strong>Xác định vòng lặp bằng nhãn (Disambiguating with Loop Labels)</strong></h2><p data-bid="b1559">Nếu bạn có nhiều vòng lặp lồng nhau (Nested Loops), các từ khóa <code>break</code> và <code>continue</code> sẽ áp dụng cho vòng lặp nằm gần nhất tại vị trí sử dụng.</p><p data-bid="b1560">Tuy nhiên, Rust cho phép bạn gắn một nhãn (Loop Label) cho vòng lặp.</p><p data-bid="b1561">Sau đó, bạn có thể sử dụng nhãn đó với <code>break</code> hoặc <code>continue</code> để chỉ định chính xác vòng lặp mà mình muốn tác động, thay vì mặc định sử dụng vòng lặp gần nhất.</p><p data-bid="b1562">Nhãn của vòng lặp phải bắt đầu bằng một dấu nháy đơn <code>'</code>.</p><p data-bid="b1563">Ví dụ với hai vòng lặp lồng nhau:</p><pre data-bid="b1564"><code>fn main() {
+    let mut count = 0;
+
+    'counting_up: loop {
+        println!("count = {count}");
+
+        let mut remaining = 10;
+
+        loop {
+            println!("remaining = {remaining}");
+
+            if remaining == 9 {
+                break;
+            }
+
+            if count == 2 {
+                break 'counting_up;
+            }
+
+            remaining -= 1;
+        }
+
+        count += 1;
+    }
+
+    println!("End count = {count}");
+}
+</code></pre><p data-bid="b1565">Trong ví dụ này:</p><ul data-bid="b1566">
+<li>Vòng lặp bên ngoài có nhãn <code>'counting_up</code> và tăng giá trị <code>count</code> từ <code>0</code> đến <code>2</code>.</li>
+<li>Vòng lặp bên trong không có nhãn và giảm giá trị <code>remaining</code> từ <code>10</code> xuống <code>9</code>.</li>
+</ul><p data-bid="b1567">Hãy chú ý hai câu lệnh <code>break</code>.</p><p data-bid="b1568"><strong>Câu lệnh thứ nhất:</strong></p><pre data-bid="b1569"><code>break;
+</code></pre><p data-bid="b1570">Không chỉ định nhãn, vì vậy nó chỉ thoát khỏi vòng lặp bên trong.</p><p data-bid="b1571"><strong>Câu lệnh thứ hai:</strong></p><pre data-bid="b1572"><code>break 'counting_up;
+</code></pre><p data-bid="b1573">Chỉ định nhãn <code>'counting_up</code>, vì vậy nó thoát khỏi vòng lặp bên ngoài.</p><p data-bid="b1574">Kết quả chương trình:</p><pre data-bid="b1575"><code>count = 0
+remaining = 10
+remaining = 9
+count = 1
+remaining = 10
+remaining = 9
+count = 2
+remaining = 10
+End count = 2
+</code></pre><h2 data-bid="b1576"><strong>3.5.5. Đơn giản hóa vòng lặp có điều kiện bằng while (Streamlining Conditional Loops with while)</strong></h2><p data-bid="b1577">Một chương trình thường cần kiểm tra một điều kiện bên trong vòng lặp.</p><p data-bid="b1578">Khi điều kiện có giá trị <code>true</code>, vòng lặp tiếp tục thực thi.</p><p data-bid="b1579">Khi điều kiện không còn là <code>true</code>, chương trình sử dụng <code>break</code> để kết thúc vòng lặp.</p><p data-bid="b1580">Bạn hoàn toàn có thể xây dựng hành vi này bằng cách kết hợp:</p><ul data-bid="b1581">
+<li><code>loop</code></li>
+<li><code>if</code></li>
+<li><code>else</code></li>
+<li><code>break</code></li>
+</ul><p data-bid="b1582">Tuy nhiên, đây là một mẫu xử lý rất phổ biến, vì vậy Rust cung cấp sẵn một cấu trúc ngôn ngữ dành riêng cho nó: vòng lặp <code>while</code>.</p><p data-bid="b1583">Trong Listing 3-3, chúng ta sử dụng <code>while</code> để thực hiện vòng lặp ba lần, mỗi lần giảm giá trị đếm xuống một đơn vị.</p><p data-bid="b1584">Sau khi vòng lặp kết thúc, chương trình in một thông báo rồi thoát.</p><pre data-bid="b1585"><code>fn main() {
+    let mut number = 3;
+
+    while number != 0 {
+        println!("{number}!");
+
+        number -= 1;
+    }
+
+    println!("LIFTOFF!!!");
+}
+</code></pre><p data-bid="b1586">Listing 3-3: Sử dụng vòng lặp while để thực thi code khi điều kiện có giá trị true.</p><p data-bid="b1587">Cấu trúc này loại bỏ rất nhiều cấp lồng nhau không cần thiết nếu sử dụng kết hợp <code>loop</code>, <code>if</code>, <code>else</code> và <code>break</code>.</p><p data-bid="b1588">Đồng thời, code cũng dễ đọc hơn.</p><p data-bid="b1589">Quy tắc hoạt động:</p><ul data-bid="b1590">
+<li>Khi điều kiện <code>while</code> là <code>true</code>, code bên trong vòng lặp được thực thi.</li>
+<li>Khi điều kiện trở thành <code>false</code>, vòng lặp kết thúc.</li>
+</ul><h2 data-bid="b1591"><strong>3.5.6. Duyệt Collection bằng for (Looping Through a Collection with for)</strong></h2><p data-bid="b1592">Bạn có thể sử dụng <code>while</code> để duyệt qua từng phần tử của một Collection, chẳng hạn như Array.</p><p data-bid="b1593">Ví dụ, vòng lặp trong Listing 3-4 sẽ in từng phần tử của Array <code>a</code>.</p><pre data-bid="b1594"><code>fn main() {
+    let a = [10, 20, 30, 40, 50];
+
+    let mut index = 0;
+
+    while index &lt; 5 {
+        println!("the value is: {}", a[index]);
+
+        index += 1;
+    }
+}
+</code></pre><p data-bid="b1595">Listing 3-4: Duyệt qua từng phần tử của Collection bằng vòng lặp while.</p><p data-bid="b1596">Trong ví dụ này, chương trình tăng dần chỉ số để truy cập các phần tử trong Array.</p><p data-bid="b1597">Ban đầu, <code>index</code> bằng <code>0</code>.</p><p data-bid="b1598">Sau đó, vòng lặp tiếp tục cho đến khi điều kiện:</p><pre data-bid="b1599"><code>index &lt; 5
+</code></pre><p data-bid="b1600">Không còn đúng.</p><p data-bid="b1601">Khi chạy chương trình, bạn sẽ nhận được kết quả:</p><pre data-bid="b1602"><code>the value is: 10
+the value is: 20
+the value is: 30
+the value is: 40
+the value is: 50
+</code></pre><p data-bid="b1603">Cả năm phần tử của Array đều được in ra Terminal như mong đợi.</p><p data-bid="b1604">Mặc dù <code>index</code> cuối cùng sẽ đạt giá trị <code>5</code>, vòng lặp đã kết thúc trước khi chương trình cố gắng truy cập phần tử thứ sáu của Array.</p><p data-bid="b1605">Tuy nhiên, cách tiếp cận này vẫn tiềm ẩn lỗi.</p><p data-bid="b1606">Ví dụ, nếu bạn thay đổi Array <code>a</code> thành bốn phần tử nhưng quên cập nhật điều kiện:</p><pre data-bid="b1607"><code>while index &lt; 4
+</code></pre><p data-bid="b1608">Chương trình có thể bị Panic do truy cập phần tử ngoài phạm vi.</p><p data-bid="b1609">Ngoài ra, cách này còn chậm hơn vì trình biên dịch phải bổ sung code Runtime để kiểm tra chỉ số có nằm trong phạm vi Array hay không ở mỗi lần lặp.</p><h3 data-bid="b1610"><strong>Sử dụng for để duyệt Collection</strong></h3><p data-bid="b1611">Một giải pháp ngắn gọn và an toàn hơn là sử dụng vòng lặp <code>for</code> để thực thi code cho từng phần tử trong Collection.</p><p data-bid="b1612">Ví dụ trong Listing 3-5:</p><pre data-bid="b1613"><code>fn main() {
+    let a = [10, 20, 30, 40, 50];
+
+    for element in a {
+        println!("the value is: {element}");
+    }
+}
+</code></pre><p data-bid="b1614">Listing 3-5: Duyệt qua từng phần tử của Collection bằng vòng lặp for.</p><p data-bid="b1615">Khi chạy chương trình, bạn sẽ nhận được kết quả giống với Listing 3-4.</p><p data-bid="b1616">Tuy nhiên, điều quan trọng hơn là chúng ta đã tăng độ an toàn của code và loại bỏ khả năng xảy ra lỗi do:</p><ul data-bid="b1617">
+<li>Truy cập vượt quá phần tử cuối cùng của Array.</li>
+<li>Không duyệt đủ số phần tử và bỏ sót dữ liệu.</li>
+</ul><p data-bid="b1618">Code máy được tạo ra từ vòng lặp <code>for</code> cũng có thể hiệu quả hơn vì không cần phải so sánh chỉ số với độ dài Array trong mỗi lần lặp.</p><p data-bid="b1619">Khi sử dụng <code>for</code>, bạn không cần phải nhớ cập nhật những đoạn code khác nếu thay đổi số lượng phần tử trong Array.</p><p data-bid="b1620">Điều này khác với cách triển khai trong Listing 3-4, nơi chúng ta phải tự điều chỉnh điều kiện của vòng lặp.</p><p data-bid="b1621">Nhờ tính an toàn và cú pháp ngắn gọn, <code>for</code> là cấu trúc vòng lặp được sử dụng phổ biến nhất trong Rust.</p><p data-bid="b1622">Ngay cả khi muốn thực thi code một số lần cố định, chẳng hạn ví dụ đếm ngược sử dụng <code>while</code> trong Listing 3-3, phần lớn lập trình viên Rust cũng sẽ ưu tiên <code>for</code>.</p><p data-bid="b1623">Để thực hiện điều này, chúng ta có thể sử dụng <strong>Range (Phạm vi)</strong> được cung cấp bởi thư viện chuẩn.</p><p data-bid="b1624">Range tạo ra một dãy số liên tiếp, bắt đầu từ một số và kết thúc trước một số khác.</p><p data-bid="b1625">Ví dụ, chúng ta có thể viết chương trình đếm ngược bằng <code>for</code> kết hợp với một phương thức khác mà chúng ta chưa tìm hiểu trước đó: <code>rev</code>.</p><p data-bid="b1626">Phương thức <code>rev</code> đảo ngược thứ tự của Range.</p><pre data-bid="b1627"><code>fn main() {
+    for number in (1..4).rev() {
+        println!("{number}!");
+    }
+
+    println!("LIFTOFF!!!");
+}
+</code></pre><p data-bid="b1628">Cách viết này ngắn gọn và dễ hiểu hơn, phải không?</p><h1 data-bid="b1629"><strong>3.6. Tổng kết chương (Summary)</strong></h1><p data-bid="b1630">Bạn đã hoàn thành một chương có khá nhiều nội dung!</p><p data-bid="b1631">Trong chương này, chúng ta đã tìm hiểu:</p><ul data-bid="b1632">
+<li>Biến (Variables).</li>
+<li>Khả năng thay đổi giá trị (Mutability).</li>
+<li>Kiểu dữ liệu đơn (Scalar Types).</li>
+<li>Kiểu dữ liệu tổng hợp (Compound Types).</li>
+<li>Hàm (Functions).</li>
+<li>Chú thích (Comments).</li>
+<li>Biểu thức điều kiện <code>if</code>.</li>
+<li>Các loại vòng lặp (Loops).</li>
+</ul><p data-bid="b1633">Để thực hành những kiến thức đã học trong chương này, hãy thử xây dựng các chương trình sau:</p><p data-bid="b1634"><strong>Bài tập 1: Chuyển đổi nhiệt độ</strong></p><p data-bid="b1635">Viết chương trình chuyển đổi nhiệt độ giữa hai đơn vị:</p><ul data-bid="b1636">
+<li>Fahrenheit sang Celsius.</li>
+<li>Celsius sang Fahrenheit.</li>
+</ul><p data-bid="b1637"><strong>Bài tập 2: Tính số Fibonacci thứ n</strong></p><p data-bid="b1638">Viết chương trình tạo ra số Fibonacci thứ <code>n</code>.</p><p data-bid="b1639">Dãy Fibonacci là một dãy số mà mỗi số tiếp theo được tính bằng tổng của hai số đứng ngay trước nó.</p><p data-bid="b1640"><strong>Bài tập 3: In lời bài hát Giáng sinh</strong></p><p data-bid="b1641">Viết chương trình in lời bài hát Giáng sinh <em>The Twelve Days of Christmas</em>.</p><p data-bid="b1642">Hãy tận dụng các cấu trúc lặp để tránh phải viết lại những đoạn code giống nhau nhiều lần trong bài hát.</p><p data-bid="b1643">Khi đã sẵn sàng chuyển sang chương tiếp theo, chúng ta sẽ tìm hiểu một khái niệm quan trọng của Rust mà không phổ biến trong nhiều ngôn ngữ lập trình khác:</p><p data-bid="b1644"><strong>Ownership (Quyền sở hữu).</strong></p><p data-bid="b1645">Đây là một trong những nền tảng quan trọng nhất của Rust.</p><h2 data-bid="b1646"><strong>Tổng kết kiến thức quan trọng của Chương 3</strong></h2><h3 data-bid="b1647"><strong>1. Biến và kiểu dữ liệu</strong></h3><table data-bid="b1648">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let</code></td>
+<td>Khai báo biến Immutable.</td>
+</tr>
+<tr>
+<td><code>let mut</code></td>
+<td>Khai báo biến Mutable.</td>
+</tr>
+<tr>
+<td><code>const</code></td>
+<td>Khai báo hằng số.</td>
+</tr>
+<tr>
+<td>Shadowing</td>
+<td>Khai báo biến mới có cùng tên biến cũ.</td>
+</tr>
+<tr>
+<td><code>i32</code>, <code>u32</code></td>
+<td>Số nguyên có dấu và không dấu 32 bit.</td>
+</tr>
+<tr>
+<td><code>f32</code>, <code>f64</code></td>
+<td>Số thực dấu phẩy động.</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>Kiểu Boolean.</td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>Kiểu ký tự Unicode Scalar.</td>
+</tr>
+<tr>
+<td>Tuple</td>
+<td>Nhóm nhiều giá trị có thể khác kiểu dữ liệu.</td>
+</tr>
+<tr>
+<td>Array</td>
+<td>Nhóm nhiều giá trị cùng kiểu, có độ dài cố định.</td>
+</tr>
+<tr>
+<td><code>usize</code></td>
+<td>Kiểu số nguyên phụ thuộc kiến trúc, thường dùng cho chỉ số.</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b1649"><strong>2. Hàm và biểu thức</strong></h3><table data-bid="b1650">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn</code></td>
+<td>Khai báo hàm.</td>
+</tr>
+<tr>
+<td>Parameter</td>
+<td>Tham số trong định nghĩa hàm.</td>
+</tr>
+<tr>
+<td>Argument</td>
+<td>Đối số truyền vào khi gọi hàm.</td>
+</tr>
+<tr>
+<td><code>-&gt;</code></td>
+<td>Khai báo kiểu dữ liệu trả về.</td>
+</tr>
+<tr>
+<td>Statement</td>
+<td>Câu lệnh không trả về giá trị.</td>
+</tr>
+<tr>
+<td>Expression</td>
+<td>Biểu thức tạo ra giá trị.</td>
+</tr>
+<tr>
+<td><code>return</code></td>
+<td>Chủ động trả về giá trị và kết thúc hàm.</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b1651"><strong>3. Luồng điều khiển</strong></h3><table data-bid="b1652">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if</code></td>
+<td>Kiểm tra điều kiện.</td>
+</tr>
+<tr>
+<td><code>else</code></td>
+<td>Xử lý trường hợp điều kiện sai.</td>
+</tr>
+<tr>
+<td><code>else if</code></td>
+<td>Kiểm tra thêm điều kiện.</td>
+</tr>
+<tr>
+<td><code>loop</code></td>
+<td>Vòng lặp vô hạn.</td>
+</tr>
+<tr>
+<td><code>while</code></td>
+<td>Lặp khi điều kiện đúng.</td>
+</tr>
+<tr>
+<td><code>for</code></td>
+<td>Duyệt qua các phần tử trong Collection hoặc Range.</td>
+</tr>
+<tr>
+<td><code>break</code></td>
+<td>Thoát khỏi vòng lặp.</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>Chuyển sang lần lặp tiếp theo.</td>
+</tr>
+<tr>
+<td><code>rev()</code></td>
+<td>Đảo ngược thứ tự của Iterator/Range.</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b1653"><strong>Tiến độ học sách</strong></h2><p data-bid="b1654"><strong>Chapter 3 – Common Programming Concepts</strong></p><p data-bid="b1655">Hoàn thành</p><p data-bid="b1656">3.1 Variables and Mutability · 3.2 Data Types · 3.3 Functions · 3.4 Comments · 3.5 Control Flow · 3.6 Summary</p><p data-bid="b1657"><strong>Chương tiếp theo: Chapter 4 – Understanding Ownership</strong></p><p data-bid="b1658">Nội dung chính:</p><ul data-bid="b1659">
+<li>What Is Ownership? – Quyền sở hữu là gì?</li>
+<li>References and Borrowing – Tham chiếu và mượn dữ liệu.</li>
+<li>The Slice Type – Kiểu Slice.</li>
+</ul><h2 data-bid="b1660">Nguồn đối chiếu: <a href="https://doc.rust-lang.org/stable/book/ch03-00-common-programming-concepts.html?utm_source=chatgpt.com">Chapter 3 – Common Programming Concepts</a> · <a href="https://doc.rust-lang.org/stable/book/ch03-01-variables-and-mutability.html?utm_source=chatgpt.com">Variables and Mutability</a> · <a href="https://doc.rust-lang.org/stable/book/ch03-02-data-types.html?utm_source=chatgpt.com">Data Types</a> · <a href="https://doc.rust-lang.org/stable/book/ch03-03-how-functions-work.html?utm_source=chatgpt.com">Functions</a> · <a href="https://doc.rust-lang.org/stable/book/ch03-04-comments.html?utm_source=chatgpt.com">Comments</a> · <a href="https://doc.rust-lang.org/stable/book/ch03-05-control-flow.html?utm_source=chatgpt.com">Control Flow</a>.</h2>
+</main>
+<nav class="ch-nav"><a href="02-tro-choi-doan-so.html">← Chương 2: Trò chơi đoán số</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="04-ownership.html">Chương 4: Quyền sở hữu →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

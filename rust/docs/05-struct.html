@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 5: Struct – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="04-ownership.html">← Chương 4: Quyền sở hữu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="06-enum-pattern.html">Chương 6: Enum và đối sánh mẫu →</a></nav>
+<main data-chapter="c5">
+<h1 data-bid="b2177"><strong>Chương 5 – Sử dụng Struct để tổ chức dữ liệu có liên quan (Using Structs to Structure Related Data)</strong></h1><p data-bid="b2178">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch05-00-structs.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 5</a></p><h2 data-bid="b2179"><strong>Giới thiệu</strong></h2><p data-bid="b2180">Một <code>struct</code> (viết tắt của <em>structure – cấu trúc</em>) là một kiểu dữ liệu tùy chỉnh, cho phép bạn đóng gói nhiều giá trị có liên quan với nhau thành một nhóm có ý nghĩa và đặt tên cho nhóm đó.</p><p data-bid="b2181">Nếu bạn đã quen thuộc với một ngôn ngữ lập trình hướng đối tượng, có thể hình dung <code>struct</code> tương tự như các thuộc tính dữ liệu (data attributes) của một đối tượng.</p><p data-bid="b2182">Trong chương này, chúng ta sẽ so sánh và phân biệt <code>tuple</code> với <code>struct</code>, dựa trên những kiến thức đã học, đồng thời tìm hiểu khi nào <code>struct</code> là cách tốt hơn để nhóm dữ liệu.</p><p data-bid="b2183">Chúng ta sẽ tìm hiểu cách:</p><ul data-bid="b2184">
+<li>Định nghĩa một <code>struct</code>.</li>
+<li>Khởi tạo một thể hiện (instance) của <code>struct</code>.</li>
+<li>Định nghĩa các hàm liên kết (<em>associated functions</em>), đặc biệt là phương thức (<em>methods</em>), để xác định hành vi gắn với một kiểu <code>struct</code>.</li>
+</ul><p data-bid="b2185"><code>struct</code> và <code>enum</code> (sẽ được trình bày trong Chương 6) là những thành phần nền tảng để tạo ra các kiểu dữ liệu mới phù hợp với lĩnh vực nghiệp vụ của chương trình. Nhờ đó, chúng ta có thể tận dụng tối đa khả năng kiểm tra kiểu dữ liệu tại thời điểm biên dịch (<em>compile-time type checking</em>) của Rust.</p><h2 data-bid="b2186"><strong>5.1. Định nghĩa và khởi tạo Struct (Defining and Instantiating Structs)</strong></h2><p data-bid="b2187"><code>struct</code> tương tự như <code>tuple</code> (kiểu bộ dữ liệu) mà chúng ta đã tìm hiểu ở chương trước, vì cả hai đều lưu trữ nhiều giá trị có liên quan với nhau.</p><p data-bid="b2188">Giống như <code>tuple</code>, các thành phần bên trong <code>struct</code> có thể thuộc những kiểu dữ liệu khác nhau.</p><p data-bid="b2189">Tuy nhiên, điểm khác biệt là <code>struct</code> cho phép đặt tên cho từng thành phần dữ liệu. Nhờ đó, chúng ta có thể hiểu rõ ý nghĩa của từng giá trị.</p><p data-bid="b2190">Việc đặt tên này giúp <code>struct</code> linh hoạt hơn <code>tuple</code>: bạn không cần phải ghi nhớ thứ tự của các phần tử để xác định hoặc truy cập giá trị của một instance.</p><h3 data-bid="b2191"><strong>Định nghĩa Struct</strong></h3><p data-bid="b2192">Để định nghĩa một <code>struct</code>, chúng ta sử dụng từ khóa <code>struct</code>, theo sau là tên của struct.</p><p data-bid="b2193">Tên của struct nên thể hiện ý nghĩa của nhóm dữ liệu được kết hợp bên trong nó.</p><p data-bid="b2194">Tiếp theo, bên trong cặp dấu ngoặc nhọn <code>{}</code>, chúng ta định nghĩa tên và kiểu dữ liệu của từng thành phần. Những thành phần này được gọi là <strong>field (trường dữ liệu)</strong>.</p><p data-bid="b2195">Ví dụ 5-1: Định nghĩa một struct lưu trữ thông tin tài khoản người dùng.</p><pre data-bid="b2196"><code>struct User {
+    active: bool,
+    username: String,
+    email: String,
+    sign_in_count: u64,
+}
+</code></pre><p data-bid="b2197">Để sử dụng một struct sau khi định nghĩa, chúng ta cần tạo một <strong>instance (thể hiện)</strong> của struct đó bằng cách cung cấp các giá trị cụ thể cho từng field.</p><p data-bid="b2198">Cách tạo instance:</p><ul data-bid="b2199">
+<li>Ghi tên của struct.</li>
+<li>Sử dụng cặp dấu ngoặc nhọn <code>{}</code>.</li>
+<li>Bên trong, khai báo các cặp <code>key: value</code>.</li>
+<li><code>key</code> là tên field.</li>
+<li><code>value</code> là dữ liệu muốn lưu trữ trong field đó.</li>
+</ul><p data-bid="b2200">Không bắt buộc phải khai báo các field theo đúng thứ tự đã định nghĩa trong struct.</p><p data-bid="b2201">Nói cách khác, định nghĩa struct giống như một khuôn mẫu tổng quát cho kiểu dữ liệu, còn instance sẽ điền những dữ liệu cụ thể vào khuôn mẫu đó để tạo ra một giá trị thuộc kiểu này.</p><p data-bid="b2202">Ví dụ 5-2: Tạo một instance của struct <code>User</code>.</p><pre data-bid="b2203"><code>fn main() {
+    let user1 = User {
+        active: true,
+        username: String::from("someusername123"),
+        email: String::from("someone@example.com"),
+        sign_in_count: 1,
+    };
+}
+</code></pre><h3 data-bid="b2204"><strong>Truy cập và thay đổi giá trị của Struct</strong></h3><p data-bid="b2205">Để truy cập một giá trị cụ thể bên trong struct, chúng ta sử dụng <strong>dot notation (cú pháp dấu chấm)</strong>.</p><p data-bid="b2206">Ví dụ, để truy cập địa chỉ email của người dùng:</p><pre data-bid="b2207"><code>user1.email
+</code></pre><p data-bid="b2208">Nếu instance được khai báo là mutable (có thể thay đổi), chúng ta có thể thay đổi giá trị của một field bằng cách sử dụng dấu chấm và phép gán.</p><p data-bid="b2209">Ví dụ 5-3:</p><pre data-bid="b2210"><code>fn main() {
+    let mut user1 = User {
+        active: true,
+        username: String::from("someusername123"),
+        email: String::from("someone@example.com"),
+        sign_in_count: 1,
+    };
+
+    user1.email = String::from("anotheremail@example.com");
+}
+</code></pre><p data-bid="b2211"><strong>Lưu ý:</strong> Toàn bộ instance phải được khai báo là mutable. Rust không cho phép chỉ đánh dấu một vài field riêng lẻ là mutable.</p><p data-bid="b2212">Tương tự như các biểu thức khác, chúng ta có thể tạo một instance mới của struct làm biểu thức cuối cùng trong thân hàm để trả về instance đó một cách ngầm định (implicit return).</p><p data-bid="b2213">Ví dụ 5-4: Hàm <code>build_user</code> nhận email và username, sau đó trả về một instance của <code>User</code>.</p><pre data-bid="b2214"><code>fn build_user(email: String, username: String) -&gt; User {
+    User {
+        active: true,
+        username: username,
+        email: email,
+        sign_in_count: 1,
+    }
+}
+</code></pre><p data-bid="b2215">Trong ví dụ này:</p><ul data-bid="b2216">
+<li><code>active</code> được gán giá trị <code>true</code>.</li>
+<li><code>sign_in_count</code> được gán giá trị <code>1</code>.</li>
+<li><code>email</code> và <code>username</code> được lấy từ tham số truyền vào hàm.</li>
+</ul><p data-bid="b2217">Việc đặt tên tham số hàm giống với tên field trong struct là hợp lý. Tuy nhiên, phải lặp lại tên <code>email</code> và <code>username</code> hai lần có thể hơi rườm rà.</p><p data-bid="b2218">Nếu struct có nhiều field hơn, việc lặp lại này sẽ càng gây khó chịu.</p><p data-bid="b2219">May mắn là Rust cung cấp một cú pháp viết tắt tiện lợi.</p><h3 data-bid="b2220"><strong>Sử dụng cú pháp viết tắt khởi tạo Field (Field Init Shorthand)</strong></h3><p data-bid="b2221">Vì tên tham số và tên field của struct trong ví dụ 5-4 hoàn toàn giống nhau, chúng ta có thể sử dụng cú pháp <strong>field init shorthand</strong> để viết lại hàm <code>build_user</code>.</p><p data-bid="b2222">Hàm vẫn hoạt động chính xác như trước nhưng không cần lặp lại tên <code>username</code> và <code>email</code>.</p><p data-bid="b2223">Ví dụ 5-5:</p><pre data-bid="b2224"><code>fn build_user(email: String, username: String) -&gt; User {
+    User {
+        active: true,
+        username,
+        email,
+        sign_in_count: 1,
+    }
+}
+</code></pre><p data-bid="b2225">Ở đây, chúng ta tạo một instance mới của struct <code>User</code>, trong đó có field tên là <code>email</code>.</p><p data-bid="b2226">Chúng ta muốn gán giá trị của tham số <code>email</code> cho field <code>email</code>.</p><p data-bid="b2227">Vì tên field và tên tham số giống nhau, chúng ta chỉ cần viết:</p><pre data-bid="b2228"><code>email
+</code></pre><p data-bid="b2229">Thay vì phải viết:</p><pre data-bid="b2230"><code>email: email
+</code></pre><p data-bid="b2231">Cú pháp viết tắt này giúp code ngắn gọn và dễ đọc hơn.</p><h3 data-bid="b2232"><strong>Tạo Instance từ Instance khác bằng Struct Update Syntax</strong></h3><p data-bid="b2233">Trong nhiều trường hợp, chúng ta muốn tạo một instance mới của struct cùng kiểu với một instance đã tồn tại.</p><p data-bid="b2234">Instance mới sẽ sử dụng phần lớn giá trị từ instance cũ nhưng chỉ thay đổi một vài field.</p><p data-bid="b2235">Rust cung cấp <strong>struct update syntax</strong> để thực hiện việc này.</p><p data-bid="b2236">Đầu tiên, ví dụ 5-6 minh họa cách tạo instance <code>user2</code> theo cách thông thường, không sử dụng struct update syntax.</p><p data-bid="b2237">Chúng ta thay đổi giá trị <code>email</code> nhưng giữ nguyên các giá trị còn lại từ <code>user1</code>.</p><pre data-bid="b2238"><code>let user2 = User {
+    active: user1.active,
+    username: user1.username,
+    email: String::from("another@example.com"),
+    sign_in_count: user1.sign_in_count,
+};
+</code></pre><p data-bid="b2239">Sử dụng struct update syntax, chúng ta có thể đạt được kết quả tương tự với ít code hơn.</p><p data-bid="b2240">Ví dụ 5-7:</p><pre data-bid="b2241"><code>let user2 = User {
+    email: String::from("another@example.com"),
+    ..user1
+};
+</code></pre><p data-bid="b2242">Cú pháp <code>..</code> có nghĩa là các field còn lại chưa được khai báo giá trị sẽ sử dụng giá trị tương ứng từ instance được chỉ định.</p><p data-bid="b2243">Đoạn code trên tạo ra <code>user2</code> với:</p><ul data-bid="b2244">
+<li><code>email</code> có giá trị mới.</li>
+<li><code>username</code> giữ giá trị từ <code>user1</code>.</li>
+<li><code>active</code> giữ giá trị từ <code>user1</code>.</li>
+<li><code>sign_in_count</code> giữ giá trị từ <code>user1</code>.</li>
+</ul><p data-bid="b2245"><code>..user1</code> phải được đặt ở cuối để chỉ định rằng tất cả field còn lại sẽ lấy giá trị từ các field tương ứng trong <code>user1</code>.</p><p data-bid="b2246">Tuy nhiên, chúng ta có thể tùy ý khai báo các field muốn thay đổi theo bất kỳ thứ tự nào, không phụ thuộc vào thứ tự khai báo field trong struct.</p><p data-bid="b2247"><strong>Lưu ý quan trọng về Ownership:</strong></p><p data-bid="b2248">Cú pháp struct update sử dụng <code>=</code> giống như phép gán. Điều này là do dữ liệu có thể bị move (chuyển quyền sở hữu), tương tự như nội dung đã học trong phần <em>Variables and Data Interacting with Move</em> ở Chương 4.</p><p data-bid="b2249">Trong ví dụ trên, sau khi tạo <code>user2</code>, chúng ta không thể tiếp tục sử dụng <code>user1</code> như một instance hoàn chỉnh, bởi vì giá trị <code>String</code> trong field <code>username</code> của <code>user1</code> đã được chuyển sang <code>user2</code>.</p><p data-bid="b2250">Nếu chúng ta cung cấp giá trị <code>String</code> mới cho cả <code>email</code> và <code>username</code> của <code>user2</code>, đồng thời chỉ sử dụng các giá trị <code>active</code> và <code>sign_in_count</code> từ <code>user1</code>, thì <code>user1</code> vẫn hợp lệ sau khi tạo <code>user2</code>.</p><p data-bid="b2251">Lý do là cả <code>active</code> và <code>sign_in_count</code> đều là các kiểu dữ liệu triển khai trait <code>Copy</code>.</p><p data-bid="b2252">Do đó, hành vi đã học trong phần <em>Stack-Only Data: Copy</em> ở Chương 4 sẽ được áp dụng.</p><p data-bid="b2253">Ngoài ra, trong ví dụ trên, chúng ta vẫn có thể sử dụng <code>user1.email</code> vì giá trị của field này chưa bị move khỏi <code>user1</code>.</p><h3 data-bid="b2254"><strong>Tạo các kiểu dữ liệu khác nhau bằng Tuple Struct</strong></h3><p data-bid="b2255">Rust cũng hỗ trợ một loại struct có hình thức tương tự <code>tuple</code>, được gọi là <strong>tuple struct</strong>.</p><p data-bid="b2256">Tuple struct có thêm ý nghĩa thông qua tên của struct, nhưng các field bên trong không có tên riêng. Thay vào đó, chúng chỉ được xác định bằng kiểu dữ liệu.</p><p data-bid="b2257">Tuple struct hữu ích khi:</p><ul data-bid="b2258">
+<li>Bạn muốn đặt tên cho toàn bộ tuple để tạo ra một kiểu dữ liệu riêng biệt với các tuple khác.</li>
+<li>Việc đặt tên riêng cho từng field như struct thông thường là quá dài dòng hoặc không cần thiết.</li>
+</ul><p data-bid="b2259">Để định nghĩa tuple struct, chúng ta bắt đầu bằng từ khóa <code>struct</code>, tiếp theo là tên struct và các kiểu dữ liệu nằm trong tuple.</p><p data-bid="b2260">Ví dụ:</p><pre data-bid="b2261"><code>struct Color(i32, i32, i32);
+struct Point(i32, i32, i32);
+
+fn main() {
+    let black = Color(0, 0, 0);
+    let origin = Point(0, 0, 0);
+}
+</code></pre><p data-bid="b2262">Lưu ý rằng <code>black</code> và <code>origin</code> là hai kiểu dữ liệu khác nhau vì chúng là instance của hai tuple struct khác nhau.</p><p data-bid="b2263">Mỗi struct mà bạn định nghĩa đều là một kiểu dữ liệu riêng biệt, ngay cả khi các field bên trong struct có cùng kiểu dữ liệu.</p><p data-bid="b2264">Ví dụ, một hàm nhận tham số kiểu <code>Color</code> không thể nhận <code>Point</code> làm đối số, mặc dù cả hai đều được tạo thành từ ba giá trị <code>i32</code>.</p><p data-bid="b2265">Ngoài ra, tuple struct có một số đặc điểm tương tự tuple:</p><ul data-bid="b2266">
+<li>Có thể destructure (phân rã) thành các thành phần riêng biệt.</li>
+<li>Có thể sử dụng dấu <code>.</code> kết hợp với chỉ số để truy cập từng giá trị.</li>
+</ul><p data-bid="b2267">Tuy nhiên, khác với tuple thông thường, khi destructure tuple struct, chúng ta phải ghi rõ tên kiểu struct.</p><p data-bid="b2268">Ví dụ:</p><pre data-bid="b2269"><code>let Point(x, y, z) = origin;
+</code></pre><p data-bid="b2270">Câu lệnh này phân rã các giá trị của điểm <code>origin</code> thành ba biến <code>x</code>, <code>y</code> và <code>z</code>.</p><h3 data-bid="b2271"><strong>Định nghĩa Unit-like Struct</strong></h3><p data-bid="b2272">Rust cũng cho phép định nghĩa struct không có bất kỳ field nào.</p><p data-bid="b2273">Loại struct này được gọi là <strong>unit-like struct</strong>, vì chúng hoạt động tương tự kiểu unit <code>()</code>, mà chúng ta đã đề cập trong phần <em>The Tuple Type</em>.</p><p data-bid="b2274">Unit-like struct có thể hữu ích khi bạn cần triển khai một trait cho một kiểu dữ liệu nào đó nhưng không có dữ liệu cần lưu trữ bên trong kiểu đó.</p><p data-bid="b2275">Chúng ta sẽ tìm hiểu về trait trong Chương 10.</p><p data-bid="b2276">Ví dụ, khai báo và khởi tạo một unit struct có tên <code>AlwaysEqual</code>:</p><pre data-bid="b2277"><code>struct AlwaysEqual;
+
+fn main() {
+    let subject = AlwaysEqual;
+}
+</code></pre><p data-bid="b2278">Để định nghĩa <code>AlwaysEqual</code>, chúng ta sử dụng từ khóa <code>struct</code>, tên struct và dấu chấm phẩy.</p><p data-bid="b2279">Không cần dấu ngoặc nhọn <code>{}</code> hoặc dấu ngoặc đơn <code>()</code>.</p><p data-bid="b2280">Sau đó, chúng ta có thể tạo một instance của <code>AlwaysEqual</code> và gán cho biến <code>subject</code> bằng cách sử dụng tên đã định nghĩa, không cần thêm dấu ngoặc nào.</p><p data-bid="b2281">Hãy tưởng tượng rằng trong tương lai, chúng ta sẽ triển khai hành vi cho kiểu dữ liệu này sao cho mọi instance của <code>AlwaysEqual</code> luôn được xem là bằng nhau với mọi instance khác.</p><p data-bid="b2282">Điều này có thể hữu ích khi chúng ta cần một kết quả xác định để phục vụ mục đích kiểm thử.</p><p data-bid="b2283">Chúng ta không cần lưu trữ bất kỳ dữ liệu nào để triển khai hành vi đó.</p><p data-bid="b2284">Trong Chương 10, bạn sẽ tìm hiểu cách định nghĩa trait và triển khai chúng cho bất kỳ kiểu dữ liệu nào, bao gồm cả unit-like struct.</p><h3 data-bid="b2285"><strong>Quyền sở hữu dữ liệu trong Struct (Ownership of Struct Data)</strong></h3><p data-bid="b2286">Trong định nghĩa struct <code>User</code> ở ví dụ 5-1, chúng ta sử dụng kiểu <code>String</code> có quyền sở hữu dữ liệu thay vì kiểu string slice <code>&amp;str</code>.</p><p data-bid="b2287">Đây là một lựa chọn có chủ đích, bởi vì chúng ta muốn mỗi instance của struct sở hữu toàn bộ dữ liệu của nó và dữ liệu đó phải hợp lệ trong suốt thời gian struct còn hợp lệ.</p><p data-bid="b2288">Tuy nhiên, cũng có thể lưu trữ các tham chiếu đến dữ liệu do một thành phần khác sở hữu bên trong struct.</p><p data-bid="b2289">Để làm được điều này, chúng ta cần sử dụng <strong>lifetime (vòng đời)</strong>, một tính năng của Rust sẽ được thảo luận trong Chương 10.</p><p data-bid="b2290">Lifetime đảm bảo rằng dữ liệu được tham chiếu bởi struct luôn hợp lệ trong suốt thời gian struct còn tồn tại.</p><p data-bid="b2291">Giả sử bạn cố gắng lưu trữ một tham chiếu bên trong struct mà không khai báo lifetime như sau:</p><pre data-bid="b2292"><code>struct User {
+    active: bool,
+    username: &amp;str,
+    email: &amp;str,
+    sign_in_count: u64,
+}
+
+fn main() {
+    let user1 = User {
+        active: true,
+        username: "someusername123",
+        email: "someone@example.com",
+        sign_in_count: 1,
+    };
+}
+</code></pre><p data-bid="b2293">Đoạn code này sẽ không biên dịch được.</p><p data-bid="b2294">Compiler sẽ thông báo rằng struct cần có các lifetime specifier (ký hiệu khai báo vòng đời).</p><p data-bid="b2295">Lỗi chính:</p><pre data-bid="b2296"><code>error[E0106]: missing lifetime specifier
+</code></pre><p data-bid="b2297">Compiler cũng gợi ý cách khắc phục bằng việc khai báo lifetime <code>'a</code>:</p><pre data-bid="b2298"><code>struct User&lt;'a&gt; {
+    active: bool,
+    username: &amp;'a str,
+    email: &amp;'a str,
+    sign_in_count: u64,
+}
+</code></pre><p data-bid="b2299">Trong Chương 10, chúng ta sẽ tìm hiểu chi tiết cách sửa những lỗi này để có thể lưu trữ tham chiếu bên trong struct.</p><p data-bid="b2300">Còn hiện tại, chúng ta sẽ khắc phục những lỗi tương tự bằng cách sử dụng các kiểu dữ liệu có quyền sở hữu như <code>String</code> thay vì các kiểu tham chiếu như <code>&amp;str</code>.</p><p data-bid="b2301"><a href="https://www.google.com/s2/favicons?domain=https://raw.githubusercontent.com\&amp;sz=32">image</a></p><p data-bid="b2302">GitHub+1</p><h2 data-bid="b2303"><strong>5.2. Chương trình ví dụ sử dụng Struct (An Example Program Using Structs)</strong></h2><p data-bid="b2304">Để hiểu khi nào chúng ta nên sử dụng struct, hãy cùng viết một chương trình tính diện tích hình chữ nhật.</p><p data-bid="b2305">Chúng ta sẽ bắt đầu bằng cách sử dụng các biến riêng lẻ, sau đó từng bước cải tiến (refactor) chương trình cho đến khi sử dụng struct.</p><h3 data-bid="b2306"><strong>Bắt đầu với chương trình tính diện tích hình chữ nhật</strong></h3><p data-bid="b2307">Hãy tạo một dự án binary mới bằng Cargo, có tên <code>rectangles</code>.</p><p data-bid="b2308">Chương trình sẽ nhận chiều rộng và chiều cao của hình chữ nhật (được tính bằng pixel), sau đó tính diện tích của hình chữ nhật đó.</p><p data-bid="b2309">Ví dụ 5-8: Tính diện tích hình chữ nhật bằng hai biến riêng biệt.</p><pre data-bid="b2310"><code>fn main() {
+    let width1 = 30;
+    let height1 = 50;
+
+    println!(
+        "The area of the rectangle is {} square pixels.",
+        area(width1, height1)
+    );
+}
+
+fn area(width: u32, height: u32) -&gt; u32 {
+    width * height
+}
+</code></pre><p data-bid="b2311">Bây giờ, chạy chương trình bằng lệnh <code>cargo run</code>:</p><pre data-bid="b2312"><code>$ cargo run
+   Compiling rectangles v0.1.0
+    Finished `dev` profile
+     Running `target/debug/rectangles`
+The area of the rectangle is 1500 square pixels.
+</code></pre><p data-bid="b2313">Chương trình hoạt động chính xác khi tính diện tích hình chữ nhật bằng cách truyền từng kích thước vào hàm <code>area</code>.</p><p data-bid="b2314">Tuy nhiên, chúng ta có thể cải thiện code để nó rõ ràng và dễ đọc hơn.</p><p data-bid="b2315">Vấn đề của đoạn code này thể hiện rõ nhất trong phần khai báo hàm <code>area</code>:</p><pre data-bid="b2316"><code>fn area(width: u32, height: u32) -&gt; u32 {
+    width * height
+}
+</code></pre><p data-bid="b2317">Hàm <code>area</code> được thiết kế để tính diện tích của một hình chữ nhật.</p><p data-bid="b2318">Tuy nhiên, hàm chúng ta viết có hai tham số và không có bất kỳ dấu hiệu nào trong chương trình cho thấy hai tham số này có liên quan với nhau.</p><p data-bid="b2319">Việc nhóm <code>width</code> và <code>height</code> lại với nhau sẽ giúp code dễ đọc và dễ quản lý hơn.</p><p data-bid="b2320">Chúng ta đã tìm hiểu một cách để thực hiện điều này trong phần <em>The Tuple Type</em> ở Chương 3: sử dụng tuple.</p><h3 data-bid="b2321"><strong>Refactor bằng Tuple (Refactoring with Tuples)</strong></h3><p data-bid="b2322">Ví dụ 5-9 trình bày một phiên bản khác của chương trình sử dụng tuple.</p><pre data-bid="b2323"><code>fn main() {
+    let rect1 = (30, 50);
+
+    println!(
+        "The area of the rectangle is {} square pixels.",
+        area(rect1)
+    );
+}
+
+fn area(dimensions: (u32, u32)) -&gt; u32 {
+    dimensions.0 * dimensions.1
+}
+</code></pre><p data-bid="b2324">Ở một khía cạnh, chương trình này tốt hơn phiên bản trước.</p><p data-bid="b2325">Tuple cho phép chúng ta bổ sung một chút cấu trúc cho dữ liệu và hiện tại chỉ cần truyền một đối số vào hàm.</p><p data-bid="b2326">Tuy nhiên, ở một khía cạnh khác, phiên bản này lại kém rõ ràng hơn.</p><p data-bid="b2327">Tuple không đặt tên cho các phần tử bên trong. Vì vậy, chúng ta phải truy cập chúng bằng chỉ số (index), khiến phép tính trở nên khó hiểu hơn.</p><p data-bid="b2328">Việc nhầm lẫn giữa chiều rộng và chiều cao không ảnh hưởng đến phép tính diện tích.</p><p data-bid="b2329">Tuy nhiên, nếu chúng ta muốn vẽ hình chữ nhật lên màn hình thì điều này lại rất quan trọng!</p><p data-bid="b2330">Chúng ta phải ghi nhớ rằng:</p><ul data-bid="b2331">
+<li><code>width</code> tương ứng với chỉ số <code>0</code> của tuple.</li>
+<li><code>height</code> tương ứng với chỉ số <code>1</code> của tuple.</li>
+</ul><p data-bid="b2332">Điều này sẽ càng khó hiểu hơn đối với người khác khi họ đọc và sử dụng code của chúng ta.</p><p data-bid="b2333">Bởi vì chúng ta chưa thể hiện ý nghĩa của dữ liệu ngay trong code, nên việc vô tình tạo ra lỗi cũng trở nên dễ dàng hơn.</p><h3 data-bid="b2334"><strong>Refactor bằng Struct: Bổ sung ý nghĩa cho dữ liệu (Refactoring with Structs: Adding More Meaning)</strong></h3><p data-bid="b2335">Chúng ta sử dụng struct để bổ sung ý nghĩa cho dữ liệu bằng cách đặt tên cho từng thành phần.</p><p data-bid="b2336">Chúng ta có thể chuyển đổi tuple đang sử dụng thành một struct, trong đó có tên cho toàn bộ nhóm dữ liệu cũng như tên riêng cho từng thành phần.</p><p data-bid="b2337">Ví dụ 5-10: Định nghĩa struct <code>Rectangle</code>.</p><pre data-bid="b2338"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    println!(
+        "The area of the rectangle is {} square pixels.",
+        area(&amp;rect1)
+    );
+}
+
+fn area(rectangle: &amp;Rectangle) -&gt; u32 {
+    rectangle.width * rectangle.height
+}
+</code></pre><p data-bid="b2339">Ở đây, chúng ta định nghĩa một struct có tên <code>Rectangle</code>.</p><p data-bid="b2340">Bên trong cặp dấu ngoặc nhọn, chúng ta định nghĩa hai field:</p><ul data-bid="b2341">
+<li><code>width</code>: có kiểu <code>u32</code>.</li>
+<li><code>height</code>: có kiểu <code>u32</code>.</li>
+</ul><p data-bid="b2342">Sau đó, trong hàm <code>main</code>, chúng ta tạo một instance cụ thể của <code>Rectangle</code> với:</p><ul data-bid="b2343">
+<li>Chiều rộng bằng <code>30</code>.</li>
+<li>Chiều cao bằng <code>50</code>.</li>
+</ul><p data-bid="b2344">Bây giờ, hàm <code>area</code> chỉ cần một tham số có tên <code>rectangle</code>.</p><p data-bid="b2345">Kiểu của tham số này là một tham chiếu bất biến (immutable reference) đến một instance của struct <code>Rectangle</code>.</p><p data-bid="b2346">Như đã đề cập trong Chương 4, chúng ta muốn mượn (borrow) struct thay vì lấy quyền sở hữu (ownership) của nó.</p><p data-bid="b2347">Bằng cách này, hàm <code>main</code> vẫn giữ quyền sở hữu <code>rect1</code> và có thể tiếp tục sử dụng nó.</p><p data-bid="b2348">Đó là lý do chúng ta sử dụng dấu <code>&amp;</code> trong phần khai báo hàm và tại vị trí gọi hàm.</p><p data-bid="b2349">Hàm <code>area</code> truy cập các field <code>width</code> và <code>height</code> của instance <code>Rectangle</code>.</p><p data-bid="b2350">Lưu ý rằng việc truy cập field của một instance struct được mượn không làm move giá trị của field đó.</p><p data-bid="b2351">Đây cũng là lý do tại sao chúng ta thường thấy các tham chiếu được sử dụng khi truyền struct vào hàm.</p><p data-bid="b2352">Bây giờ, phần khai báo hàm <code>area</code> đã thể hiện chính xác mục đích của chúng ta:</p><p data-bid="b2353">Tính diện tích của một <code>Rectangle</code> bằng cách sử dụng hai field <code>width</code> và <code>height</code>.</p><p data-bid="b2354">Điều này cho thấy chiều rộng và chiều cao có mối liên hệ với nhau, đồng thời cung cấp tên mô tả rõ ràng cho các giá trị thay vì sử dụng chỉ số <code>0</code> và <code>1</code> của tuple.</p><p data-bid="b2355">Đây là một cải tiến đáng kể về khả năng đọc hiểu code.</p><h3 data-bid="b2356"><strong>Bổ sung chức năng bằng Derived Traits (Adding Functionality with Derived Traits)</strong></h3><p data-bid="b2357">Trong quá trình debug chương trình, sẽ rất hữu ích nếu chúng ta có thể in một instance của <code>Rectangle</code> và xem giá trị của tất cả các field bên trong nó.</p><p data-bid="b2358">Ví dụ 5-11 thử sử dụng macro <code>println!</code> như những chương trước.</p><p data-bid="b2359">Tuy nhiên, cách này sẽ không hoạt động.</p><pre data-bid="b2360"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    println!("rect1 is {}", rect1);
+}
+</code></pre><p data-bid="b2361">Khi biên dịch đoạn code này, chúng ta sẽ nhận được một lỗi có nội dung chính:</p><pre data-bid="b2362"><code>error[E0277]: `Rectangle` doesn't implement `std::fmt::Display`
+</code></pre><p data-bid="b2363">Macro <code>println!</code> hỗ trợ nhiều kiểu định dạng đầu ra khác nhau.</p><p data-bid="b2364">Theo mặc định, khi sử dụng dấu ngoặc nhọn <code>{}</code>, <code>println!</code> sẽ sử dụng kiểu định dạng <code>Display</code>.</p><p data-bid="b2365"><code>Display</code> được thiết kế để tạo ra đầu ra dành cho người dùng cuối trực tiếp đọc.</p><p data-bid="b2366">Các kiểu dữ liệu nguyên thủy mà chúng ta đã tìm hiểu đều triển khai <code>Display</code> theo mặc định.</p><p data-bid="b2367">Lý do là chỉ có một cách thông thường để hiển thị giá trị <code>1</code> hoặc một giá trị nguyên thủy khác cho người dùng.</p><p data-bid="b2368">Tuy nhiên, với struct, cách định dạng đầu ra không rõ ràng như vậy.</p><p data-bid="b2369">Có nhiều lựa chọn khác nhau:</p><ul data-bid="b2370">
+<li>Có nên hiển thị dấu phẩy hay không?</li>
+<li>Có nên hiển thị dấu ngoặc nhọn hay không?</li>
+<li>Có nên hiển thị tất cả field hay không?</li>
+</ul><p data-bid="b2371">Do sự không rõ ràng này, Rust không tự suy đoán cách chúng ta muốn hiển thị struct.</p><p data-bid="b2372">Vì vậy, struct không được cung cấp sẵn implementation của <code>Display</code> để sử dụng với <code>println!</code> và placeholder <code>{}</code>.</p><p data-bid="b2373">Nếu tiếp tục đọc thông báo lỗi, chúng ta sẽ thấy compiler đưa ra một gợi ý hữu ích: sử dụng định dạng <code>Debug</code>.</p><p data-bid="b2374">Hãy thử thay đổi lời gọi macro thành:</p><pre data-bid="b2375"><code>println!("rect1 is {rect1:?}");
+</code></pre><p data-bid="b2376">Việc đặt ký hiệu <code>:?</code> bên trong dấu ngoặc nhọn cho biết chúng ta muốn sử dụng kiểu định dạng đầu ra có tên <code>Debug</code>.</p><p data-bid="b2377">Trait <code>Debug</code> cho phép chúng ta in struct theo cách hữu ích đối với lập trình viên, giúp quan sát giá trị của nó trong quá trình debug code.</p><p data-bid="b2378">Tuy nhiên, khi biên dịch lại với thay đổi này, chúng ta vẫn nhận được lỗi.</p><p data-bid="b2379">Lý do là Rust có hỗ trợ chức năng in thông tin debug, nhưng chúng ta phải chủ động bật chức năng đó cho struct của mình.</p><p data-bid="b2380">Để thực hiện, hãy thêm attribute bên ngoài <code>#[derive(Debug)]</code> ngay trước định nghĩa struct.</p><p data-bid="b2381">Ví dụ 5-12:</p><pre data-bid="b2382"><code>#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    println!("rect1 is {rect1:?}");
+}
+</code></pre><p data-bid="b2383">Bây giờ, khi chạy chương trình, chúng ta sẽ không còn gặp lỗi và nhận được kết quả:</p><pre data-bid="b2384"><code>rect1 is Rectangle { width: 30, height: 50 }
+</code></pre><p data-bid="b2385">Rất tốt!</p><p data-bid="b2386">Mặc dù kết quả chưa thực sự đẹp mắt, nhưng nó hiển thị giá trị của tất cả field trong instance. Điều này chắc chắn sẽ hữu ích trong quá trình debug.</p><p data-bid="b2387">Khi làm việc với các struct lớn hơn, chúng ta thường muốn kết quả dễ đọc hơn.</p><p data-bid="b2388">Trong trường hợp đó, có thể sử dụng <code>{:#?}</code> thay cho <code>{:?}</code> trong chuỗi của <code>println!</code>.</p><p data-bid="b2389">Ví dụ:</p><pre data-bid="b2390"><code>println!("rect1 is {rect1:#?}");
+</code></pre><p data-bid="b2391">Kết quả sẽ được trình bày theo định dạng dễ đọc hơn:</p><pre data-bid="b2392"><code>rect1 is Rectangle {
+    width: 30,
+    height: 50,
+}
+</code></pre><p data-bid="b2393">Một cách khác để in giá trị bằng định dạng <code>Debug</code> là sử dụng macro <code>dbg!</code>.</p><p data-bid="b2394">Macro này có một số điểm khác biệt so với <code>println!</code>:</p><ul data-bid="b2395">
+<li><code>dbg!</code> nhận quyền sở hữu (ownership) của một biểu thức, trong khi <code>println!</code> nhận một tham chiếu.</li>
+<li><code>dbg!</code> in ra tên file và số dòng nơi lời gọi macro xuất hiện.</li>
+<li><code>dbg!</code> in giá trị kết quả của biểu thức.</li>
+<li>Sau khi in, <code>dbg!</code> trả lại quyền sở hữu giá trị đó.</li>
+</ul><p data-bid="b2396"><strong>Lưu ý:</strong> Macro <code>dbg!</code> in kết quả ra luồng đầu ra lỗi tiêu chuẩn (<code>stderr</code>), trong khi <code>println!</code> in ra luồng đầu ra tiêu chuẩn (<code>stdout</code>).</p><p data-bid="b2397">Chúng ta sẽ tìm hiểu thêm về <code>stderr</code> và <code>stdout</code> trong phần <em>Redirecting Errors to Standard Error</em> ở Chương 12.</p><p data-bid="b2398">Ví dụ, giả sử chúng ta muốn kiểm tra giá trị được gán cho field <code>width</code>, đồng thời kiểm tra giá trị của toàn bộ struct <code>rect1</code>.</p><pre data-bid="b2399"><code>#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let scale = 2;
+
+    let rect1 = Rectangle {
+        width: dbg!(30 * scale),
+        height: 50,
+    };
+
+    dbg!(&amp;rect1);
+}
+</code></pre><p data-bid="b2400">Chúng ta có thể đặt <code>dbg!</code> bao quanh biểu thức <code>30 * scale</code>.</p><p data-bid="b2401">Vì <code>dbg!</code> trả lại quyền sở hữu giá trị của biểu thức, nên field <code>width</code> sẽ nhận cùng giá trị như khi không sử dụng lời gọi <code>dbg!</code>.</p><p data-bid="b2402">Chúng ta không muốn <code>dbg!</code> lấy quyền sở hữu của <code>rect1</code>, vì vậy trong lần gọi tiếp theo, chúng ta truyền tham chiếu <code>&amp;rect1</code>.</p><p data-bid="b2403">Kết quả đầu ra:</p><pre data-bid="b2404"><code>[src/main.rs:10:16] 30 * scale = 60
+[src/main.rs:14:5] &amp;rect1 = Rectangle {
+    width: 60,
+    height: 50,
+}
+</code></pre><p data-bid="b2405">Có thể thấy:</p><ul data-bid="b2406">
+<li>Phần đầu tiên của kết quả xuất phát từ dòng 10 trong <code>src/main.rs</code>, nơi chúng ta debug biểu thức <code>30 * scale</code>. Giá trị kết quả là <code>60</code>.</li>
+<li>Định dạng <code>Debug</code> được triển khai cho kiểu số nguyên chỉ đơn giản là in ra giá trị của nó.</li>
+<li>Lời gọi <code>dbg!</code> ở dòng 14 in giá trị của <code>&amp;rect1</code>, tức là struct <code>Rectangle</code>.</li>
+<li>Kết quả sử dụng định dạng <code>Debug</code> dễ đọc (<code>pretty Debug</code>) của kiểu <code>Rectangle</code>.</li>
+</ul><p data-bid="b2407">Macro <code>dbg!</code> thực sự rất hữu ích khi bạn muốn tìm hiểu chính xác chương trình đang thực hiện những gì!</p><p data-bid="b2408">Ngoài trait <code>Debug</code>, Rust còn cung cấp nhiều trait khác có thể sử dụng cùng attribute <code>derive</code> để bổ sung các hành vi hữu ích cho những kiểu dữ liệu tùy chỉnh.</p><p data-bid="b2409">Danh sách các trait này và hành vi tương ứng được trình bày trong Phụ lục C.</p><p data-bid="b2410">Chúng ta sẽ tìm hiểu cách tự triển khai các trait với hành vi tùy chỉnh, cũng như cách tạo trait của riêng mình trong Chương 10.</p><p data-bid="b2411">Ngoài <code>derive</code>, Rust còn có nhiều loại attribute khác. Bạn có thể tham khảo phần <em>Attributes</em> trong Rust Reference để biết thêm thông tin.</p><p data-bid="b2412">Cuối cùng, hàm <code>area</code> của chúng ta hiện tại rất cụ thể: nó chỉ tính diện tích hình chữ nhật.</p><p data-bid="b2413">Sẽ hợp lý hơn nếu gắn hành vi này trực tiếp với struct <code>Rectangle</code>, bởi vì hàm này không thể sử dụng cho bất kỳ kiểu dữ liệu nào khác.</p><p data-bid="b2414">Hãy tiếp tục refactor code bằng cách chuyển hàm <code>area</code> thành một phương thức (<code>method</code>) được định nghĩa trên kiểu <code>Rectangle</code>.</p><p data-bid="b2415"><a href="https://www.google.com/s2/favicons?domain=https://raw.githubusercontent.com\&amp;sz=32">image</a></p><p data-bid="b2416">GitHub+1</p><h2 data-bid="b2417"><strong>5.3. Cú pháp Method (Method Syntax)</strong></h2><p data-bid="b2418">Phương thức (method) tương tự như hàm (function):</p><ul data-bid="b2419">
+<li>Được khai báo bằng từ khóa <code>fn</code> và một tên.</li>
+<li>Có thể nhận các tham số.</li>
+<li>Có thể trả về một giá trị.</li>
+<li>Chứa code được thực thi khi phương thức được gọi từ một vị trí khác.</li>
+</ul><p data-bid="b2420">Tuy nhiên, phương thức có điểm khác biệt so với hàm thông thường.</p><p data-bid="b2421">Phương thức được định nghĩa bên trong ngữ cảnh của một struct (hoặc enum, hoặc trait object; những nội dung này sẽ được đề cập trong Chương 6 và Chương 18).</p><p data-bid="b2422">Tham số đầu tiên của phương thức luôn là <code>self</code>, đại diện cho instance của struct mà phương thức đang được gọi trên đó.</p><h3 data-bid="b2423"><strong>Cú pháp Method (Method Syntax)</strong></h3><p data-bid="b2424">Hãy thay đổi hàm <code>area</code>, vốn nhận một instance <code>Rectangle</code> làm tham số, thành một phương thức <code>area</code> được định nghĩa trực tiếp trên struct <code>Rectangle</code>.</p><p data-bid="b2425">Ví dụ 5-13:</p><pre data-bid="b2426"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    println!(
+        "The area of the rectangle is {} square pixels.",
+        rect1.area()
+    );
+}
+</code></pre><p data-bid="b2427">Để định nghĩa một hàm trong ngữ cảnh của <code>Rectangle</code>, chúng ta bắt đầu bằng một khối <code>impl</code> (implementation) dành cho <code>Rectangle</code>.</p><p data-bid="b2428">Tất cả nội dung nằm bên trong khối <code>impl</code> này đều được liên kết với kiểu <code>Rectangle</code>.</p><p data-bid="b2429">Sau đó:</p><ol data-bid="b2430">
+<li>Chuyển hàm <code>area</code> vào bên trong dấu ngoặc nhọn của khối <code>impl</code>.</li>
+<li>Thay đổi tham số đầu tiên (và trong ví dụ này cũng là tham số duy nhất) thành <code>self</code>.</li>
+<li>Thay đổi cách truy cập dữ liệu bên trong thân hàm để sử dụng <code>self</code>.</li>
+</ol><p data-bid="b2431">Trong hàm <code>main</code>, trước đây chúng ta gọi hàm <code>area</code> và truyền <code>rect1</code> làm đối số.</p><p data-bid="b2432">Bây giờ, thay vào đó, chúng ta có thể sử dụng <strong>method syntax</strong> để gọi phương thức <code>area</code> trên instance <code>Rectangle</code>.</p><p data-bid="b2433">Cú pháp gọi phương thức được đặt sau instance:</p><ul data-bid="b2434">
+<li>Thêm dấu chấm <code>.</code></li>
+<li>Tiếp theo là tên phương thức.</li>
+<li>Dấu ngoặc đơn <code>()</code>.</li>
+<li>Các đối số nếu phương thức có tham số bổ sung.</li>
+</ul><p data-bid="b2435">Trong phần khai báo phương thức <code>area</code>, chúng ta sử dụng <code>&amp;self</code> thay vì <code>rectangle: &amp;Rectangle</code>.</p><p data-bid="b2436">Thực tế, <code>&amp;self</code> là cách viết rút gọn của:</p><pre data-bid="b2437"><code>self: &amp;Self
+</code></pre><p data-bid="b2438">Bên trong một khối <code>impl</code>, kiểu <code>Self</code> là bí danh (alias) của kiểu dữ liệu mà khối <code>impl</code> đang triển khai.</p><p data-bid="b2439">Các phương thức phải có một tham số tên <code>self</code> với kiểu <code>Self</code> làm tham số đầu tiên. Vì vậy, Rust cho phép chúng ta viết tắt bằng cách chỉ cần sử dụng tên <code>self</code> tại vị trí tham số đầu tiên.</p><p data-bid="b2440">Lưu ý rằng chúng ta vẫn cần sử dụng dấu <code>&amp;</code> trước <code>self</code> để biểu thị rằng phương thức đang mượn instance kiểu <code>Self</code>, tương tự như cách chúng ta đã sử dụng <code>rectangle: &amp;Rectangle</code> trước đó.</p><p data-bid="b2441">Phương thức có thể:</p><ul data-bid="b2442">
+<li>Lấy quyền sở hữu của <code>self</code>.</li>
+<li>Mượn <code>self</code> dưới dạng bất biến.</li>
+<li>Mượn <code>self</code> dưới dạng khả biến.</li>
+</ul><p data-bid="b2443">Điều này tương tự như cách các tham số khác hoạt động.</p><p data-bid="b2444">Trong ví dụ này, chúng ta chọn <code>&amp;self</code> vì cùng lý do đã sử dụng <code>&amp;Rectangle</code> trong phiên bản hàm trước đó.</p><p data-bid="b2445">Chúng ta không muốn lấy quyền sở hữu của instance mà chỉ muốn đọc dữ liệu bên trong struct, không thay đổi chúng.</p><p data-bid="b2446">Nếu muốn thay đổi instance mà phương thức được gọi trên đó, chúng ta sẽ sử dụng <code>&amp;mut self</code> làm tham số đầu tiên.</p><p data-bid="b2447">Việc tạo một phương thức lấy quyền sở hữu instance bằng cách chỉ sử dụng <code>self</code> làm tham số đầu tiên là khá hiếm.</p><p data-bid="b2448">Kỹ thuật này thường được sử dụng khi phương thức chuyển đổi <code>self</code> thành một thứ khác và chúng ta muốn ngăn người gọi tiếp tục sử dụng instance ban đầu sau khi quá trình chuyển đổi hoàn tất.</p><p data-bid="b2449">Lý do chính để sử dụng phương thức thay vì hàm, ngoài việc cung cấp cú pháp gọi phương thức và không cần lặp lại kiểu dữ liệu của <code>self</code> trong phần khai báo mỗi phương thức, chính là khả năng tổ chức code.</p><p data-bid="b2450">Chúng ta có thể đặt tất cả những hành động có thể thực hiện với một instance của một kiểu dữ liệu vào cùng một khối <code>impl</code>.</p><p data-bid="b2451">Điều này tốt hơn việc buộc những người sử dụng code của chúng ta phải tìm kiếm các chức năng của <code>Rectangle</code> ở nhiều vị trí khác nhau trong thư viện.</p><h3 data-bid="b2452"><strong>Phương thức có cùng tên với Field</strong></h3><p data-bid="b2453">Rust cho phép chúng ta đặt tên phương thức giống với tên một field của struct.</p><p data-bid="b2454">Ví dụ, chúng ta có thể định nghĩa một phương thức tên <code>width</code> trên struct <code>Rectangle</code>:</p><pre data-bid="b2455"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn width(&amp;self) -&gt; bool {
+        self.width &gt; 0
+    }
+}
+
+fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    if rect1.width() {
+        println!("The rectangle has a nonzero width");
+    }
+}
+</code></pre><p data-bid="b2456">Trong ví dụ này, chúng ta lựa chọn để phương thức <code>width</code> trả về:</p><ul data-bid="b2457">
+<li><code>true</code> nếu giá trị trong field <code>width</code> của instance lớn hơn <code>0</code>.</li>
+<li><code>false</code> nếu giá trị đó bằng <code>0</code>.</li>
+</ul><p data-bid="b2458">Chúng ta có thể sử dụng field bên trong một phương thức cùng tên cho bất kỳ mục đích nào.</p><p data-bid="b2459">Trong hàm <code>main</code>, khi chúng ta viết <code>rect1.width</code> kèm theo dấu ngoặc đơn <code>()</code>, Rust hiểu rằng chúng ta đang gọi phương thức <code>width</code>.</p><p data-bid="b2460">Khi không sử dụng dấu ngoặc đơn, Rust hiểu rằng chúng ta đang truy cập field <code>width</code>.</p><p data-bid="b2461">Thông thường, nhưng không phải lúc nào cũng vậy, khi đặt tên phương thức giống với tên field, chúng ta muốn phương thức chỉ trả về giá trị của field và không thực hiện thêm bất kỳ thao tác nào khác.</p><p data-bid="b2462">Những phương thức như vậy được gọi là <strong>getter</strong>.</p><p data-bid="b2463">Rust không tự động triển khai getter cho các field của struct như một số ngôn ngữ lập trình khác.</p><p data-bid="b2464">Getter rất hữu ích vì chúng ta có thể:</p><ul data-bid="b2465">
+<li>Đặt field ở chế độ private.</li>
+<li>Đặt phương thức getter ở chế độ public.</li>
+<li>Cho phép truy cập chỉ đọc (read-only) vào field đó thông qua public API của kiểu dữ liệu.</li>
+</ul><p data-bid="b2466">Chúng ta sẽ tìm hiểu về public và private, cũng như cách xác định một field hoặc phương thức là public hay private trong Chương 7.</p><h3 data-bid="b2467"><strong>Tại sao Rust không có toán tử </strong><code>-&gt;</code><strong>? (Where's the </strong><code>-&gt;</code><strong> Operator?)</strong></h3><p data-bid="b2468">Trong C và C++, có hai toán tử khác nhau được sử dụng khi gọi phương thức:</p><ul data-bid="b2469">
+<li>Sử dụng <code>.</code> nếu gọi phương thức trực tiếp trên đối tượng.</li>
+<li>Sử dụng <code>-&gt;</code> nếu gọi phương thức thông qua con trỏ đến đối tượng và cần giải tham chiếu (dereference) con trỏ trước.</li>
+</ul><p data-bid="b2470">Nói cách khác, nếu <code>object</code> là một con trỏ thì:</p><pre data-bid="b2471"><code>object-&gt;something()
+</code></pre><p data-bid="b2472">có ý nghĩa tương tự:</p><pre data-bid="b2473"><code>(*object).something()
+</code></pre><p data-bid="b2474">Rust không có toán tử tương đương với <code>-&gt;</code>.</p><p data-bid="b2475">Thay vào đó, Rust có một tính năng được gọi là <strong>automatic referencing and dereferencing (tự động tham chiếu và giải tham chiếu)</strong>.</p><p data-bid="b2476">Gọi phương thức là một trong số ít trường hợp trong Rust có hành vi này.</p><p data-bid="b2477">Cách hoạt động như sau:</p><p data-bid="b2478">Khi bạn gọi một phương thức bằng cú pháp:</p><pre data-bid="b2479"><code>object.something()
+</code></pre><p data-bid="b2480">Rust sẽ tự động thêm <code>&amp;</code>, <code>&amp;mut</code> hoặc <code>*</code> để làm cho <code>object</code> phù hợp với phần khai báo của phương thức.</p><p data-bid="b2481">Nói cách khác, hai cách viết sau là tương đương:</p><pre data-bid="b2482"><code>p1.distance(&amp;p2);
+
+(&amp;p1).distance(&amp;p2);
+</code></pre><p data-bid="b2483">Cách viết đầu tiên rõ ràng và gọn gàng hơn nhiều.</p><p data-bid="b2484">Cơ chế tự động tham chiếu này hoạt động vì phương thức có một receiver (đối tượng nhận lời gọi phương thức) rõ ràng, chính là kiểu dữ liệu của <code>self</code>.</p><p data-bid="b2485">Dựa vào receiver và tên phương thức, Rust có thể xác định chính xác phương thức đang:</p><ul data-bid="b2486">
+<li>Đọc dữ liệu (<code>&amp;self</code>).</li>
+<li>Thay đổi dữ liệu (<code>&amp;mut self</code>).</li>
+<li>Tiêu thụ quyền sở hữu dữ liệu (<code>self</code>).</li>
+</ul><p data-bid="b2487">Việc Rust tự động xử lý borrowing đối với receiver của phương thức là một yếu tố quan trọng giúp cơ chế ownership trở nên thuận tiện khi sử dụng trong thực tế.</p><h3 data-bid="b2488"><strong>Phương thức có nhiều tham số (Methods with More Parameters)</strong></h3><p data-bid="b2489">Hãy thực hành sử dụng phương thức bằng cách triển khai phương thức thứ hai trên struct <code>Rectangle</code>.</p><p data-bid="b2490">Lần này, chúng ta muốn một instance của <code>Rectangle</code> nhận thêm một instance <code>Rectangle</code> khác và trả về:</p><ul data-bid="b2491">
+<li><code>true</code> nếu hình chữ nhật thứ hai có thể nằm hoàn toàn bên trong hình chữ nhật thứ nhất (<code>self</code>).</li>
+<li><code>false</code> nếu không thể.</li>
+</ul><p data-bid="b2492">Sau khi định nghĩa phương thức <code>can_hold</code>, chúng ta muốn có thể viết chương trình như sau:</p><pre data-bid="b2493"><code>fn main() {
+    let rect1 = Rectangle {
+        width: 30,
+        height: 50,
+    };
+
+    let rect2 = Rectangle {
+        width: 10,
+        height: 40,
+    };
+
+    let rect3 = Rectangle {
+        width: 60,
+        height: 45,
+    };
+
+    println!("Can rect1 hold rect2? {}", rect1.can_hold(&amp;rect2));
+    println!("Can rect1 hold rect3? {}", rect1.can_hold(&amp;rect3));
+}
+</code></pre><p data-bid="b2494">Kết quả mong đợi:</p><pre data-bid="b2495"><code>Can rect1 hold rect2? true
+Can rect1 hold rect3? false
+</code></pre><p data-bid="b2496">Lý do:</p><ul data-bid="b2497">
+<li>Cả chiều rộng và chiều cao của <code>rect2</code> đều nhỏ hơn <code>rect1</code>, nên <code>rect2</code> có thể nằm hoàn toàn bên trong <code>rect1</code>.</li>
+<li>Chiều rộng của <code>rect3</code> lớn hơn <code>rect1</code>, nên <code>rect3</code> không thể nằm hoàn toàn bên trong <code>rect1</code>.</li>
+</ul><p data-bid="b2498">Chúng ta đã biết cần định nghĩa một phương thức, vì vậy phương thức này sẽ nằm bên trong khối <code>impl Rectangle</code>.</p><p data-bid="b2499">Tên phương thức là <code>can_hold</code>.</p><p data-bid="b2500">Phương thức sẽ nhận một tham chiếu bất biến đến một <code>Rectangle</code> khác làm tham số.</p><p data-bid="b2501">Chúng ta có thể xác định kiểu dữ liệu của tham số bằng cách quan sát đoạn code gọi phương thức:</p><pre data-bid="b2502"><code>rect1.can_hold(&amp;rect2)
+</code></pre><p data-bid="b2503">Ở đây, <code>&amp;rect2</code> là một tham chiếu bất biến đến <code>rect2</code>, một instance của <code>Rectangle</code>.</p><p data-bid="b2504">Điều này hợp lý vì:</p><ul data-bid="b2505">
+<li>Chúng ta chỉ cần đọc dữ liệu của <code>rect2</code>, không cần thay đổi nó.</li>
+<li>Nếu muốn thay đổi <code>rect2</code>, chúng ta sẽ cần một mutable borrow.</li>
+<li>Chúng ta muốn hàm <code>main</code> tiếp tục giữ quyền sở hữu <code>rect2</code> để có thể sử dụng nó sau khi gọi phương thức <code>can_hold</code>.</li>
+</ul><p data-bid="b2506">Giá trị trả về của <code>can_hold</code> sẽ có kiểu Boolean.</p><p data-bid="b2507">Phần triển khai sẽ kiểm tra xem chiều rộng và chiều cao của <code>self</code> có lần lượt lớn hơn chiều rộng và chiều cao của <code>Rectangle</code> còn lại hay không.</p><p data-bid="b2508">Hãy thêm phương thức <code>can_hold</code> vào khối <code>impl</code> từ ví dụ 5-13.</p><p data-bid="b2509">Ví dụ 5-15:</p><pre data-bid="b2510"><code>impl Rectangle {
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+
+    fn can_hold(&amp;self, other: &amp;Rectangle) -&gt; bool {
+        self.width &gt; other.width
+            &amp;&amp; self.height &gt; other.height
+    }
+}
+</code></pre><p data-bid="b2511">Khi chạy đoạn code này với hàm <code>main</code> ở ví dụ 5-14, chúng ta sẽ nhận được kết quả mong muốn.</p><p data-bid="b2512">Phương thức có thể nhận nhiều tham số. Các tham số bổ sung được khai báo sau tham số <code>self</code> và hoạt động tương tự như tham số trong các hàm thông thường.</p><h3 data-bid="b2513"><strong>Associated Functions (Các hàm liên kết)</strong></h3><p data-bid="b2514">Tất cả các hàm được định nghĩa bên trong một khối <code>impl</code> đều được gọi là <strong>associated functions (hàm liên kết)</strong> vì chúng được liên kết với kiểu dữ liệu được đặt tên sau từ khóa <code>impl</code>.</p><p data-bid="b2515">Chúng ta có thể định nghĩa các hàm liên kết không có <code>self</code> làm tham số đầu tiên.</p><p data-bid="b2516">Những hàm này không phải là phương thức, bởi vì chúng không cần một instance của kiểu dữ liệu để hoạt động.</p><p data-bid="b2517">Chúng ta đã từng sử dụng một hàm như vậy:</p><pre data-bid="b2518"><code>String::from("hello")
+</code></pre><p data-bid="b2519">Đây là hàm <code>from</code> được định nghĩa trên kiểu <code>String</code>.</p><p data-bid="b2520">Các associated function không phải phương thức thường được sử dụng làm constructor (hàm khởi tạo), trả về một instance mới của struct.</p><p data-bid="b2521">Những hàm này thường được đặt tên là <code>new</code>, nhưng <code>new</code> không phải tên đặc biệt và cũng không được tích hợp sẵn trong ngôn ngữ Rust.</p><p data-bid="b2522">Ví dụ, chúng ta có thể cung cấp một associated function tên <code>square</code>.</p><p data-bid="b2523">Hàm này nhận một tham số kích thước và sử dụng giá trị đó cho cả chiều rộng lẫn chiều cao, giúp việc tạo một hình vuông <code>Rectangle</code> trở nên dễ dàng hơn.</p><p data-bid="b2524">Thay vì phải khai báo cùng một giá trị hai lần.</p><p data-bid="b2525">Ví dụ:</p><pre data-bid="b2526"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn square(size: u32) -&gt; Self {
+        Self {
+            width: size,
+            height: size,
+        }
+    }
+}
+
+fn main() {
+    let sq = Rectangle::square(3);
+}
+</code></pre><p data-bid="b2527">Từ khóa <code>Self</code> trong kiểu trả về và trong thân hàm là bí danh của kiểu dữ liệu xuất hiện sau từ khóa <code>impl</code>.</p><p data-bid="b2528">Trong ví dụ này, <code>Self</code> chính là <code>Rectangle</code>.</p><p data-bid="b2529">Để gọi associated function này, chúng ta sử dụng cú pháp <code>::</code> với tên struct.</p><p data-bid="b2530">Ví dụ:</p><pre data-bid="b2531"><code>let sq = Rectangle::square(3);
+</code></pre><p data-bid="b2532">Hàm này được đặt trong namespace của struct.</p><p data-bid="b2533">Cú pháp <code>::</code> được sử dụng cho cả associated function và các namespace được tạo bởi module.</p><p data-bid="b2534">Chúng ta sẽ tìm hiểu về module trong Chương 7.</p><h3 data-bid="b2535"><strong>Nhiều khối Impl (Multiple Impl Blocks)</strong></h3><p data-bid="b2536">Mỗi struct được phép có nhiều khối <code>impl</code>.</p><p data-bid="b2537">Ví dụ, đoạn code trong ví dụ 5-15 có thể được viết lại thành đoạn code trong ví dụ 5-16, trong đó mỗi phương thức nằm trong một khối <code>impl</code> riêng.</p><pre data-bid="b2538"><code>struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+}
+
+impl Rectangle {
+    fn can_hold(&amp;self, other: &amp;Rectangle) -&gt; bool {
+        self.width &gt; other.width
+            &amp;&amp; self.height &gt; other.height
+    }
+}
+</code></pre><p data-bid="b2539">Trong trường hợp này, không có lý do cụ thể nào khiến chúng ta phải tách các phương thức thành nhiều khối <code>impl</code>.</p><p data-bid="b2540">Tuy nhiên, đây vẫn là cú pháp hợp lệ.</p><p data-bid="b2541">Chúng ta sẽ thấy một trường hợp mà việc sử dụng nhiều khối <code>impl</code> trở nên hữu ích trong Chương 10, khi tìm hiểu về kiểu dữ liệu generic và trait.</p><p data-bid="b2542"><a href="https://www.google.com/s2/favicons?domain=https://raw.githubusercontent.com\&amp;sz=32">image</a></p><p data-bid="b2543">GitHub+1</p><h2 data-bid="b2544"><strong>5.4. Tổng kết chương (Summary)</strong></h2><p data-bid="b2545">Struct cho phép chúng ta tạo ra các kiểu dữ liệu tùy chỉnh có ý nghĩa đối với lĩnh vực mà chương trình đang xử lý.</p><p data-bid="b2546">Bằng cách sử dụng struct, chúng ta có thể:</p><ul data-bid="b2547">
+<li>Kết nối các thành phần dữ liệu có liên quan với nhau.</li>
+<li>Đặt tên cho từng thành phần để code rõ ràng và dễ hiểu hơn.</li>
+<li>Định nghĩa các hành vi gắn với kiểu dữ liệu thông qua các khối <code>impl</code>.</li>
+<li>Sử dụng phương thức để xác định những hành vi mà các instance của struct có thể thực hiện.</li>
+</ul><p data-bid="b2548">Tuy nhiên, struct không phải là cách duy nhất để tạo kiểu dữ liệu tùy chỉnh.</p><p data-bid="b2549">Tiếp theo, chúng ta sẽ tìm hiểu tính năng <code>enum</code> của Rust để bổ sung thêm một công cụ hữu ích vào bộ công cụ lập trình của mình.</p><h2 data-bid="b2550"><strong>Kiến thức quan trọng cần nắm sau Chương 5</strong></h2><table data-bid="b2551">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>struct</code></td>
+<td>Tạo kiểu dữ liệu gồm nhiều field có tên.</td>
+</tr>
+<tr>
+<td><code>instance</code></td>
+<td>Một giá trị cụ thể được tạo từ struct.</td>
+</tr>
+<tr>
+<td><code>field</code></td>
+<td>Thành phần dữ liệu bên trong struct.</td>
+</tr>
+<tr>
+<td><code>tuple struct</code></td>
+<td>Struct có các field không có tên riêng.</td>
+</tr>
+<tr>
+<td><code>unit-like struct</code></td>
+<td>Struct không chứa field nào.</td>
+</tr>
+<tr>
+<td><code>impl</code></td>
+<td>Khối định nghĩa các hàm liên kết với kiểu dữ liệu.</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>Hàm liên kết có <code>self</code> làm tham số đầu tiên.</td>
+</tr>
+<tr>
+<td><code>associated function</code></td>
+<td>Hàm liên kết không cần instance.</td>
+</tr>
+<tr>
+<td><code>&amp;self</code></td>
+<td>Mượn instance bất biến.</td>
+</tr>
+<tr>
+<td><code>&amp;mut self</code></td>
+<td>Mượn instance có thể thay đổi.</td>
+</tr>
+<tr>
+<td><code>Self</code></td>
+<td>Bí danh cho kiểu đang được triển khai trong <code>impl</code>.</td>
+</tr>
+<tr>
+<td><code>#[derive(Debug)]</code></td>
+<td>Tự động triển khai trait <code>Debug</code>.</td>
+</tr>
+<tr>
+<td><code>dbg!</code></td>
+<td>In thông tin debug của biểu thức.</td>
+</tr>
+</tbody>
+</table><p data-bid="b2552"><strong>Một số điểm đặc biệt quan trọng nên ghi nhớ:</strong></p><ol data-bid="b2553">
+<li><code>let mut user</code> làm cho toàn bộ instance có thể thay đổi, không thể chỉ đánh dấu một field là mutable.</li>
+<li>Struct update syntax (<code>..user1</code>) có thể gây ra move, cần chú ý ownership.</li>
+<li><code>String</code> sở hữu dữ liệu, trong khi <code>&amp;str</code> là tham chiếu; muốn lưu tham chiếu trong struct cần quan tâm đến lifetime.</li>
+<li><code>&amp;self</code> và <code>&amp;mut self</code> là hai cách khai báo receiver rất thường gặp trong method.</li>
+<li><code>Rectangle::square(3)</code> là cách gọi associated function, khác với <code>rect1.area()</code> là cách gọi method.</li>
+</ol><p data-bid="b2554"><strong>Nguồn đối chiếu:</strong> <a href="https://doc.rust-lang.org/stable/book/ch05-00-structs.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 5</a>.</p><p data-bid="b2555"><em>Lưu ý về phạm vi:</em> Bản dịch trên bao gồm toàn bộ nội dung và các chủ đề của Chương 5, với các ví dụ code được trình bày trực tiếp để dễ học. Một số output và ví dụ minh họa đã được viết lại tương đương thay vì sao chép nguyên văn từng listing của sách.</p><h2 data-bid="b2556">Tiếp theo là <strong>Chương 6 – Enums and Pattern Matching (Enum và đối sánh mẫu)</strong>.</h2>
+</main>
+<nav class="ch-nav"><a href="04-ownership.html">← Chương 4: Quyền sở hữu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="06-enum-pattern.html">Chương 6: Enum và đối sánh mẫu →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

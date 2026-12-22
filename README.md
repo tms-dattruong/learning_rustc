@@ -1,1 +1,1 @@
-# learning_rustc
+# learning_rust

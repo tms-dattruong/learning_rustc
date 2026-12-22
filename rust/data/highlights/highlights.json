@@ -1,0 +1,220 @@
+[
+  {
+    "id": "hmxv9c6248qgo",
+    "bid": "b2171",
+    "start": 0,
+    "end": 12,
+    "quote": "2. Borrowing\nCó thể có nhiều tham chiếu bất biến (&T).\nHoặc chỉ có một tham chiếu có thể thay đổi (&mut T).\nKhông được đồng thời có tham chiếu bất biến và tham chiếu có thể thay đổi đang còn được sử dụng.",
+    "ts": 1797735562924,
+    "parts": [
+      {
+        "start": 0,
+        "end": 12,
+        "quote": "2. Borrowing",
+        "bid": "b2171"
+      },
+      {
+        "start": 1,
+        "end": 192,
+        "quote": "Có thể có nhiều tham chiếu bất biến (&T).\nHoặc chỉ có một tham chiếu có thể thay đổi (&mut T).\nKhông được đồng thời có tham chiếu bất biến và tham chiếu có thể thay đổi đang còn được sử dụng.",
+        "bid": "b2172"
+      }
+    ]
+  },
+  {
+    "id": "hmxv9f794obyh",
+    "bid": "b2188",
+    "start": 0,
+    "end": 91,
+    "quote": "Giống như tuple, các thành phần bên trong struct có thể thuộc những kiểu dữ liệu khác nhau.\nTuy nhiên, điểm khác biệt là struct cho phép đặt tên cho từng thành phần dữ liệu. Nhờ đó, chúng ta có thể hiểu rõ ý nghĩa của từng giá trị.",
+    "ts": 1797735704440,
+    "parts": [
+      {
+        "start": 0,
+        "end": 91,
+        "quote": "Giống như tuple, các thành phần bên trong struct có thể thuộc những kiểu dữ liệu khác nhau.",
+        "bid": "b2188"
+      },
+      {
+        "start": 0,
+        "end": 139,
+        "quote": "Tuy nhiên, điểm khác biệt là struct cho phép đặt tên cho từng thành phần dữ liệu. Nhờ đó, chúng ta có thể hiểu rõ ý nghĩa của từng giá trị.",
+        "bid": "b2189"
+      }
+    ]
+  },
+  {
+    "id": "hmxv9lv6xs6rn",
+    "bid": "b2232",
+    "start": 0,
+    "end": 55,
+    "quote": "Tạo Instance từ Instance khác bằng Struct Update Syntax",
+    "ts": 1797736015401
+  },
+  {
+    "id": "hmxv9nabnkmbd",
+    "bid": "b2242",
+    "start": 0,
+    "end": 123,
+    "quote": "Cú pháp .. có nghĩa là các field còn lại chưa được khai báo giá trị sẽ sử dụng giá trị tương ứng từ instance được chỉ định.",
+    "ts": 1797736081667
+  },
+  {
+    "id": "hmxv9qe25cgvs",
+    "bid": "b2254",
+    "start": 0,
+    "end": 48,
+    "quote": "Tạo các kiểu dữ liệu khác nhau bằng Tuple Struct",
+    "ts": 1797736226477
+  },
+  {
+    "id": "hmxvu1s4nlwob",
+    "bid": "b2418",
+    "start": 0,
+    "end": 49,
+    "quote": "Phương thức (method) tương tự như hàm (function):",
+    "ts": 1797770350247
+  },
+  {
+    "id": "hmxvu2uv0kmw3",
+    "bid": "b2421",
+    "start": 0,
+    "end": 156,
+    "quote": "Phương thức được định nghĩa bên trong ngữ cảnh của một struct (hoặc enum, hoặc trait object; những nội dung này sẽ được đề cập trong Chương 6 và Chương 18).\nTham số đầu tiên của phương thức luôn là self, đại diện cho instance của struct mà phương thức đang được gọi trên đó",
+    "ts": 1797770400444,
+    "parts": [
+      {
+        "start": 0,
+        "end": 156,
+        "quote": "Phương thức được định nghĩa bên trong ngữ cảnh của một struct (hoặc enum, hoặc trait object; những nội dung này sẽ được đề cập trong Chương 6 và Chương 18).",
+        "bid": "b2421"
+      },
+      {
+        "start": 0,
+        "end": 116,
+        "quote": "Tham số đầu tiên của phương thức luôn là self, đại diện cho instance của struct mà phương thức đang được gọi trên đó",
+        "bid": "b2422"
+      }
+    ]
+  },
+  {
+    "id": "hmxvuvq5u456v",
+    "bid": "b2536",
+    "start": 0,
+    "end": 40,
+    "quote": "Mỗi struct được phép có nhiều khối impl.",
+    "ts": 1797771747378
+  },
+  {
+    "id": "hmxvuwiibzrbm",
+    "bid": "b2545",
+    "start": 0,
+    "end": 114,
+    "quote": "Struct cho phép chúng ta tạo ra các kiểu dữ liệu tùy chỉnh có ý nghĩa đối với lĩnh vực mà chương trình đang xử lý.",
+    "ts": 1797771784115
+  },
+  {
+    "id": "hmxvux34vs7jv",
+    "bid": "b2514",
+    "start": 0,
+    "end": 177,
+    "quote": "Tất cả các hàm được định nghĩa bên trong một khối impl đều được gọi là associated functions (hàm liên kết) vì chúng được liên kết với kiểu dữ liệu được đặt tên sau từ khóa impl.",
+    "ts": 1797771810847
+  },
+  {
+    "id": "hmxvv1a30gt9q",
+    "bid": "b2552",
+    "start": 0,
+    "end": 44,
+    "quote": "Một số điểm đặc biệt quan trọng nên ghi nhớ:",
+    "ts": 1797772006476
+  },
+  {
+    "id": "hmxvv5vlnz8ng",
+    "bid": "b2564",
+    "start": 0,
+    "end": 24,
+    "quote": "Các thuật ngữ quan trọng\nThuật ngữ\nÝ nghĩa\n\n\n\n\nEnumeration (enum)\nKiểu liệt kê\n\n\nVariant\nBiến thể của enum\n\n\nPattern Matching\nĐối sánh mẫu\n\n\nOption\nKiểu biểu diễn giá trị có thể tồn tại hoặc không\n\n\nmatch\nBiểu thức đối sánh và xử lý các trường hợp\n\n\nif let\nCấu trúc kiểm tra và xử lý một mẫu cụ thể",
+    "ts": 1797772220987,
+    "parts": [
+      {
+        "start": 0,
+        "end": 24,
+        "quote": "Các thuật ngữ quan trọng",
+        "bid": "b2564"
+      },
+      {
+        "start": 3,
+        "end": 276,
+        "quote": "Thuật ngữ\nÝ nghĩa\n\n\n\n\nEnumeration (enum)\nKiểu liệt kê\n\n\nVariant\nBiến thể của enum\n\n\nPattern Matching\nĐối sánh mẫu\n\n\nOption\nKiểu biểu diễn giá trị có thể tồn tại hoặc không\n\n\nmatch\nBiểu thức đối sánh và xử lý các trường hợp\n\n\nif let\nCấu trúc kiểm tra và xử lý một mẫu cụ thể",
+        "bid": "b2565"
+      }
+    ]
+  },
+  {
+    "id": "hmxxb64grmzrp",
+    "bid": "b3057",
+    "start": 0,
+    "end": 60,
+    "quote": "Crate là đơn vị code nhỏ nhất mà trình biên dịch Rust xử lý.",
+    "ts": 1797859572507
+  },
+  {
+    "id": "hmxxb6fuxelpb",
+    "bid": "b3061",
+    "start": 0,
+    "end": 73,
+    "quote": "Package là một tập hợp gồm một hoặc nhiều crate, được quản lý bằng Cargo.",
+    "ts": 1797859587273
+  },
+  {
+    "id": "hmxxd46bhnn6i",
+    "bid": "b3236",
+    "start": 0,
+    "end": 61,
+    "quote": "Collection là cấu trúc dữ liệu dùng để lưu trữ nhiều giá trị.\nKhác với Array có kích thước cố định, Collection có thể tăng hoặc giảm kích thước trong quá trình chương trình chạy.\nDữ liệu của chúng được lưu trữ trên Heap.",
+    "ts": 1797862840829,
+    "parts": [
+      {
+        "start": 0,
+        "end": 61,
+        "quote": "Collection là cấu trúc dữ liệu dùng để lưu trữ nhiều giá trị.",
+        "bid": "b3236"
+      },
+      {
+        "start": 0,
+        "end": 116,
+        "quote": "Khác với Array có kích thước cố định, Collection có thể tăng hoặc giảm kích thước trong quá trình chương trình chạy.",
+        "bid": "b3237"
+      },
+      {
+        "start": 0,
+        "end": 41,
+        "quote": "Dữ liệu của chúng được lưu trữ trên Heap.",
+        "bid": "b3238"
+      }
+    ]
+  },
+  {
+    "id": "hmxxejtn1faf2",
+    "bid": "b3412",
+    "start": 0,
+    "end": 9,
+    "quote": "Phân biệt\nMethod\nChức năng\n\n\n\n\nlen()\nĐộ dài tính bằng byte\n\n\nchars()\nDuyệt Unicode scalar value\n\n\nbytes()\nDuyệt từng byte\n\n\npush()\nThêm một char\n\n\npush_str()\nThêm một &str",
+    "ts": 1797865250509,
+    "parts": [
+      {
+        "start": 0,
+        "end": 9,
+        "quote": "Phân biệt",
+        "bid": "b3412"
+      },
+      {
+        "start": 3,
+        "end": 164,
+        "quote": "Method\nChức năng\n\n\n\n\nlen()\nĐộ dài tính bằng byte\n\n\nchars()\nDuyệt Unicode scalar value\n\n\nbytes()\nDuyệt từng byte\n\n\npush()\nThêm một char\n\n\npush_str()\nThêm một &str",
+        "bid": "b3413"
+      }
+    ]
+  }
+]

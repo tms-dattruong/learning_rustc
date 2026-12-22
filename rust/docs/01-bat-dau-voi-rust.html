@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 1: Bắt đầu với Rust – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="00-gioi-thieu.html">← Giới thiệu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="02-tro-choi-doan-so.html">Chương 2: Trò chơi đoán số →</a></nav>
+<main data-chapter="c1">
+<h1 data-bid="b19"><strong>CHƯƠNG 1: BẮT ĐẦU VỚI RUST (GETTING STARTED)</strong></h1><h2 data-bid="b20"><strong>1.1. Cài đặt Rust (Installation)</strong></h2><p data-bid="b21">Bước đầu tiên là cài đặt Rust. Chúng ta sẽ tải Rust thông qua <code>rustup</code> – một công cụ dòng lệnh dùng để quản lý các phiên bản Rust và những công cụ liên quan.</p><p data-bid="b22">Bạn cần có kết nối Internet để tải xuống.</p><p data-bid="b23"><strong>Lưu ý:</strong> Nếu vì lý do nào đó bạn không muốn sử dụng <code>rustup</code>, hãy tham khảo trang <a href="https://forge.rust-lang.org/infra/other-installation-methods.html?utm_source=chatgpt.com">Other Rust Installation Methods</a> để tìm hiểu các phương pháp cài đặt khác.</p><p data-bid="b24">Các bước dưới đây sẽ cài đặt phiên bản ổn định mới nhất của trình biên dịch Rust (Rust Compiler).</p><p data-bid="b25">Rust có cam kết về tính ổn định (Stability Guarantees). Điều này đảm bảo rằng các ví dụ trong sách đã biên dịch thành công sẽ tiếp tục biên dịch được với những phiên bản Rust mới hơn.</p><p data-bid="b26">Tuy nhiên, kết quả đầu ra có thể khác đôi chút giữa các phiên bản, bởi Rust thường xuyên cải thiện thông báo lỗi và cảnh báo.</p><p data-bid="b27">Nói cách khác, bất kỳ phiên bản Rust ổn định nào mới hơn được cài đặt theo các bước dưới đây đều có thể hoạt động như mong đợi khi bạn thực hành nội dung trong sách.</p><h3 data-bid="b28"><strong>1.1.1. Quy ước ký hiệu dòng lệnh (Command Line Notation)</strong></h3><p data-bid="b29">Trong chương này và xuyên suốt cuốn sách, chúng ta sẽ sử dụng một số lệnh được thực thi trong Terminal.</p><p data-bid="b30">Các quy ước được sử dụng:</p><ul data-bid="b31">
+<li>Những dòng bắt đầu bằng ký tự <code>$</code> là các lệnh bạn cần nhập vào Terminal.</li>
+<li>Bạn không cần nhập ký tự <code>$</code>. Đây chỉ là ký hiệu nhắc lệnh (Command Prompt), dùng để cho biết vị trí bắt đầu của một lệnh.</li>
+<li>Những dòng không bắt đầu bằng <code>$</code> thường là kết quả đầu ra của lệnh vừa thực thi.</li>
+<li>Đối với các ví dụ dành riêng cho PowerShell, ký tự <code>&gt;</code> sẽ được sử dụng thay cho <code>$</code>.</li>
+</ul><h3 data-bid="b32"><strong>1.1.2. Cài đặt </strong><code>rustup</code><strong> trên Linux hoặc macOS</strong></h3><p data-bid="b33">Nếu bạn đang sử dụng Linux hoặc macOS, hãy mở Terminal và nhập lệnh sau:</p><pre data-bid="b34"><code>curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
+</code></pre><p data-bid="b35">Lệnh này sẽ tải xuống một script và bắt đầu quá trình cài đặt công cụ <code>rustup</code>.</p><p data-bid="b36"><code>rustup</code> sẽ cài đặt phiên bản Rust ổn định mới nhất.</p><p data-bid="b37">Trong quá trình cài đặt, bạn có thể được yêu cầu nhập mật khẩu.</p><p data-bid="b38">Nếu quá trình cài đặt thành công, thông báo sau sẽ xuất hiện:</p><pre data-bid="b39"><code>Rust is installed now. Great!
+</code></pre><p data-bid="b40">Bạn cũng cần một <strong>Linker (trình liên kết)</strong>. Đây là chương trình mà Rust sử dụng để kết hợp các kết quả đã biên dịch thành một tệp duy nhất.</p><p data-bid="b41">Thông thường, hệ thống của bạn có thể đã được cài đặt sẵn Linker.</p><p data-bid="b42">Nếu gặp lỗi liên quan đến Linker, bạn nên cài đặt một trình biên dịch C (C Compiler), vì trình biên dịch này thường đi kèm Linker.</p><p data-bid="b43">Trình biên dịch C cũng hữu ích vì một số package Rust phổ biến có sử dụng code C và cần trình biên dịch C để hoạt động.</p><p data-bid="b44"><strong>Trên macOS:</strong></p><p data-bid="b45">Bạn có thể cài đặt trình biên dịch C bằng lệnh:</p><pre data-bid="b46"><code>xcode-select --install
+</code></pre><p data-bid="b47"><strong>Trên Linux:</strong></p><p data-bid="b48">Thông thường, người dùng Linux nên cài đặt GCC hoặc Clang tùy theo tài liệu hướng dẫn của bản phân phối Linux đang sử dụng.</p><p data-bid="b49">Ví dụ, nếu bạn sử dụng Ubuntu, có thể cài đặt package <code>build-essential</code>.</p><h3 data-bid="b50"><strong>1.1.3. Cài đặt </strong><code>rustup</code><strong> trên Windows</strong></h3><p data-bid="b51">Trên Windows, hãy truy cập trang:</p><p data-bid="b52"><a href="https://www.rust-lang.org/tools/install?utm_source=chatgpt.com">https://www.rust-lang.org/tools/install</a></p><p data-bid="b53">Sau đó làm theo hướng dẫn cài đặt Rust.</p><p data-bid="b54">Trong một bước của quá trình cài đặt, bạn sẽ được yêu cầu cài đặt Visual Studio.</p><p data-bid="b55">Visual Studio cung cấp Linker và các thư viện native cần thiết để biên dịch chương trình.</p><p data-bid="b56">Nếu cần thêm hướng dẫn cho bước này, hãy tham khảo:</p><p data-bid="b57"><a href="https://rust-lang.github.io/rustup/installation/windows-msvc.html?utm_source=chatgpt.com">https://rust-lang.github.io/rustup/installation/windows-msvc.html</a></p><p data-bid="b58">Các phần còn lại của cuốn sách sử dụng những lệnh có thể chạy trên cả <code>cmd.exe</code> và PowerShell.</p><p data-bid="b59">Nếu có sự khác biệt giữa hai môi trường này, sách sẽ giải thích rõ bạn cần sử dụng lệnh nào.</p><h3 data-bid="b60"><strong>1.1.4. Xử lý sự cố (Troubleshooting)</strong></h3><p data-bid="b61">Để kiểm tra xem Rust đã được cài đặt chính xác hay chưa, hãy mở một cửa sổ Shell và nhập lệnh:</p><pre data-bid="b62"><code>rustc --version
+</code></pre><p data-bid="b63">Bạn sẽ thấy số phiên bản, mã commit và ngày commit của phiên bản ổn định mới nhất đã được phát hành.</p><p data-bid="b64">Kết quả có định dạng như sau:</p><pre data-bid="b65"><code>rustc x.y.z (abcabcabc yyyy-mm-dd)
+</code></pre><p data-bid="b66">Nếu thấy thông tin này, điều đó có nghĩa là bạn đã cài đặt Rust thành công!</p><p data-bid="b67">Nếu không thấy kết quả như trên, hãy kiểm tra xem Rust đã được thêm vào biến môi trường hệ thống <code>%PATH%</code> hay chưa.</p><p data-bid="b68"><strong>Trên Windows CMD:</strong></p><pre data-bid="b69"><code>echo %PATH%
+</code></pre><p data-bid="b70"><strong>Trên PowerShell:</strong></p><pre data-bid="b71"><code>echo $env:Path
+</code></pre><p data-bid="b72"><strong>Trên Linux và macOS:</strong></p><pre data-bid="b73"><code>echo $PATH
+</code></pre><p data-bid="b74">Nếu các thiết lập trên đều chính xác nhưng Rust vẫn không hoạt động, bạn có thể tìm kiếm sự trợ giúp từ cộng đồng Rust.</p><p data-bid="b75">Hãy truy cập trang cộng đồng để biết cách liên hệ với những người sử dụng Rust khác.</p><p data-bid="b76">Những người trong cộng đồng Rust thường được gọi vui là <strong>Rustaceans</strong>.</p><h3 data-bid="b77"><strong>1.1.5. Cập nhật và gỡ cài đặt (Updating and Uninstalling)</strong></h3><p data-bid="b78">Sau khi cài đặt Rust thông qua <code>rustup</code>, việc cập nhật lên phiên bản mới rất đơn giản.</p><p data-bid="b79">Mở Shell và chạy lệnh:</p><pre data-bid="b80"><code>rustup update
+</code></pre><p data-bid="b81">Để gỡ cài đặt Rust và <code>rustup</code>, hãy chạy lệnh:</p><pre data-bid="b82"><code>rustup self uninstall
+</code></pre><h3 data-bid="b83"><strong>1.1.6. Đọc tài liệu ngay trên máy tính (Reading the Local Documentation)</strong></h3><p data-bid="b84">Quá trình cài đặt Rust cũng bao gồm một bản sao tài liệu được lưu trữ ngay trên máy tính của bạn.</p><p data-bid="b85">Điều này cho phép bạn đọc tài liệu ngay cả khi không có kết nối Internet.</p><p data-bid="b86">Để mở tài liệu cục bộ trong trình duyệt, hãy chạy lệnh:</p><pre data-bid="b87"><code>rustup doc
+</code></pre><p data-bid="b88">Bất cứ khi nào bạn gặp một kiểu dữ liệu (Type) hoặc hàm (Function) thuộc thư viện chuẩn (Standard Library) mà chưa rõ chức năng hoặc cách sử dụng, hãy tra cứu trong tài liệu API (Application Programming Interface – Giao diện lập trình ứng dụng).</p><h3 data-bid="b89"><strong>1.1.7. Sử dụng trình soạn thảo văn bản và IDE (Using Text Editors and IDEs)</strong></h3><p data-bid="b90">Cuốn sách này không yêu cầu bạn phải sử dụng một công cụ cụ thể để viết code Rust.</p><p data-bid="b91">Hầu hết mọi trình soạn thảo văn bản đều có thể đáp ứng nhu cầu viết code.</p><p data-bid="b92">Tuy nhiên, nhiều trình soạn thảo văn bản và môi trường phát triển tích hợp (IDE – Integrated Development Environment) đã tích hợp sẵn khả năng hỗ trợ Rust.</p><p data-bid="b93">Bạn có thể tìm thấy danh sách tương đối cập nhật của nhiều trình soạn thảo và IDE trên trang công cụ chính thức của website Rust:</p><p data-bid="b94"><a href="https://www.rust-lang.org/tools?utm_source=chatgpt.com">https://www.rust-lang.org/tools</a></p><h3 data-bid="b95"><strong>1.1.8. Làm việc ngoại tuyến với cuốn sách (Working Offline with This Book)</strong></h3><p data-bid="b96">Trong một số ví dụ của cuốn sách, chúng ta sẽ sử dụng các package Rust nằm ngoài thư viện chuẩn (Standard Library).</p><p data-bid="b97">Để thực hành những ví dụ này, bạn cần có kết nối Internet hoặc phải tải trước các dependency (thư viện phụ thuộc) cần thiết.</p><p data-bid="b98">Để tải trước các dependency, bạn có thể chạy những lệnh sau:</p><pre data-bid="b99"><code>cargo new get-dependencies
+cd get-dependencies
+cargo add rand@0.10.1 trpl@0.2.0
+</code></pre><p data-bid="b100">Chúng ta sẽ giải thích chi tiết <code>cargo</code> là gì và từng lệnh trên thực hiện chức năng gì trong các phần sau của cuốn sách.</p><p data-bid="b101">Các lệnh này sẽ lưu bộ nhớ đệm (Cache) cho những package đã tải xuống. Nhờ đó, bạn không cần tải lại chúng khi thực hành những phần tiếp theo.</p><p data-bid="b102">Sau khi chạy các lệnh trên, bạn không cần giữ lại thư mục <code>get-dependencies</code>.</p><p data-bid="b103">Nếu đã thực hiện bước này, bạn có thể sử dụng tùy chọn <code>--offline</code> trong tất cả các lệnh <code>cargo</code> ở những phần còn lại của cuốn sách.</p><p data-bid="b104">Tùy chọn này giúp Cargo sử dụng các phiên bản dependency đã được lưu trong bộ nhớ đệm thay vì cố gắng kết nối Internet để tải chúng xuống.</p><h2 data-bid="b105"><strong>1.2. Chương trình Hello, World! (Hello, World!)</strong></h2><p data-bid="b106">Bây giờ, sau khi đã cài đặt Rust, chúng ta sẽ viết chương trình Rust đầu tiên.</p><p data-bid="b107">Theo truyền thống khi học một ngôn ngữ lập trình mới, người học thường bắt đầu bằng một chương trình nhỏ có chức năng in dòng chữ <code>Hello, world!</code> ra màn hình.</p><p data-bid="b108">Chúng ta cũng sẽ làm tương tự!</p><p data-bid="b109"><strong>Lưu ý:</strong></p><p data-bid="b110">Cuốn sách này giả định rằng bạn đã có kiến thức cơ bản về cách sử dụng dòng lệnh (Command Line).</p><p data-bid="b111">Rust không yêu cầu bạn phải sử dụng một công cụ chỉnh sửa code cụ thể hoặc lưu code ở một vị trí nhất định.</p><p data-bid="b112">Vì vậy, nếu bạn thích sử dụng IDE thay vì dòng lệnh, bạn hoàn toàn có thể sử dụng IDE yêu thích của mình.</p><p data-bid="b113">Hiện nay, nhiều IDE đã hỗ trợ Rust ở một mức độ nhất định. Hãy tham khảo tài liệu của IDE tương ứng để biết thêm chi tiết.</p><p data-bid="b114">Nhóm phát triển Rust đang tập trung cải thiện khả năng hỗ trợ IDE thông qua công cụ <code>rust-analyzer</code>.</p><p data-bid="b115">Bạn có thể tìm hiểu thêm trong Phụ lục D (Appendix D).</p><h3 data-bid="b116"><strong>1.2.1. Thiết lập thư mục dự án (Project Directory Setup)</strong></h3><p data-bid="b117">Đầu tiên, chúng ta sẽ tạo một thư mục để lưu trữ code Rust.</p><p data-bid="b118">Rust không quan tâm code của bạn được lưu ở đâu. Tuy nhiên, đối với các bài thực hành và dự án trong cuốn sách này, chúng tôi khuyến nghị bạn tạo một thư mục có tên <code>projects</code> trong thư mục Home và lưu tất cả dự án tại đó.</p><p data-bid="b119">Mở Terminal và nhập các lệnh sau để tạo thư mục <code>projects</code>, sau đó tạo thư mục dành riêng cho dự án <code>Hello, world!</code> bên trong.</p><p data-bid="b120"><strong>Đối với Linux, macOS và PowerShell trên Windows:</strong></p><pre data-bid="b121"><code>mkdir ~/projects
+cd ~/projects
+mkdir hello_world
+cd hello_world
+</code></pre><p data-bid="b122"><strong>Đối với Windows CMD:</strong></p><pre data-bid="b123"><code>mkdir "%USERPROFILE%\projects"
+cd /d "%USERPROFILE%\projects"
+mkdir hello_world
+cd hello_world
+</code></pre><p data-bid="b124">Sau khi thực hiện, cấu trúc thư mục của bạn sẽ có dạng:</p><pre data-bid="b125"><code>projects/
+└── hello_world/
+</code></pre><h3 data-bid="b126"><strong>1.2.2. Những kiến thức cơ bản về chương trình Rust (Rust Program Basics)</strong></h3><p data-bid="b127">Tiếp theo, hãy tạo một tệp mã nguồn mới có tên <code>main.rs</code>.</p><p data-bid="b128">Các tệp Rust luôn sử dụng phần mở rộng <code>.rs</code>.</p><p data-bid="b129">Nếu tên tệp có nhiều từ, quy ước thông thường là sử dụng dấu gạch dưới (<code>_</code>) để phân tách các từ.</p><p data-bid="b130">Ví dụ:</p><ul data-bid="b131">
+<li>Nên sử dụng: <code>hello_world.rs</code></li>
+<li>Không nên sử dụng: <code>helloworld.rs</code></li>
+</ul><p data-bid="b132">Bây giờ, hãy mở tệp <code>main.rs</code> vừa tạo và nhập đoạn code trong Listing 1-1.</p><p data-bid="b133">Tệp: main.rs</p><pre data-bid="b134"><code>fn main() {
+    println!("Hello, world!");
+}
+</code></pre><p data-bid="b135">Listing 1-1: Chương trình in dòng chữ Hello, world!</p><p data-bid="b136">Lưu tệp và quay lại cửa sổ Terminal tại thư mục <code>~/projects/hello_world</code>.</p><p data-bid="b137"><strong>Trên Linux hoặc macOS</strong>, nhập các lệnh sau để biên dịch và chạy chương trình:</p><pre data-bid="b138"><code>rustc main.rs
+./main
+</code></pre><p data-bid="b139">Kết quả:</p><pre data-bid="b140"><code>Hello, world!
+</code></pre><p data-bid="b141"><strong>Trên Windows</strong>, sử dụng lệnh <code>.\main</code> thay cho <code>./main</code>:</p><pre data-bid="b142"><code>rustc main.rs
+.\main
+</code></pre><p data-bid="b143">Kết quả:</p><pre data-bid="b144"><code>Hello, world!
+</code></pre><p data-bid="b145">Bất kể bạn sử dụng hệ điều hành nào, dòng chữ <code>Hello, world!</code> đều phải được in ra Terminal.</p><p data-bid="b146">Nếu không nhận được kết quả này, hãy quay lại phần Troubleshooting trong mục Installation để tìm cách khắc phục sự cố.</p><p data-bid="b147">Nếu chương trình đã in ra <code>Hello, world!</code>, xin chúc mừng!</p><p data-bid="b148">Bạn vừa chính thức viết được chương trình Rust đầu tiên. Điều đó có nghĩa là bạn đã trở thành một lập trình viên Rust.</p><p data-bid="b149">Chào mừng bạn đến với cộng đồng Rust!</p><h3 data-bid="b150"><strong>1.2.3. Phân tích cấu trúc của một chương trình Rust (The Anatomy of a Rust Program)</strong></h3><p data-bid="b151">Hãy cùng phân tích chi tiết chương trình <code>Hello, world!</code> vừa viết.</p><p data-bid="b152">Đầu tiên là đoạn code sau:</p><pre data-bid="b153"><code>fn main() {
+
+}
+</code></pre><p data-bid="b154">Các dòng code này định nghĩa một hàm có tên là <code>main</code>.</p><p data-bid="b155">Hàm <code>main</code> là một hàm đặc biệt: đây luôn là đoạn code đầu tiên được thực thi trong mọi chương trình Rust có thể chạy độc lập (Executable Rust Program).</p><p data-bid="b156">Dòng đầu tiên khai báo một hàm có tên <code>main</code>. Hàm này không nhận tham số và không trả về giá trị nào.</p><p data-bid="b157">Nếu hàm có tham số, chúng sẽ được đặt bên trong cặp dấu ngoặc đơn <code>()</code>.</p><p data-bid="b158">Phần thân hàm (Function Body) được bao quanh bởi cặp dấu ngoặc nhọn <code>{}</code>.</p><p data-bid="b159">Rust yêu cầu tất cả phần thân của hàm phải được đặt bên trong cặp dấu ngoặc nhọn này.</p><p data-bid="b160">Một quy ước viết code tốt là đặt dấu ngoặc nhọn mở trên cùng dòng với khai báo hàm và cách phần khai báo một khoảng trắng.</p><p data-bid="b161"><strong>Lưu ý:</strong></p><p data-bid="b162">Nếu bạn muốn duy trì một phong cách code thống nhất giữa các dự án Rust, bạn có thể sử dụng công cụ định dạng code tự động có tên <code>rustfmt</code>.</p><p data-bid="b163">Công cụ này sẽ tự động định dạng code theo một quy chuẩn nhất định.</p><p data-bid="b164">Bạn có thể tìm hiểu thêm về <code>rustfmt</code> trong Phụ lục D (Appendix D).</p><p data-bid="b165">Nhóm phát triển Rust đã tích hợp công cụ này vào bộ phân phối Rust tiêu chuẩn, giống như <code>rustc</code>. Vì vậy, thông thường công cụ này đã được cài đặt sẵn trên máy tính của bạn.</p><p data-bid="b166">Tiếp theo, hãy xem phần thân của hàm <code>main</code>:</p><pre data-bid="b167"><code>fn main() {
+    println!("Hello, world!");
+}
+</code></pre><p data-bid="b168">Dòng code sau thực hiện toàn bộ công việc của chương trình nhỏ này:</p><pre data-bid="b169"><code>println!("Hello, world!");
+</code></pre><p data-bid="b170">Nó có nhiệm vụ in văn bản ra màn hình.</p><p data-bid="b171">Có ba điểm quan trọng cần chú ý:</p><p data-bid="b172"><strong>Thứ nhất: </strong><code>println!</code><strong> là một Macro.</strong></p><p data-bid="b173"><code>println!</code> gọi một Macro trong Rust.</p><p data-bid="b174">Nếu đây là một lời gọi hàm thông thường, chúng ta sẽ viết là <code>println</code> (không có dấu <code>!</code>).</p><p data-bid="b175">Macro trong Rust là một cách viết code có khả năng tạo ra code khác, qua đó mở rộng cú pháp của ngôn ngữ Rust.</p><p data-bid="b176">Chúng ta sẽ tìm hiểu chi tiết hơn về Macro trong Chương 20.</p><p data-bid="b177">Ở thời điểm hiện tại, bạn chỉ cần nhớ:</p><ul data-bid="b178">
+<li>Khi có dấu <code>!</code>, điều đó có nghĩa là bạn đang gọi một Macro thay vì một hàm thông thường.</li>
+<li>Macro không phải lúc nào cũng tuân theo các quy tắc giống như hàm.</li>
+</ul><p data-bid="b179"><strong>Thứ hai: Chuỗi ký tự </strong><code>"Hello, world!"</code><strong>.</strong></p><p data-bid="b180">Chúng ta truyền chuỗi ký tự này làm đối số (Argument) cho Macro <code>println!</code>.</p><p data-bid="b181">Macro sẽ in chuỗi ký tự đó ra màn hình.</p><p data-bid="b182"><strong>Thứ ba: Dấu chấm phẩy </strong><code>;</code><strong>.</strong></p><p data-bid="b183">Cuối dòng code có dấu chấm phẩy:</p><pre data-bid="b184"><code>println!("Hello, world!");
+</code></pre><p data-bid="b185">Dấu chấm phẩy cho biết biểu thức hiện tại đã kết thúc và biểu thức tiếp theo có thể bắt đầu.</p><p data-bid="b186">Hầu hết các dòng code Rust đều kết thúc bằng dấu chấm phẩy.</p><h3 data-bid="b187"><strong>1.2.4. Biên dịch và thực thi (Compilation and Execution)</strong></h3><p data-bid="b188">Bạn vừa chạy thành công một chương trình mới tạo. Bây giờ, hãy cùng tìm hiểu từng bước trong quá trình đó.</p><p data-bid="b189">Trước khi chạy chương trình Rust, bạn phải biên dịch chương trình bằng trình biên dịch Rust.</p><p data-bid="b190">Để thực hiện, hãy sử dụng lệnh <code>rustc</code> và truyền tên tệp mã nguồn cho lệnh này như sau:</p><pre data-bid="b191"><code>rustc main.rs
+</code></pre><p data-bid="b192">Nếu bạn đã từng lập trình bằng C hoặc C++, bạn sẽ nhận thấy cách thực hiện này tương tự như sử dụng <code>gcc</code> hoặc <code>clang</code>.</p><p data-bid="b193">Sau khi biên dịch thành công, Rust sẽ tạo ra một tệp thực thi nhị phân (Binary Executable).</p><p data-bid="b194"><strong>Kiểm tra tệp thực thi trên Linux, macOS và PowerShell trên Windows:</strong></p><p data-bid="b195">Sử dụng lệnh <code>ls</code> trong Shell:</p><pre data-bid="b196"><code>ls
+</code></pre><p data-bid="b197">Kết quả:</p><pre data-bid="b198"><code>main  main.rs
+</code></pre><p data-bid="b199">Trên Linux và macOS, bạn sẽ thấy hai tệp.</p><p data-bid="b200">Đối với PowerShell trên Windows, bạn sẽ thấy ba tệp giống như khi sử dụng CMD.</p><p data-bid="b201"><strong>Đối với Windows CMD</strong>, nhập lệnh:</p><pre data-bid="b202"><code>dir /B %= the /B option says to only show the file names =%
+</code></pre><p data-bid="b203">Kết quả:</p><pre data-bid="b204"><code>main.exe
+main.pdb
+main.rs
+</code></pre><p data-bid="b205">Kết quả cho thấy các tệp sau:</p><table data-bid="b206">
+<thead>
+<tr>
+<th>Tệp</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.rs</code></td>
+<td>Tệp mã nguồn Rust.</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>Tệp thực thi trên Linux và macOS.</td>
+</tr>
+<tr>
+<td><code>main.exe</code></td>
+<td>Tệp thực thi trên Windows.</td>
+</tr>
+<tr>
+<td><code>main.pdb</code></td>
+<td>Tệp chứa thông tin gỡ lỗi (Debugging Information) trên Windows.</td>
+</tr>
+</tbody>
+</table><p data-bid="b207">Từ đây, bạn có thể chạy tệp <code>main</code> hoặc <code>main.exe</code> bằng lệnh sau:</p><pre data-bid="b208"><code>./main
+</code></pre><p data-bid="b209">Trên Windows, sử dụng:</p><pre data-bid="b210"><code>.\main
+</code></pre><p data-bid="b211">Nếu tệp <code>main.rs</code> chứa chương trình <code>Hello, world!</code>, lệnh trên sẽ in dòng chữ <code>Hello, world!</code> ra Terminal.</p><p data-bid="b212">Nếu bạn đã quen với các ngôn ngữ lập trình động (Dynamic Languages) như Ruby, Python hoặc JavaScript, có thể bạn chưa quen với việc biên dịch và chạy chương trình thành hai bước riêng biệt.</p><p data-bid="b213">Rust là một ngôn ngữ được biên dịch trước (Ahead-of-Time Compiled Language).</p><p data-bid="b214">Điều này có nghĩa là bạn có thể biên dịch một chương trình thành tệp thực thi, sau đó gửi tệp đó cho người khác và họ có thể chạy chương trình ngay cả khi không cài đặt Rust trên máy tính.</p><p data-bid="b215">Ngược lại, nếu bạn gửi cho người khác một tệp <code>.rb</code>, <code>.py</code> hoặc <code>.js</code>, họ cần phải cài đặt môi trường thực thi tương ứng:</p><ul data-bid="b216">
+<li>Ruby cần có Ruby.</li>
+<li>Python cần có Python.</li>
+<li>JavaScript cần có môi trường thực thi JavaScript.</li>
+</ul><p data-bid="b217">Tuy nhiên, đối với những ngôn ngữ đó, bạn chỉ cần sử dụng một lệnh để biên dịch và chạy chương trình.</p><p data-bid="b218">Mỗi ngôn ngữ đều có những sự đánh đổi (Trade-offs) riêng trong thiết kế.</p><p data-bid="b219">Việc chỉ sử dụng <code>rustc</code> để biên dịch là đủ đối với những chương trình đơn giản.</p><p data-bid="b220">Tuy nhiên, khi dự án phát triển lớn hơn, bạn sẽ muốn quản lý tất cả các tùy chọn cấu hình và giúp việc chia sẻ code trở nên dễ dàng hơn.</p><p data-bid="b221">Ở phần tiếp theo, chúng ta sẽ tìm hiểu công cụ <strong>Cargo</strong>, công cụ sẽ hỗ trợ bạn phát triển các chương trình Rust thực tế.</p><p data-bid="b222">Nguồn đối chiếu: <a href="https://doc.rust-lang.org/stable/book/ch01-02-hello-world.html?utm_source=chatgpt.com">The Rust Programming Language – Hello, World!</a> và <a href="https://doc.rust-lang.org/stable/book/ch01-01-installation.html?utm_source=chatgpt.com">Installation</a>.</p><h2 data-bid="b223"><strong>Tiến độ</strong></h2><p data-bid="b224"><strong>Chương 1 – Getting Started</strong></p><p data-bid="b225">Đang thực hiện</p><p data-bid="b226">1.1 Installation</p><p data-bid="b227">1.2 Hello, World!</p><p data-bid="b228">1.3 Hello, Cargo!</p><h1 data-bid="b229"><strong>1.3. Hello, Cargo! – Làm quen với Cargo</strong></h1><p data-bid="b230"><strong>Cargo</strong> là công cụ xây dựng (Build System) và quản lý package (Package Manager) của Rust.</p><p data-bid="b231">Phần lớn lập trình viên Rust (Rustaceans) sử dụng Cargo để quản lý các dự án Rust vì công cụ này tự động xử lý nhiều công việc, chẳng hạn như:</p><ul data-bid="b232">
+<li>Biên dịch code của bạn.</li>
+<li>Tải xuống các thư viện mà code của bạn phụ thuộc vào.</li>
+<li>Biên dịch những thư viện đó.</li>
+</ul><p data-bid="b233">Những thư viện mà chương trình của bạn cần sử dụng được gọi là <strong>Dependency (thư viện phụ thuộc)</strong>.</p><p data-bid="b234">Các chương trình Rust đơn giản nhất, chẳng hạn như chương trình chúng ta vừa viết, không có bất kỳ dependency nào.</p><p data-bid="b235">Nếu sử dụng Cargo để xây dựng dự án <code>Hello, world!</code>, Cargo chỉ cần thực hiện phần công việc liên quan đến biên dịch code.</p><p data-bid="b236">Khi bạn viết những chương trình Rust phức tạp hơn, bạn sẽ cần bổ sung các dependency. Nếu bắt đầu dự án bằng Cargo, việc thêm các dependency sẽ trở nên dễ dàng hơn rất nhiều.</p><p data-bid="b237">Vì phần lớn dự án Rust đều sử dụng Cargo, nên những phần còn lại của cuốn sách sẽ mặc định rằng bạn cũng đang sử dụng công cụ này.</p><p data-bid="b238">Nếu bạn cài đặt Rust bằng bộ cài đặt chính thức được đề cập trong mục Installation, Cargo sẽ được cài đặt cùng với Rust.</p><p data-bid="b239">Nếu bạn cài đặt Rust bằng một phương pháp khác, hãy kiểm tra xem Cargo đã được cài đặt hay chưa bằng cách nhập lệnh sau trong Terminal:</p><pre data-bid="b240"><code>cargo --version
+</code></pre><p data-bid="b241">Nếu bạn thấy số phiên bản xuất hiện, điều đó có nghĩa là Cargo đã được cài đặt.</p><p data-bid="b242">Nếu xuất hiện lỗi, chẳng hạn như <code>command not found</code>, hãy tham khảo tài liệu của phương pháp cài đặt Rust mà bạn đã sử dụng để biết cách cài đặt Cargo riêng biệt.</p><h2 data-bid="b243"><strong>1.3.1. Tạo dự án bằng Cargo (Creating a Project with Cargo)</strong></h2><p data-bid="b244">Hãy tạo một dự án mới bằng Cargo và tìm hiểu sự khác biệt giữa dự án này với chương trình <code>Hello, world!</code> mà chúng ta đã tạo trước đó.</p><p data-bid="b245">Đầu tiên, hãy di chuyển trở lại thư mục <code>projects</code> (hoặc thư mục mà bạn đã chọn để lưu trữ code).</p><p data-bid="b246">Sau đó, trên bất kỳ hệ điều hành nào, hãy chạy các lệnh sau:</p><pre data-bid="b247"><code>cargo new hello_cargo
+cd hello_cargo
+</code></pre><p data-bid="b248">Lệnh đầu tiên tạo một thư mục mới và một dự án có tên <code>hello_cargo</code>.</p><p data-bid="b249">Chúng ta đặt tên dự án là <code>hello_cargo</code>, và Cargo sẽ tạo các tệp của dự án bên trong một thư mục có cùng tên.</p><p data-bid="b250">Tiếp theo, hãy truy cập thư mục <code>hello_cargo</code> và liệt kê các tệp bên trong.</p><p data-bid="b251">Bạn sẽ thấy Cargo đã tạo cho chúng ta hai tệp và một thư mục:</p><ul data-bid="b252">
+<li>Tệp <code>Cargo.toml</code>.</li>
+<li>Thư mục <code>src</code>, bên trong chứa tệp <code>main.rs</code>.</li>
+</ul><p data-bid="b253">Cargo cũng đã khởi tạo một Git repository mới cùng với tệp <code>.gitignore</code>.</p><p data-bid="b254">Các tệp Git sẽ không được tạo nếu bạn chạy <code>cargo new</code> bên trong một Git repository đã tồn tại. Bạn có thể ghi đè hành vi này bằng cách sử dụng tùy chọn <code>cargo new --vcs=git</code>.</p><p data-bid="b255"><strong>Lưu ý:</strong></p><p data-bid="b256">Git là một hệ thống quản lý phiên bản (Version Control System) phổ biến.</p><p data-bid="b257">Bạn có thể thay đổi hệ thống quản lý phiên bản mà <code>cargo new</code> sử dụng, hoặc yêu cầu không sử dụng hệ thống quản lý phiên bản nào, bằng cách sử dụng tùy chọn <code>--vcs</code>.</p><p data-bid="b258">Chạy lệnh sau để xem các tùy chọn có sẵn:</p><pre data-bid="b259"><code>cargo new --help
+</code></pre><p data-bid="b260">Bây giờ, hãy mở tệp <code>Cargo.toml</code> bằng trình soạn thảo văn bản mà bạn yêu thích.</p><p data-bid="b261">Nội dung của tệp sẽ tương tự như Listing 1-2.</p><p data-bid="b262">Tệp: Cargo.toml</p><pre data-bid="b263"><code>[package]
+name = "hello_cargo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+</code></pre><p data-bid="b264">Listing 1-2: Nội dung tệp Cargo.toml được tạo bởi lệnh <code>cargo new</code>.</p><p data-bid="b265">Tệp này sử dụng định dạng TOML (Tom's Obvious, Minimal Language), đây là định dạng cấu hình mà Cargo sử dụng.</p><p data-bid="b266">Dòng đầu tiên:</p><pre data-bid="b267"><code>[package]
+</code></pre><p data-bid="b268">Là tiêu đề của một section (phần), cho biết những khai báo tiếp theo dùng để cấu hình một package.</p><p data-bid="b269">Khi bổ sung thêm thông tin vào tệp này, chúng ta sẽ thêm các section khác.</p><p data-bid="b270">Ba dòng tiếp theo thiết lập những thông tin cấu hình mà Cargo cần để biên dịch chương trình:</p><pre data-bid="b271"><code>name = "hello_cargo"
+version = "0.1.0"
+edition = "2024"
+</code></pre><p data-bid="b272">Ý nghĩa của từng trường:</p><ul data-bid="b273">
+<li><code>name</code>: Tên package.</li>
+<li><code>version</code>: Phiên bản của package.</li>
+<li><code>edition</code>: Phiên bản Edition của Rust được sử dụng cho dự án.</li>
+</ul><p data-bid="b274">Chúng ta sẽ tìm hiểu về khóa <code>edition</code> trong Phụ lục E (Appendix E).</p><p data-bid="b275">Dòng cuối cùng:</p><pre data-bid="b276"><code>[dependencies]
+</code></pre><p data-bid="b277">Đánh dấu phần bắt đầu của section dùng để liệt kê các dependency của dự án.</p><p data-bid="b278">Trong Rust, các package chứa code được gọi là <strong>Crate</strong>.</p><p data-bid="b279">Dự án hiện tại không cần sử dụng thêm crate nào khác. Tuy nhiên, trong dự án đầu tiên ở Chương 2, chúng ta sẽ cần sử dụng crate bên ngoài. Vì vậy, chúng ta sẽ sử dụng section <code>dependencies</code> này ở phần tiếp theo.</p><p data-bid="b280">Bây giờ, hãy mở tệp <code>src/main.rs</code> và xem nội dung bên trong.</p><p data-bid="b281">Tệp: src/main.rs</p><pre data-bid="b282"><code>fn main() {
+    println!("Hello, world!");
+}
+</code></pre><p data-bid="b283">Cargo đã tự động tạo một chương trình <code>Hello, world!</code> cho bạn, giống hệt chương trình chúng ta đã viết trong Listing 1-1.</p><p data-bid="b284">Ở thời điểm này, sự khác biệt giữa dự án chúng ta tự tạo trước đó và dự án do Cargo tạo ra là:</p><ul data-bid="b285">
+<li>Cargo đặt code bên trong thư mục <code>src</code>.</li>
+<li>Cargo tạo thêm một tệp cấu hình <code>Cargo.toml</code> trong thư mục gốc của dự án.</li>
+</ul><p data-bid="b286">Cargo mặc định yêu cầu các tệp mã nguồn phải nằm bên trong thư mục <code>src</code>.</p><p data-bid="b287">Thư mục gốc của dự án chủ yếu dành cho những tệp như:</p><ul data-bid="b288">
+<li>README.</li>
+<li>Thông tin giấy phép (License Information).</li>
+<li>Các tệp cấu hình.</li>
+<li>Những tệp khác không liên quan trực tiếp đến mã nguồn.</li>
+</ul><p data-bid="b289">Sử dụng Cargo giúp bạn tổ chức dự án một cách khoa học hơn.</p><p data-bid="b290">Mỗi loại tệp đều có vị trí riêng và mọi thứ được sắp xếp đúng chỗ.</p><p data-bid="b291">Nếu bạn đã bắt đầu một dự án không sử dụng Cargo, giống như dự án <code>Hello, world!</code> trước đó, bạn vẫn có thể chuyển đổi nó thành một dự án sử dụng Cargo.</p><p data-bid="b292">Bạn chỉ cần:</p><ol data-bid="b293">
+<li>Di chuyển code của dự án vào thư mục <code>src</code>.</li>
+<li>Tạo một tệp <code>Cargo.toml</code> phù hợp.</li>
+</ol><p data-bid="b294">Một cách đơn giản để tạo tệp <code>Cargo.toml</code> là chạy lệnh:</p><pre data-bid="b295"><code>cargo init
+</code></pre><p data-bid="b296">Lệnh này sẽ tự động tạo tệp cấu hình cho bạn.</p><h2 data-bid="b297"><strong>1.3.2. Biên dịch và chạy dự án Cargo (Building and Running a Cargo Project)</strong></h2><p data-bid="b298">Bây giờ, hãy tìm hiểu những điểm khác biệt khi biên dịch và chạy chương trình <code>Hello, world!</code> bằng Cargo.</p><p data-bid="b299">Từ thư mục <code>hello_cargo</code>, hãy biên dịch dự án bằng lệnh sau:</p><pre data-bid="b300"><code>cargo build
+</code></pre><p data-bid="b301">Kết quả:</p><pre data-bid="b302"><code>Compiling hello_cargo v0.1.0 (file:///projects/hello_cargo)
+Finished dev [unoptimized + debuginfo] target(s) in 2.85 secs
+</code></pre><p data-bid="b303">Lệnh này tạo một tệp thực thi tại:</p><pre data-bid="b304"><code>target/debug/hello_cargo
+</code></pre><p data-bid="b305">Hoặc trên Windows:</p><pre data-bid="b306"><code>target\debug\hello_cargo.exe
+</code></pre><p data-bid="b307">Thay vì đặt tệp thực thi ngay trong thư mục hiện tại, Cargo lưu nó bên trong thư mục <code>target/debug</code>.</p><p data-bid="b308">Nguyên nhân là vì cấu hình biên dịch mặc định là <strong>Debug Build (bản biên dịch phục vụ phát triển và gỡ lỗi)</strong>, do đó Cargo đặt tệp thực thi vào thư mục có tên <code>debug</code>.</p><p data-bid="b309">Bạn có thể chạy chương trình bằng lệnh:</p><pre data-bid="b310"><code>./target/debug/hello_cargo
+</code></pre><p data-bid="b311">Trên Windows:</p><pre data-bid="b312"><code>.\target\debug\hello_cargo.exe
+</code></pre><p data-bid="b313">Nếu mọi thứ hoạt động chính xác, dòng chữ sau sẽ được in ra Terminal:</p><pre data-bid="b314"><code>Hello, world!
+</code></pre><p data-bid="b315">Khi chạy <code>cargo build</code> lần đầu tiên, Cargo cũng tạo thêm một tệp mới ở thư mục gốc của dự án:</p><pre data-bid="b316"><code>Cargo.lock
+</code></pre><p data-bid="b317">Tệp này lưu lại chính xác các phiên bản dependency được sử dụng trong dự án.</p><p data-bid="b318">Dự án hiện tại không có dependency, vì vậy nội dung của tệp khá đơn giản.</p><p data-bid="b319">Bạn không cần chỉnh sửa tệp này bằng tay. Cargo sẽ tự động quản lý nội dung của nó.</p><p data-bid="b320">Chúng ta vừa biên dịch dự án bằng <code>cargo build</code> và chạy chương trình bằng đường dẫn <code>./target/debug/hello_cargo</code>.</p><p data-bid="b321">Tuy nhiên, Cargo còn cung cấp một lệnh tiện lợi hơn là <code>cargo run</code>, cho phép biên dịch code và chạy chương trình sau khi biên dịch chỉ bằng một lệnh duy nhất:</p><pre data-bid="b322"><code>cargo run
+</code></pre><p data-bid="b323">Kết quả:</p><pre data-bid="b324"><code>Finished dev [unoptimized + debuginfo] target(s) in 0.0 secs
+Running `target/debug/hello_cargo`
+Hello, world!
+</code></pre><p data-bid="b325">Sử dụng <code>cargo run</code> thuận tiện hơn so với việc phải nhớ chạy <code>cargo build</code> rồi tiếp tục nhập toàn bộ đường dẫn đến tệp thực thi.</p><p data-bid="b326">Vì vậy, phần lớn lập trình viên sử dụng <code>cargo run</code>.</p><p data-bid="b327">Hãy chú ý rằng lần này chúng ta không thấy thông báo cho biết Cargo đang biên dịch <code>hello_cargo</code>.</p><p data-bid="b328">Nguyên nhân là Cargo nhận thấy các tệp trong dự án chưa có thay đổi, vì vậy nó không cần biên dịch lại mà chỉ chạy tệp thực thi đã được tạo trước đó.</p><p data-bid="b329">Nếu bạn sửa đổi mã nguồn, Cargo sẽ tự động biên dịch lại dự án trước khi chạy.</p><p data-bid="b330">Khi đó, bạn sẽ thấy kết quả tương tự như sau:</p><pre data-bid="b331"><code>Compiling hello_cargo v0.1.0 (file:///projects/hello_cargo)
+Finished dev [unoptimized + debuginfo] target(s) in 0.33 secs
+Running `target/debug/hello_cargo`
+Hello, world!
+</code></pre><p data-bid="b332">Cargo cũng cung cấp một lệnh khác có tên <code>cargo check</code>.</p><p data-bid="b333">Lệnh này nhanh chóng kiểm tra code để đảm bảo chương trình có thể biên dịch thành công, nhưng không tạo ra tệp thực thi.</p><pre data-bid="b334"><code>cargo check
+</code></pre><p data-bid="b335">Kết quả:</p><pre data-bid="b336"><code>Checking hello_cargo v0.1.0 (file:///projects/hello_cargo)
+Finished dev [unoptimized + debuginfo] target(s) in 0.32 secs
+</code></pre><p data-bid="b337">Tại sao bạn lại muốn kiểm tra code mà không cần tạo tệp thực thi?</p><p data-bid="b338">Trong nhiều trường hợp, <code>cargo check</code> nhanh hơn đáng kể so với <code>cargo build</code> vì nó bỏ qua bước tạo tệp thực thi.</p><p data-bid="b339">Nếu bạn thường xuyên kiểm tra code trong quá trình lập trình, sử dụng <code>cargo check</code> sẽ giúp rút ngắn thời gian chờ để biết liệu dự án của bạn có còn biên dịch thành công hay không.</p><p data-bid="b340">Vì lý do đó, nhiều lập trình viên Rust thường xuyên chạy <code>cargo check</code> trong khi viết chương trình để đảm bảo code vẫn có thể biên dịch.</p><p data-bid="b341">Sau đó, họ mới chạy <code>cargo build</code> khi sẵn sàng sử dụng tệp thực thi.</p><p data-bid="b342">Hãy tổng kết những gì chúng ta đã tìm hiểu về Cargo:</p><ol data-bid="b343">
+<li>Tạo dự án bằng <code>cargo new</code>.</li>
+<li>Biên dịch dự án bằng <code>cargo build</code>.</li>
+<li>Biên dịch và chạy dự án chỉ bằng một lệnh <code>cargo run</code>.</li>
+<li>Kiểm tra lỗi biên dịch mà không tạo tệp thực thi bằng <code>cargo check</code>.</li>
+<li>Thay vì lưu kết quả biên dịch trong cùng thư mục với mã nguồn, Cargo lưu chúng trong thư mục <code>target/debug</code>.</li>
+</ol><p data-bid="b344">Một lợi ích khác của Cargo là các lệnh đều giống nhau bất kể bạn đang sử dụng hệ điều hành nào.</p><p data-bid="b345">Vì vậy, từ thời điểm này trở đi, chúng ta sẽ không cần đưa ra những hướng dẫn riêng biệt cho Linux, macOS và Windows nữa.</p><h2 data-bid="b346"><strong>1.3.3. Biên dịch phiên bản phát hành (Building for Release)</strong></h2><p data-bid="b347">Khi dự án đã hoàn thiện và sẵn sàng phát hành, bạn có thể sử dụng lệnh:</p><pre data-bid="b348"><code>cargo build --release
+</code></pre><p data-bid="b349">Lệnh này biên dịch chương trình với các tùy chọn tối ưu hóa (Optimizations).</p><p data-bid="b350">Tệp thực thi sẽ được tạo trong thư mục:</p><pre data-bid="b351"><code>target/release
+</code></pre><p data-bid="b352">Thay vì:</p><pre data-bid="b353"><code>target/debug
+</code></pre><p data-bid="b354">Các tùy chọn tối ưu hóa giúp chương trình Rust chạy nhanh hơn, nhưng đồng thời làm tăng thời gian biên dịch.</p><p data-bid="b355">Đây là lý do Cargo có hai cấu hình biên dịch (Build Profiles) khác nhau:</p><ul data-bid="b356">
+<li><strong>Development Profile:</strong> Dành cho quá trình phát triển, khi bạn cần biên dịch lại code thường xuyên và muốn quá trình này diễn ra nhanh chóng.</li>
+<li><strong>Release Profile:</strong> Dành cho việc tạo chương trình cuối cùng để cung cấp cho người dùng. Chương trình này không cần được biên dịch lại liên tục và cần đạt tốc độ thực thi cao nhất có thể.</li>
+</ul><p data-bid="b357">Nếu bạn muốn đo hiệu năng thực thi (Benchmark) của chương trình, hãy chắc chắn rằng bạn sử dụng lệnh:</p><pre data-bid="b358"><code>cargo build --release
+</code></pre><p data-bid="b359">Sau đó, hãy thực hiện Benchmark bằng tệp thực thi nằm trong thư mục <code>target/release</code>.</p><h2 data-bid="b360"><strong>1.3.4. Tận dụng các quy ước của Cargo (Leveraging Cargo’s Conventions)</strong></h2><p data-bid="b361">Đối với những dự án đơn giản, Cargo không mang lại quá nhiều lợi ích so với việc chỉ sử dụng <code>rustc</code>.</p><p data-bid="b362">Tuy nhiên, khi chương trình trở nên phức tạp hơn, bạn sẽ thấy Cargo thực sự phát huy giá trị.</p><p data-bid="b363">Khi dự án có nhiều tệp hoặc cần sử dụng các dependency, việc để Cargo điều phối quá trình biên dịch sẽ dễ dàng hơn rất nhiều.</p><p data-bid="b364">Mặc dù dự án <code>hello_cargo</code> khá đơn giản, nhưng hiện tại nó đã sử dụng phần lớn những công cụ thực tế mà bạn sẽ tiếp tục sử dụng trong suốt quá trình phát triển Rust.</p><p data-bid="b365">Trên thực tế, khi muốn làm việc với bất kỳ dự án có sẵn nào, bạn có thể sử dụng các lệnh sau để lấy code từ Git, di chuyển vào thư mục dự án và biên dịch:</p><pre data-bid="b366"><code>git clone example.org/someproject
+cd someproject
+cargo build
+</code></pre><p data-bid="b367">Để tìm hiểu thêm về Cargo, hãy tham khảo tài liệu chính thức của công cụ này.</p><h2 data-bid="b368"><strong>1.4. Tổng kết chương (Summary)</strong></h2><p data-bid="b369">Bạn đã có một khởi đầu rất tốt trên hành trình học Rust!</p><p data-bid="b370">Trong chương này, chúng ta đã tìm hiểu cách:</p><ul data-bid="b371">
+<li>Cài đặt phiên bản Rust ổn định mới nhất bằng <code>rustup</code>.</li>
+<li>Cập nhật Rust lên phiên bản mới hơn.</li>
+<li>Mở tài liệu Rust được cài đặt cục bộ trên máy tính.</li>
+<li>Viết và chạy chương trình <code>Hello, world!</code> bằng cách sử dụng trực tiếp <code>rustc</code>.</li>
+<li>Tạo và chạy một dự án mới theo các quy ước của Cargo.</li>
+</ul><p data-bid="b372">Đây là thời điểm thích hợp để xây dựng một chương trình có quy mô lớn hơn nhằm làm quen với việc đọc và viết code Rust.</p><p data-bid="b373">Trong Chương 2, chúng ta sẽ xây dựng một chương trình trò chơi đoán số (Guessing Game).</p><p data-bid="b374">Nếu bạn muốn bắt đầu bằng việc tìm hiểu những khái niệm lập trình phổ biến trong Rust, bạn có thể học Chương 3 trước, sau đó quay lại Chương 2.</p><h2 data-bid="b375"><strong>Tổng kết kiến thức quan trọng của Chương 1</strong></h2><h3 data-bid="b376"><strong>Các lệnh Rust và Cargo</strong></h3><table data-bid="b377">
+<thead>
+<tr>
+<th>Lệnh</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rustc --version</code></td>
+<td>Kiểm tra phiên bản Rust.</td>
+</tr>
+<tr>
+<td><code>rustup update</code></td>
+<td>Cập nhật Rust.</td>
+</tr>
+<tr>
+<td><code>rustup doc</code></td>
+<td>Mở tài liệu Rust trên máy tính.</td>
+</tr>
+<tr>
+<td><code>rustc main.rs</code></td>
+<td>Biên dịch trực tiếp tệp Rust.</td>
+</tr>
+<tr>
+<td><code>cargo new project_name</code></td>
+<td>Tạo dự án mới.</td>
+</tr>
+<tr>
+<td><code>cargo init</code></td>
+<td>Khởi tạo Cargo trong dự án hiện tại.</td>
+</tr>
+<tr>
+<td><code>cargo build</code></td>
+<td>Biên dịch dự án ở chế độ Debug.</td>
+</tr>
+<tr>
+<td><code>cargo run</code></td>
+<td>Biên dịch và chạy chương trình.</td>
+</tr>
+<tr>
+<td><code>cargo check</code></td>
+<td>Kiểm tra khả năng biên dịch, không tạo executable.</td>
+</tr>
+<tr>
+<td><code>cargo build --release</code></td>
+<td>Biên dịch với tối ưu hóa dành cho phát hành.</td>
+</tr>
+<tr>
+<td><code>cargo --version</code></td>
+<td>Kiểm tra phiên bản Cargo.</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b378"><strong>Cấu trúc một dự án Cargo</strong></h3><pre data-bid="b379"><code>hello_cargo/
+├── Cargo.toml
+├── Cargo.lock
+├── .gitignore
+├── .git/
+├── src/
+│   └── main.rs
+└── target/
+    ├── debug/
+    └── release/
+</code></pre><p data-bid="b380">Lưu ý: <code>.git/</code> và <code>.gitignore</code> được tạo theo điều kiện khởi tạo Git; <code>Cargo.lock</code> và <code>target/</code> xuất hiện trong quá trình sử dụng Cargo.</p><h3 data-bid="b381"><strong>Phân biệt các công cụ</strong></h3><table data-bid="b382">
+<thead>
+<tr>
+<th>Công cụ</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rustc</code></td>
+<td>Trình biên dịch Rust.</td>
+</tr>
+<tr>
+<td><code>rustup</code></td>
+<td>Quản lý phiên bản và bộ công cụ Rust.</td>
+</tr>
+<tr>
+<td><code>cargo</code></td>
+<td>Quản lý dự án, dependency và quá trình build.</td>
+</tr>
+<tr>
+<td><code>rustfmt</code></td>
+<td>Tự động định dạng code Rust.</td>
+</tr>
+<tr>
+<td><code>rust-analyzer</code></td>
+<td>Hỗ trợ phân tích code và tính năng IDE.</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b383"><strong>Tiến độ học sách</strong></h2><p data-bid="b384"><strong>Chapter 1 – Getting Started</strong></p><p data-bid="b385">Hoàn thành</p><p data-bid="b386">1.1 Installation · 1.2 Hello, World! · 1.3 Hello, Cargo! · 1.4 Summary</p><p data-bid="b387"><strong>Tiếp theo: Chapter 2 – Programming a Guessing Game</strong></p><p data-bid="b388">Xây dựng trò chơi đoán số để thực hành:</p><ul data-bid="b389">
+<li>Nhập dữ liệu từ bàn phím.</li>
+<li>Biến và kiểu dữ liệu.</li>
+<li>Xử lý dữ liệu đầu vào.</li>
+<li>So sánh giá trị.</li>
+<li>Vòng lặp và điều kiện.</li>
+<li>Sử dụng thư viện bên ngoài (<code>rand</code>).</li>
+</ul><p data-bid="b390">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch01-03-hello-cargo.html?utm_source=chatgpt.com">The Rust Programming Language – Hello, Cargo!</a>.</p><hr data-bid="b391"/>
+</main>
+<nav class="ch-nav"><a href="00-gioi-thieu.html">← Giới thiệu</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="02-tro-choi-doan-so.html">Chương 2: Trò chơi đoán số →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

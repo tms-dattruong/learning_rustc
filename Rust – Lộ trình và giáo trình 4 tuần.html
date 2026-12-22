@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<!-- saved from url=(0036)https://rust-roadmap-jet.vercel.app/ -->
+<html lang="vi" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Lộ trình và giáo trình Rust 4 tuần dành cho lập trình viên có kinh nghiệm Ruby, PHP, Python."><title>Rust – Lộ trình và giáo trình 4 tuần</title><style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#0d0d0d;--muted:#666;--line:#e5e5e5;--soft:#f4f4f4;--code:#f7f7f8;--link:#1468a0;--green:#16834c;--shadow:0 2px 12px #00000009;--accent:#c47b43}
+@media(prefers-color-scheme:dark){:root{--bg:#212121;--fg:#ececec;--muted:#b4b4b4;--line:#424242;--soft:#303030;--code:#171717;--link:#83b8ff;--green:#45c17c;--shadow:none;--accent:#c47b43}}
+html[data-theme=light]{color-scheme:light;--bg:#fff;--fg:#0d0d0d;--muted:#666;--line:#e5e5e5;--soft:#f4f4f4;--code:#f7f7f8;--link:#1468a0;--green:#16834c;--shadow:0 2px 12px #00000009}
+html[data-theme=dark]{color-scheme:dark;--bg:#212121;--fg:#ececec;--muted:#b4b4b4;--line:#424242;--soft:#303030;--code:#171717;--link:#83b8ff;--green:#45c17c;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}button{font:inherit;color:inherit;cursor:pointer}a{color:var(--link);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}p{margin:0 0 15px}h1,h2{letter-spacing:-.025em;line-height:1.35;font-weight:650}h1{font-size:28px;margin:38px 0 20px}h2{font-size:21px;margin:28px 0 14px}strong{font-weight:650}ul,ol{padding-left:25px;margin:8px 0 16px}li{margin:3px 0}hr{border:0;border-top:1px solid var(--line);margin:38px 0}header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}.topbar{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px}.brand{font-weight:650;display:flex;align-items:center;gap:10px}.brand svg{color:var(--accent)}.toolbar{display:flex;align-items:center;gap:8px}.tool{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 11px;font-size:13px;display:flex;align-items:center;gap:6px}.tool:hover,.copy:hover{background:var(--soft)}.layout{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,768px);gap:36px;padding:32px 24px 72px}.sidebar{position:sticky;top:83px;align-self:start;font-size:13px}.sidebar .navlabel{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.08em;font-weight:650;margin-bottom:10px}.sidebar a{display:block;text-decoration:none;color:var(--muted);padding:7px 10px;border-radius:7px;line-height:1.45}.sidebar a:hover{background:var(--soft);color:var(--fg)}.sidebar .course-nav{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}main{min-width:0;max-width:768px}main>p:first-child{margin-top:1px}.roadmap{margin:20px 0 28px}.roadmap-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}.roadmap-item:first-child{padding-top:0}.roadmap-item:last-child{border-bottom:0;padding-bottom:0}.number{width:44px;height:44px;background:var(--soft);border-radius:12px;display:grid;place-items:center;font-size:21px;font-weight:650;line-height:1}.roadmap-item ul{margin:5px 0 10px}.roadmap-item p{margin:0}.table-scroll{overflow-x:auto;margin:16px 0 22px}table{border-collapse:collapse;width:100%;font-size:14.5px;text-align:left}th,td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:650}tbody tr:last-child td{border-bottom:0}td:first-child,th:first-child{padding-left:0}code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.88em;background:var(--soft);border-radius:5px;padding:2px 5px;overflow-wrap:normal}.codeblock{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0 20px;background:var(--code)}.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 13px;background:var(--soft);color:var(--muted);font-size:12px;line-height:1.4}.copy{background:none;border:0;padding:3px 5px;border-radius:5px;display:flex;align-items:center;gap:6px;font-size:12px}.codeblock pre{margin:0;padding:16px;overflow:auto;line-height:1.55;tab-size:4}.codeblock code{font-size:13px;background:none;padding:0;border-radius:0;white-space:pre;display:block}.bars{display:grid;gap:12px;margin:18px 0 22px}.bar-label{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;font-size:14px}.track{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:999px}.diagram{border:1px solid var(--line);border-radius:13px;padding:16px;margin:16px 0 20px;color:var(--fg);box-shadow:var(--shadow)}.diagram svg{display:block;width:100%;max-width:620px;margin:auto;font-family:inherit;overflow:visible}.diagram figcaption{font-size:13px;color:var(--muted);margin:8px 0 0}.checklist{border:1px solid var(--line);border-radius:13px;padding:16px;margin:22px 0 30px;box-shadow:var(--shadow)}.checkhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.checkhead span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}#checkfill{background:var(--green);height:100%;border-radius:999px;transition:width .2s}.checklist .track{height:6px;margin-bottom:12px}.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}.task input{accent-color:var(--green);width:17px;height:17px;margin:5px 0 0;flex-shrink:0}.task input:checked+span{color:var(--muted);text-decoration:line-through}.endnote{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px;margin-top:38px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,768px);justify-content:center;gap:16px;padding-top:22px}.sidebar{position:static;display:none}.sidebar.open{display:block;border:1px solid var(--line);border-radius:12px;padding:14px}main{width:100%}}@media(min-width:901px){#nav-toggle{display:none}}@media(max-width:540px){body{font-size:15px}.topbar{padding:10px 14px}.layout{padding:20px 16px 48px}.brand{font-size:14px}.tool{padding:6px 8px}.tool .wide{display:none}h1{font-size:25px}h2{font-size:20px}th,td{font-size:13px;padding-right:12px}.diagram{padding:8px}.codeblock pre{padding:13px}.roadmap-item{gap:12px}}@media print{header,.sidebar,.copy,.endnote{display:none!important}.layout{display:block;padding:0;max-width:none}main{max-width:none}body{background:#fff;color:#111;font-size:11pt;--bg:#fff;--fg:#111;--muted:#666;--line:#ddd;--soft:#f0f0f0;--code:#f8f8f8;--link:#1468a0}h1,h2{break-after:avoid}.diagram,.codeblock,.checklist,tr,.roadmap-item{break-inside:avoid}a{color:#1468a0}.codeblock pre{white-space:pre-wrap}.codeblock code{white-space:pre-wrap}}
+/* Theme-aware code colors */
+.codeblock .k,.codeblock .kd,.codeblock .kn,.codeblock .kp,.codeblock .kr,.codeblock .kt{color:#9c36b5}.codeblock .s,.codeblock .s1,.codeblock .s2,.codeblock .sa,.codeblock .sb,.codeblock .sc,.codeblock .sd,.codeblock .se,.codeblock .sh,.codeblock .si,.codeblock .sr{color:#16803c}.codeblock .c,.codeblock .c1,.codeblock .cm,.codeblock .cp{color:var(--muted);font-style:italic}.codeblock .nf,.codeblock .fm,.codeblock .nb,.codeblock .nc{color:#1763b3}.codeblock .mi,.codeblock .mf,.codeblock .mh,.codeblock .il{color:#b05a12}.codeblock .nd,.codeblock .na{color:#976014}.codeblock .o,.codeblock .ow{color:#a14628}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .codeblock{--syntax-dark:1}html:not([data-theme=light]) .codeblock .k,html:not([data-theme=light]) .codeblock .kd,html:not([data-theme=light]) .codeblock .kn,html:not([data-theme=light]) .codeblock .kt{color:#c792ea}html:not([data-theme=light]) .codeblock [class^=s]{color:#9ece6a}html:not([data-theme=light]) .codeblock .nf,html:not([data-theme=light]) .codeblock .nb,html:not([data-theme=light]) .codeblock .nc{color:#82aaff}html:not([data-theme=light]) .codeblock .mi,html:not([data-theme=light]) .codeblock .mf{color:#f6b871}}
+html[data-theme=dark] .codeblock .k,html[data-theme=dark] .codeblock .kd,html[data-theme=dark] .codeblock .kn,html[data-theme=dark] .codeblock .kt{color:#c792ea}html[data-theme=dark] .codeblock [class^=s]{color:#9ece6a}html[data-theme=dark] .codeblock .nf,html[data-theme=dark] .codeblock .nb,html[data-theme=dark] .codeblock .nc{color:#82aaff}html[data-theme=dark] .codeblock .mi,html[data-theme=dark] .codeblock .mf{color:#f6b871}
+</style></head><body cz-shortcut-listen="true"><header><div class="topbar"><div class="brand"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"></path></svg>Rust · Lộ trình 4 tuần</div><div class="toolbar"><button class="tool" id="nav-toggle" aria-expanded="false" aria-controls="toc">Mục lục</button><button class="tool" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"></path></svg><span>Tối</span></button></div></div></header><div class="layout"><nav class="sidebar" id="toc" aria-label="Mục lục"><div class="navlabel">Nội dung</div><a href="https://rust-roadmap-jet.vercel.app/#muc-1">1. Lộ trình học Rust</a><a href="https://rust-roadmap-jet.vercel.app/#muc-3">3. Liên hệ với kiến thức đã có</a><a href="https://rust-roadmap-jet.vercel.app/#muc-5">5. Lưu ý khi học</a><a href="https://rust-roadmap-jet.vercel.app/#giao-trinh" class="course-nav">Giáo trình Rust trong 4 tuần</a><a href="https://rust-roadmap-jet.vercel.app/#tuan-1">Tuần 1 – Rust Fundamentals</a><a href="https://rust-roadmap-jet.vercel.app/#tuan-2">Tuần 2 – Rust Core</a><a href="https://rust-roadmap-jet.vercel.app/#tuan-3">Tuần 3 – Async &amp; Concurrency</a><a href="https://rust-roadmap-jet.vercel.app/#tuan-4">Tuần 4 – Backend Development</a><a href="https://rust-roadmap-jet.vercel.app/#du-an">Dự án thực hành cuối khóa</a><a href="https://rust-roadmap-jet.vercel.app/#tong-ket">Tổng kết kiến thức cần nắm</a></nav><main><p>Với kinh nghiệm Ruby, PHP và Python của bạn, tôi đề xuất lộ trình học Rust trong <strong>4 tuần, mỗi ngày 1–2 giờ</strong>, tập trung vào những điểm khác biệt của Rust thay vì học lại các kiến thức lập trình cơ bản.</p>
+<p>Mục tiêu cuối cùng là có thể sử dụng Rust để phát triển Backend API và các hệ thống thực tế trong doanh nghiệp.</p>
+<h2 id="muc-1">1. Lộ trình học Rust</h2>
+<div class="roadmap">
+<div class="roadmap-item"><div class="number">01</div><div><strong>Tuần 1 – Rust Fundamentals</strong><ul><li>Cargo, Crate, Module.</li><li>Data Types, Struct, Enum, Pattern Matching.</li><li>Ownership, Borrowing, References.</li><li>String, &amp;str, Vec, HashMap.</li></ul><p>Tài liệu: <a href="https://doc.rust-lang.org/book/">The Rust Book – Chương 1–8</a></p></div></div>
+<div class="roadmap-item"><div class="number">02</div><div><strong>Tuần 2 – Rust Core (quan trọng nhất)</strong><ul><li>Lifetime, Borrow Checker.</li><li>Generics, Traits.</li><li>Error Handling: Option, Result, <code>?</code>.</li><li>Closure, Iterator, Smart Pointer.</li><li>Unit Test, Integration Test.</li></ul><p>Tài liệu: <a href="https://doc.rust-lang.org/book/">The Rust Book – Chương 9–15</a></p></div></div>
+<div class="roadmap-item"><div class="number">03</div><div><strong>Tuần 3 – Async &amp; Concurrency</strong><ul><li>Thread, Channel.</li><li>Async/Await, Future.</li><li>Arc, Mutex, Send, Sync.</li><li>Tokio Runtime.</li></ul><p>Tài liệu: <a href="https://tokio.rs/tokio/tutorial">Tokio Tutorial</a> và <a href="https://doc.rust-lang.org/book/">The Rust Book – Chương 16–17</a>.</p></div></div>
+<div class="roadmap-item"><div class="number">04</div><div><strong>Tuần 4 – Backend Development</strong><ul><li>REST API với Axum.</li><li>ORM hoặc SQL với SeaORM/SQLx.</li><li>JSON Serialization với Serde.</li><li>Middleware, Authentication.</li><li>Tìm hiểu framework Loco.</li></ul><p>Tài liệu: <a href="https://docs.rs/axum/latest/axum/">Axum</a>, <a href="https://loco.rs/docs/">Loco</a>.</p></div></div>
+</div>
+<h2 id="muc-3">3. Liên hệ với kiến thức đã có</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Ruby / PHP / Python</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bundler / Composer / pip</td>
+<td>Cargo</td>
+</tr>
+<tr>
+<td>Gem / Package</td>
+<td>Crate</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>Struct + impl</td>
+</tr>
+<tr>
+<td>Interface / Protocol</td>
+<td>Trait</td>
+</tr>
+<tr>
+<td>Exception</td>
+<td>Result + Error</td>
+</tr>
+<tr>
+<td>nil / null / None</td>
+<td>Option</td>
+</tr>
+<tr>
+<td>RSpec / PHPUnit / pytest</td>
+<td>Cargo Test</td>
+</tr>
+<tr>
+<td>Rails / Laravel</td>
+<td>Loco</td>
+</tr>
+<tr>
+<td>ActiveRecord / Eloquent</td>
+<td>SeaORM</td>
+</tr>
+<tr>
+<td>RuboCop / PHPStan</td>
+<td>Clippy + rustfmt</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="muc-5">5. Lưu ý khi học</h2>
+<p>Với người đã có kinh nghiệm lập trình, tôi khuyến nghị phân bổ thời gian như sau:</p>
+<div aria-label="Phân bổ thời gian học: Ownership 40%, Rust Core 20%, Async 20%, Backend 15%, cú pháp 5%" class="bars" role="img">
+<div class="bar-item"><div class="bar-label"><span>Ownership, Borrowing, Lifetime</span><strong>40%</strong></div><div class="track"><div class="fill" style="width:40%"></div></div></div>
+<div class="bar-item"><div class="bar-label"><span>Rust Core, Traits, Error Handling</span><strong>20%</strong></div><div class="track"><div class="fill" style="width:20%"></div></div></div>
+<div class="bar-item"><div class="bar-label"><span>Async &amp; Concurrency</span><strong>20%</strong></div><div class="track"><div class="fill" style="width:20%"></div></div></div>
+<div class="bar-item"><div class="bar-label"><span>Backend Framework</span><strong>15%</strong></div><div class="track"><div class="fill" style="width:15%"></div></div></div>
+<div class="bar-item"><div class="bar-label"><span>Cú pháp cơ bản</span><strong>5%</strong></div><div class="track"><div class="fill" style="width:5%"></div></div></div>
+</div>
+<p><strong>Quan trọng nhất:</strong> Không nên bắt đầu ngay với Loco. Hãy hiểu Ownership, Borrowing và Lifetime trước, bởi đây chính là những khác biệt lớn nhất giữa Rust và các ngôn ngữ bạn đang sử dụng.</p>
+<hr>
+<h1 id="giao-trinh">Giáo trình Rust trong 4 tuần</h1>
+<p>Giáo trình này dành cho Developer đã có kinh nghiệm với Ruby, PHP, Python. Tôi sẽ bỏ qua các kiến thức lập trình phổ thông, tập trung vào tư duy lập trình đặc trưng của Rust và ứng dụng Backend.</p>
+<p><strong>Thời gian:</strong> 4 tuần, 5 buổi/tuần, 1–2 giờ/buổi.</p>
+<p><strong>Mục tiêu:</strong> Có thể tự xây dựng REST API bằng Rust, kết nối Database và hiểu cách Rust quản lý bộ nhớ.</p>
+<h1 id="tuan-1">Tuần 1 – Rust Fundamentals</h1>
+<h2 id="bai-1">Bài 1. Cargo và cấu trúc dự án</h2>
+<p>Cargo tương tự Bundler của Ruby hoặc Composer của PHP, nhưng tích hợp cả quản lý thư viện, build và testing.</p>
+<p>Cài đặt trên macOS:</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>curl<span class="w"> </span>--proto<span class="w"> </span><span class="s1">'=https'</span><span class="w"> </span>--tlsv1.2<span class="w"> </span>-sSf<span class="w"> </span>https://sh.rustup.rs<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh</code></pre></div>
+<p>Tạo dự án:</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span>new<span class="w"> </span>rust-learning
+<span class="nb">cd</span><span class="w"> </span>rust-learning
+cargo<span class="w"> </span>run</code></pre></div>
+<p>Cấu trúc:</p>
+<div class="codeblock"><div class="codehead"><span>text</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>rust-learning/
+├── Cargo.toml
+├── Cargo.lock
+└── src/
+    └── main.rs</code></pre></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo run</code></td>
+<td>Chạy chương trình</td>
+</tr>
+<tr>
+<td><code>cargo build</code></td>
+<td>Build chương trình</td>
+</tr>
+<tr>
+<td><code>cargo build --release</code></td>
+<td>Build tối ưu cho production</td>
+</tr>
+<tr>
+<td><code>cargo add serde</code></td>
+<td>Cài thư viện</td>
+</tr>
+<tr>
+<td><code>cargo check</code></td>
+<td>Kiểm tra khả năng biên dịch</td>
+</tr>
+<tr>
+<td><code>cargo test</code></td>
+<td>Chạy test</td>
+</tr>
+<tr>
+<td><code>cargo fmt</code></td>
+<td>Format code</td>
+</tr>
+<tr>
+<td><code>cargo clippy</code></td>
+<td>Phân tích chất lượng code</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bai-2">Bài 2. Biến và kiểu dữ liệu</h2>
+<p>Rust là ngôn ngữ statically typed, biến mặc định không thể thay đổi (immutable).</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Anh"</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">age</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">35</span><span class="p">;</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"Hello {name}, count = {count}"</span><span class="p">);</span></code></pre></div>
+<p>Các kiểu dữ liệu thường dùng:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Kiểu</th>
+<th>Ý nghĩa</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i32</code>, <code>i64</code></td>
+<td>Số nguyên có dấu</td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td><code>u32</code>, <code>u64</code></td>
+<td>Số nguyên không dấu</td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td><code>f64</code></td>
+<td>Số thực</td>
+<td><code>10.5</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>Boolean</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td>Chuỗi sở hữu dữ liệu</td>
+<td><code>String::from("Hello")</code></td>
+</tr>
+<tr>
+<td><code>&amp;str</code></td>
+<td>Tham chiếu đến chuỗi UTF-8</td>
+<td><code>"Hello"</code></td>
+</tr>
+<tr>
+<td><code>Vec&lt;T&gt;</code></td>
+<td>Mảng động</td>
+<td><code>vec![1, 2, 3]</code></td>
+</tr>
+<tr>
+<td><code>HashMap&lt;K, V&gt;</code></td>
+<td>Hash / Dictionary</td>
+<td><code>HashMap::new()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Function trong Rust có thể trả về giá trị bằng biểu thức cuối cùng, tương tự Ruby.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span>
+<span class="p">}</span></code></pre></div>
+<p>Lưu ý: Không có dấu <code>;</code> ở biểu thức cuối cùng khi muốn trả về giá trị.</p>
+<h2 id="bai-3">Bài 3. Struct, impl và Enum</h2>
+<p>Rust không sử dụng Class theo cách truyền thống. Thay vào đó, sử dụng <code>struct</code> để định nghĩa dữ liệu và <code>impl</code> để định nghĩa hành vi.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">struct</span><span class="w"> </span><span class="nc">User</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<span class="w">    </span><span class="n">age</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">is_adult</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">18</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Anh"</span><span class="p">),</span>
+<span class="w">        </span><span class="n">age</span><span class="p">:</span><span class="w"> </span><span class="mi">35</span><span class="p">,</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="n">is_adult</span><span class="p">());</span>
+<span class="p">}</span></code></pre></div>
+<p>Enum trong Rust mạnh hơn Enum thông thường vì mỗi biến thể có thể chứa dữ liệu riêng.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">enum</span><span class="w"> </span><span class="nc">OrderStatus</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Pending</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Completed</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Cancelled</span><span class="p">(</span><span class="nb">String</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="nc">OrderStatus</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">OrderStatus</span><span class="p">::</span><span class="n">Pending</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Pending"</span><span class="p">),</span>
+<span class="w">        </span><span class="n">OrderStatus</span><span class="p">::</span><span class="n">Completed</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Done"</span><span class="p">),</span>
+<span class="w">        </span><span class="n">OrderStatus</span><span class="p">::</span><span class="n">Cancelled</span><span class="p">(</span><span class="n">reason</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Cancelled: {reason}"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>match</code> tương tự <code>case</code> trong Ruby, nhưng compiler kiểm tra các trường hợp đã được xử lý đầy đủ hay chưa.</p>
+<h2 id="bai-4">Bài 4. Ownership và Borrowing</h2>
+<p>Đây là <strong>kiến thức quan trọng nhất khi học Rust</strong>.</p>
+<p>Ruby, PHP, Python có cơ chế quản lý và thu hồi bộ nhớ tự động. Rust quản lý bộ nhớ dựa trên Ownership và các quy tắc được kiểm tra khi compile.</p>
+<p>Ví dụ:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{a}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Compile error</span></code></pre></div>
+<p>Khi gán <code>a</code> cho <code>b</code>, quyền sở hữu String được chuyển sang <code>b</code>. Biến <code>a</code> không còn sử dụng được.</p>
+<figure class="diagram"><svg aria-label="Sơ đồ chuyển quyền sở hữu từ a sang b" role="img" viewBox="0 0 340 163" width="100%" xmlns="http://www.w3.org/2000/svg">
+<text fill="currentColor" font-size="11" opacity=".65" x="12" y="15">Trước khi gán</text>
+<rect fill="#64748b18" height="38" rx="6" stroke="#64748b" width="64" x="20" y="28"></rect>
+<text fill="currentColor" font-size="14" text-anchor="middle" x="52" y="51">a</text>
+<path d="M84 47 H211 M205 42 L211 47 L205 52" fill="none" stroke="#16a34a" stroke-width="1.8"></path>
+<rect fill="#16a34a15" height="38" rx="6" stroke="#16a34a" width="110" x="212" y="28"></rect>
+<text fill="currentColor" font-size="13" text-anchor="middle" x="267" y="51">"Hello"</text>
+<path d="M12 82 H328" opacity=".15" stroke="currentColor" stroke-dasharray="4 4"></path>
+<text fill="currentColor" font-size="11" opacity=".65" x="12" y="100">Sau khi gán let b = a;</text>
+<rect fill="#dc262611" height="38" rx="6" stroke="#dc2626" stroke-dasharray="4 3" width="64" x="20" y="111"></rect>
+<text fill="#dc2626" font-size="12" text-anchor="middle" x="52" y="127">a</text>
+<text fill="#dc2626" font-size="9" text-anchor="middle" x="52" y="140">Invalid</text>
+<rect fill="#64748b18" height="38" rx="6" stroke="#64748b" width="64" x="111" y="111"></rect>
+<text fill="currentColor" font-size="12" text-anchor="middle" x="143" y="135">b</text>
+<path d="M175 130 H211 M205 125 L211 130 L205 135" fill="none" stroke="#16a34a" stroke-width="1.8"></path>
+<rect fill="#16a34a15" height="38" rx="6" stroke="#16a34a" width="110" x="212" y="111"></rect>
+<text fill="currentColor" font-size="13" text-anchor="middle" x="267" y="135">"Hello"</text>
+</svg><figcaption>Move Ownership – chuyển quyền sở hữu, không sao chép nội dung String.</figcaption></figure>
+<p>Nếu không muốn chuyển quyền sở hữu thì sử dụng Borrowing (<code>&amp;</code>).</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">a</span><span class="p">;</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{a}"</span><span class="p">);</span>
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{b}"</span><span class="p">);</span></code></pre></div>
+<p>Nếu muốn thay đổi dữ liệu thông qua tham chiếu, sử dụng <code>&amp;mut</code>.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">name</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="s">" Rust"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">update</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
+
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{name}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Hello Rust</span>
+<span class="p">}</span></code></pre></div>
+<p>Quy tắc cần nhớ: tại cùng một thời điểm, trên cùng dữ liệu, có thể có nhiều immutable reference hoặc một mutable reference, nhưng không thể tồn tại đồng thời cả hai loại đang được sử dụng.</p>
+<h2 id="bai-5">Bài 5. Collections</h2>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">];</span>
+
+<span class="n">numbers</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">40</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="n">numbers</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{number}"</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>HashMap tương tự Hash trong Ruby hoặc Dictionary trong Python.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">collections</span><span class="p">::</span><span class="n">HashMap</span><span class="p">;</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HashMap</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+
+<span class="n">users</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"Anh"</span><span class="p">);</span>
+<span class="n">users</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"John"</span><span class="p">);</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">users</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">1</span><span class="p">));</span></code></pre></div>
+<p><strong>Bài tập cuối tuần:</strong> Viết chương trình CLI quản lý danh sách User, gồm thêm, sửa, xóa và tìm kiếm User. Sử dụng Struct, Vec và Ownership.</p>
+<p>Tài liệu: <a href="https://doc.rust-lang.org/book/">The Rust Book</a> – Chương 1–8.</p>
+<hr>
+<h1 id="tuan-2">Tuần 2 – Rust Core</h1>
+<h2 id="bai-6">Bài 6. Lifetime</h2>
+<p>Lifetime giúp compiler đảm bảo reference không tồn tại lâu hơn dữ liệu mà nó tham chiếu.</p>
+<p>Ví dụ không hợp lệ:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">value</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{name}"</span><span class="p">);</span><span class="w"> </span><span class="c1">// Compile error</span></code></pre></div>
+<p>Do <code>value</code> đã bị giải phóng khi ra khỏi block.</p>
+<p>Trong một số trường hợp, cần khai báo Lifetime tường minh:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">longest</span><span class="o">&lt;'</span><span class="na">a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="na">a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">a</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">b</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p><code>'a</code> thể hiện mối quan hệ giữa thời gian tồn tại của các reference đầu vào và đầu ra, không làm kéo dài thời gian tồn tại của dữ liệu.</p>
+<h2 id="bai-7">Bài 7. Generics</h2>
+<p>Tương tự Generics trong TypeScript hoặc Java, cho phép tái sử dụng code với nhiều kiểu dữ liệu.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">display</span><span class="o">&lt;</span><span class="n">T</span><span class="p">:</span><span class="w"> </span><span class="nc">std</span><span class="p">::</span><span class="n">fmt</span><span class="p">::</span><span class="n">Debug</span><span class="o">&gt;</span><span class="p">(</span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">T</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{:?}"</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">display</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="n">display</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">);</span>
+<span class="n">display</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span></code></pre></div>
+<p><code>T</code> là kiểu dữ liệu tổng quát, còn <code>Debug</code> là điều kiện mà kiểu dữ liệu phải đáp ứng.</p>
+<h2 id="bai-8">Bài 8. Traits</h2>
+<p>Trait gần giống Interface trong PHP, giúp định nghĩa hành vi chung cho nhiều kiểu dữ liệu.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">trait</span><span class="w"> </span><span class="n">Payment</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">pay</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">Stripe</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">Paypal</span><span class="p">;</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Payment</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Stripe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">pay</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Stripe: {amount}"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Payment</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Paypal</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">pay</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Paypal: {amount}"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">impl</span><span class="w"> </span><span class="n">Payment</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">.</span><span class="n">pay</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="n">checkout</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Stripe</span><span class="p">);</span>
+<span class="n">checkout</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Paypal</span><span class="p">);</span></code></pre></div>
+<p>Trait rất hữu ích khi xây dựng Service, Repository và Dependency Injection.</p>
+<h2 id="bai-9">Bài 9. Error Handling</h2>
+<p>Rust không sử dụng Exception theo cách thông thường của Ruby, PHP hay Python. Thay vào đó, sử dụng <code>Option</code> và <code>Result</code>.</p>
+<p><strong>Option – xử lý giá trị có thể không tồn tại:</strong></p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">find_user</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="nb">String</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="s">"Anh"</span><span class="p">))</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nb">None</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">match</span><span class="w"> </span><span class="n">find_user</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">Some</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"{name}"</span><span class="p">),</span>
+<span class="w">    </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Not found"</span><span class="p">),</span>
+<span class="p">}</span></code></pre></div>
+<p><strong>Result – xử lý thành công hoặc thất bại:</strong></p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">divide</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="s">"Cannot divide by zero"</span><span class="p">.</span><span class="n">into</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">)</span>
+<span class="p">}</span></code></pre></div>
+<p>Toán tử <code>?</code> giúp tự động trả lỗi về function gọi phía trên.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">calculate</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">divide</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="p">}</span></code></pre></div>
+<p>Trong Backend thực tế, nên ưu tiên <code>Result</code> thay vì sử dụng <code>unwrap()</code> vì <code>unwrap()</code> có thể gây panic.</p>
+<h2 id="bai-10">Bài 10. Iterator và Closure</h2>
+<p>Phần này khá giống với Ruby.</p>
+<p>Ruby:</p>
+<div class="codeblock"><div class="codehead"><span>ruby</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="o">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="o">]</span>
+<span class="w">  </span><span class="o">.</span><span class="n">select</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="o">.</span><span class="n">even?</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="o">.</span><span class="n">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
+<span class="c1"># [4, 8]</span></code></pre></div>
+<p>Rust:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="fm">vec!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]</span>
+<span class="w">    </span><span class="p">.</span><span class="n">into_iter</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">n</span><span class="o">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+
+<span class="c1">// [4, 8]</span></code></pre></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Ruby</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map</code></td>
+<td><code>map</code></td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td><code>filter</code></td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td><code>find</code></td>
+</tr>
+<tr>
+<td><code>reduce</code></td>
+<td><code>fold</code></td>
+</tr>
+<tr>
+<td><code>any?</code></td>
+<td><code>any</code></td>
+</tr>
+<tr>
+<td><code>all?</code></td>
+<td><code>all</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bai-11">Bài 11. Smart Pointer</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Kiểu</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Box&lt;T&gt;</code></td>
+<td>Lưu dữ liệu trên Heap với một owner</td>
+</tr>
+<tr>
+<td><code>Rc&lt;T&gt;</code></td>
+<td>Nhiều owner trong cùng thread</td>
+</tr>
+<tr>
+<td><code>Arc&lt;T&gt;</code></td>
+<td>Nhiều owner, hỗ trợ chia sẻ giữa các thread</td>
+</tr>
+<tr>
+<td><code>RefCell&lt;T&gt;</code></td>
+<td>Kiểm tra quy tắc borrowing lúc runtime</td>
+</tr>
+<tr>
+<td><code>Mutex&lt;T&gt;</code></td>
+<td>Kiểm soát truy cập dữ liệu đồng thời</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ví dụ đơn giản:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">value</span><span class="p">);</span></code></pre></div>
+<h2 id="bai-12">Bài 12. Testing</h2>
+<p>Rust hỗ trợ testing mà không cần cài thêm thư viện.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">fn</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span>
+<span class="p">}</span>
+
+<span class="cp">#[cfg(test)]</span>
+<span class="k">mod</span><span class="w"> </span><span class="nn">tests</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="k">super</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+
+<span class="w">    </span><span class="cp">#[test]</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">test_add</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span><span class="nb">test</span></code></pre></div>
+<p><strong>Bài tập cuối tuần:</strong> Nâng cấp ứng dụng quản lý User ở tuần 1, bổ sung Repository Trait, Error Handling, Iterator và Unit Test.</p>
+<p>Tài liệu: <a href="https://doc.rust-lang.org/book/">The Rust Book – Chương 9–15</a>.</p>
+<hr>
+<h1 id="tuan-3">Tuần 3 – Async &amp; Concurrency</h1>
+<h2 id="bai-13">Bài 13. Thread</h2>
+<p>Rust hỗ trợ chạy nhiều thread và kiểm tra nhiều vấn đề an toàn bộ nhớ ngay khi compile.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Background task"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">});</span>
+
+<span class="w">    </span><span class="n">handle</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p>Sử dụng Thread khi xử lý các tác vụ cần nhiều CPU, ví dụ xử lý ảnh, tính toán hoặc xử lý dữ liệu lớn.</p>
+<h2 id="bai-14">Bài 14. Arc và Mutex</h2>
+<p>Khi nhiều thread cùng truy cập và thay đổi dữ liệu, có thể kết hợp <code>Arc</code> và <code>Mutex</code>.</p>
+<figure class="diagram"><svg aria-label="Ba thread chia sẻ dữ liệu qua Arc và Mutex" role="img" viewBox="0 0 340 155" width="100%" xmlns="http://www.w3.org/2000/svg"><rect fill="#64748b15" height="34" rx="6" stroke="#64748b" width="96" x="10" y="8"></rect><text fill="currentColor" font-size="12" text-anchor="middle" x="58" y="29">Thread 1</text><path d="M58 42 L170 72" fill="none" opacity=".45" stroke="currentColor"></path><rect fill="#64748b15" height="34" rx="6" stroke="#64748b" width="96" x="122" y="8"></rect><text fill="currentColor" font-size="12" text-anchor="middle" x="170" y="29">Thread 2</text><path d="M170 42 L170 72" fill="none" opacity=".45" stroke="currentColor"></path><rect fill="#64748b15" height="34" rx="6" stroke="#64748b" width="96" x="234" y="8"></rect><text fill="currentColor" font-size="12" text-anchor="middle" x="282" y="29">Thread 3</text><path d="M282 42 L170 72" fill="none" opacity=".45" stroke="currentColor"></path><rect fill="#d9770618" height="30" rx="5" stroke="#d97706" width="110" x="115" y="72"></rect><text fill="currentColor" font-size="12" text-anchor="middle" x="170" y="91">Arc + Mutex</text><path d="M170 102 V117" opacity=".6" stroke="currentColor"></path><rect fill="#16a34a15" height="30" rx="5" stroke="#16a34a" width="140" x="100" y="117"></rect><text fill="currentColor" font-size="12" text-anchor="middle" x="170" y="136">Shared Data</text></svg><figcaption>Arc hỗ trợ chia sẻ quyền sở hữu, Mutex đảm bảo chỉ một thread giữ lock tại một thời điểm.</figcaption></figure>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::{</span><span class="n">Arc</span><span class="p">,</span><span class="w"> </span><span class="n">Mutex</span><span class="p">};</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span>
+<span class="kd">let</span><span class="w"> </span><span class="n">shared</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counter</span><span class="p">);</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shared</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">    </span><span class="o">*</span><span class="n">value</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="n">handle</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span></code></pre></div>
+<p>Hai khái niệm khác cần biết:</p>
+<ul>
+<li><code>Send</code>: Kiểu dữ liệu có thể chuyển sang thread khác an toàn.</li>
+<li><code>Sync</code>: Kiểu dữ liệu có thể được chia sẻ qua immutable reference giữa các thread an toàn.</li>
+</ul>
+<h2 id="bai-15">Bài 15. Channel</h2>
+<p>Channel cho phép truyền dữ liệu giữa các thread mà không cần trực tiếp chia sẻ dữ liệu có thể thay đổi.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">mpsc</span><span class="p">;</span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">tx</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mpsc</span><span class="p">::</span><span class="n">channel</span><span class="p">();</span>
+
+<span class="n">thread</span><span class="p">::</span><span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tx</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="s">"Job completed"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="fm">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span><span class="w"> </span><span class="n">rx</span><span class="p">.</span><span class="n">recv</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span></code></pre></div>
+<p>Có thể ứng dụng vào việc xây dựng Worker, Job Queue và Background Processing.</p>
+<h2 id="bai-16">Bài 16. Async/Await và Tokio</h2>
+<p>Tokio là Async Runtime phổ biến trong Rust, phục vụ các tác vụ I/O như HTTP, Database và Network. (<a href="https://tokio.rs/">Tài liệu Tokio</a>)</p>
+<p>Cài đặt:</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span>add<span class="w"> </span>tokio<span class="w"> </span>--features<span class="w"> </span>full</code></pre></div>
+<p>Ví dụ:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">time</span><span class="p">::{</span><span class="n">sleep</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span><span class="p">};</span>
+
+<span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">process</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span><span class="p">::</span><span class="n">from_secs</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="k">await</span><span class="p">;</span>
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">"Completed"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cp">#[tokio::main]</span>
+<span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">process</span><span class="p">().</span><span class="k">await</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p>Chạy nhiều tác vụ đồng thời:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="cp">#[tokio::main]</span>
+<span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">tokio</span><span class="p">::</span><span class="n">join</span><span class="o">!</span><span class="p">(</span>
+<span class="w">        </span><span class="n">process</span><span class="p">(),</span>
+<span class="w">        </span><span class="n">process</span><span class="p">(),</span>
+<span class="w">        </span><span class="n">process</span><span class="p">()</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>Ba tác vụ trên có thể hoàn thành trong khoảng 2 giây thay vì 6 giây nếu chạy tuần tự.</p>
+<p>Rust <code>async fn</code> trả về một <code>Future</code>. Future được thực thi khi được poll, thường thông qua <code>.await</code> hoặc Async Runtime.</p>
+<h2 id="bai-17">Bài 17. Phân biệt Thread và Async</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Thread</th>
+<th>Async</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xử lý CPU-intensive</td>
+<td>Phù hợp</td>
+<td>Không nên block runtime</td>
+</tr>
+<tr>
+<td>HTTP Request</td>
+<td>Được</td>
+<td>Rất phù hợp</td>
+</tr>
+<tr>
+<td>Database Query</td>
+<td>Được</td>
+<td>Rất phù hợp</td>
+</tr>
+<tr>
+<td>Xử lý ảnh</td>
+<td>Phù hợp</td>
+<td>Nên tách tác vụ blocking</td>
+</tr>
+<tr>
+<td>Web Server</td>
+<td>Được</td>
+<td>Rất phù hợp</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bài tập cuối tuần:</strong> Viết chương trình gọi đồng thời 10 HTTP API bằng Tokio và Reqwest. So sánh thời gian chạy tuần tự và đồng thời.</p>
+<p>Tài liệu: <a href="https://tokio.rs/tokio/tutorial">Tokio Tutorial</a>.</p>
+<hr>
+<h1 id="tuan-4">Tuần 4 – Backend Development</h1>
+<h2 id="bai-18">Bài 18. REST API với Axum</h2>
+<p>Axum là Web Framework cho Rust. Có thể hình dung gần giống Fastify hoặc Sinatra.</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span>new<span class="w"> </span>inventory-api
+<span class="nb">cd</span><span class="w"> </span>inventory-api
+
+cargo<span class="w"> </span>add<span class="w"> </span>axum
+cargo<span class="w"> </span>add<span class="w"> </span>tokio<span class="w"> </span>--features<span class="w"> </span>full
+cargo<span class="w"> </span>add<span class="w"> </span>serde<span class="w"> </span>--features<span class="w"> </span>derive
+cargo<span class="w"> </span>add<span class="w"> </span>serde_json</code></pre></div>
+<p>File <code>src/main.rs</code>:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::{</span><span class="n">routing</span><span class="p">::</span><span class="n">get</span><span class="p">,</span><span class="w"> </span><span class="n">Router</span><span class="p">,</span><span class="w"> </span><span class="n">Json</span><span class="p">};</span>
+<span class="k">use</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::{</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="p">};</span>
+
+<span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">index</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Json</span><span class="o">&lt;</span><span class="n">Value</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Json</span><span class="p">(</span><span class="n">json</span><span class="o">!</span><span class="p">({</span>
+<span class="w">        </span><span class="s">"message"</span><span class="p">:</span><span class="w"> </span><span class="s">"Hello Rust"</span>
+<span class="w">    </span><span class="p">}))</span>
+<span class="p">}</span>
+
+<span class="cp">#[tokio::main]</span>
+<span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Router</span><span class="p">::</span><span class="n">new</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">route</span><span class="p">(</span><span class="s">"/"</span><span class="p">,</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">index</span><span class="p">));</span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">listener</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">net</span><span class="p">::</span><span class="n">TcpListener</span><span class="p">::</span><span class="n">bind</span><span class="p">(</span>
+<span class="w">        </span><span class="s">"127.0.0.1:3000"</span>
+<span class="w">    </span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">axum</span><span class="p">::</span><span class="n">serve</span><span class="p">(</span><span class="n">listener</span><span class="p">,</span><span class="w"> </span><span class="n">app</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="p">}</span></code></pre></div>
+<p>Chạy ứng dụng:</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span>run</code></pre></div>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>curl<span class="w"> </span>http://localhost:3000</code></pre></div>
+<p>Kết quả:</p>
+<div class="codeblock"><div class="codehead"><span>json</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Hello Rust"</span>
+<span class="p">}</span></code></pre></div>
+<p>Tài liệu: <a href="https://docs.rs/axum/latest/axum/">Axum Documentation</a>.</p>
+<h2 id="bai-19">Bài 19. JSON Serialization với Serde</h2>
+<p>Serde giúp chuyển đổi giữa Struct và JSON.</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">serde</span><span class="p">::{</span><span class="n">Serialize</span><span class="p">,</span><span class="w"> </span><span class="n">Deserialize</span><span class="p">};</span>
+
+<span class="cp">#[derive(Serialize, Deserialize)]</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">Product</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<span class="w">    </span><span class="n">quantity</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<span class="p">}</span></code></pre></div>
+<p>Serialization:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Product</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"MacBook"</span><span class="p">.</span><span class="n">into</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">quantity</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="p">};</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::</span><span class="n">to_string</span><span class="p">(</span><span class="o">&amp;</span><span class="n">product</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span></code></pre></div>
+<p>Kết quả:</p>
+<div class="codeblock"><div class="codehead"><span>json</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MacBook"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
+<span class="p">}</span></code></pre></div>
+<p>Deserialization:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">product</span><span class="p">:</span><span class="w"> </span><span class="nc">Product</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">serde_json</span><span class="p">::</span><span class="n">from_str</span><span class="p">(</span><span class="o">&amp;</span><span class="n">json</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span></code></pre></div>
+<h2 id="bai-20">Bài 20. Database với SQLx</h2>
+<p>SQLx là thư viện tương tác Database theo hướng viết SQL trực tiếp, hỗ trợ Async.</p>
+<div class="codeblock"><div class="codehead"><span>bash</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>cargo<span class="w"> </span>add<span class="w"> </span>sqlx<span class="w"> </span>--features<span class="w"> </span>runtime-tokio,postgres</code></pre></div>
+<p>Ví dụ kết nối PostgreSQL:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="k">use</span><span class="w"> </span><span class="n">sqlx</span><span class="p">::</span><span class="n">PgPool</span><span class="p">;</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PgPool</span><span class="p">::</span><span class="n">connect</span><span class="p">(</span>
+<span class="w">    </span><span class="o">&amp;</span><span class="n">std</span><span class="p">::</span><span class="n">env</span><span class="p">::</span><span class="n">var</span><span class="p">(</span><span class="s">"DATABASE_URL"</span><span class="p">)</span><span class="o">?</span>
+<span class="p">).</span><span class="k">await</span><span class="o">?</span><span class="p">;</span></code></pre></div>
+<p>Truy vấn dữ liệu:</p>
+<div class="codeblock"><div class="codehead"><span>rust</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code><span class="kd">let</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqlx</span><span class="p">::</span><span class="n">query_as</span><span class="p">::</span><span class="o">&lt;</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">)</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="s">"SELECT id, name FROM products"</span>
+<span class="p">)</span>
+<span class="p">.</span><span class="n">fetch_all</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pool</span><span class="p">)</span>
+<span class="p">.</span><span class="k">await</span><span class="o">?</span><span class="p">;</span></code></pre></div>
+<p>Các đoạn trên cần nằm trong async function có kiểu trả về <code>Result</code> phù hợp.</p>
+<p>Nếu muốn sử dụng ORM giống ActiveRecord hoặc Eloquent, hãy tìm hiểu thêm <a href="https://www.sea-ql.org/SeaORM/">SeaORM</a>.</p>
+<h2 id="bai-21">Bài 21. Kiến trúc Backend</h2>
+<p>Tôi đề xuất tổ chức source code theo hướng quen thuộc với các dự án Backend:</p>
+<div class="codeblock"><div class="codehead"><span>text</span><button aria-label="Sao chép code" class="copy" type="button"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" width="15"><rect height="12" rx="2" width="12" x="8" y="8"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Sao chép</span></button></div><pre><code>src/
+├── main.rs
+├── routes.rs
+├── handlers/
+│   └── product_handler.rs
+├── services/
+│   └── product_service.rs
+├── repositories/
+│   └── product_repository.rs
+├── models/
+│   └── product.rs
+├── middleware/
+│   └── auth.rs
+└── errors.rs</code></pre></div>
+<figure class="diagram"><svg aria-label="Luồng HTTP Request đến PostgreSQL qua Router, Handler, Service và Repository" role="img" viewBox="0 0 320 258" width="100%" xmlns="http://www.w3.org/2000/svg"><rect fill="#64748b0b" height="32" rx="5" stroke="#88888870" width="260" x="30" y="4"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="24">HTTP Request</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="24">Client</text><path d="M160 36 v10 m-3 -3 l3 3 l3 -3" fill="none" opacity=".5" stroke="currentColor"></path><rect fill="#64748b0b" height="32" rx="5" stroke="#88888870" width="260" x="30" y="47"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="67">Router / Middleware</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="67">Axum</text><path d="M160 79 v10 m-3 -3 l3 3 l3 -3" fill="none" opacity=".5" stroke="currentColor"></path><rect fill="#64748b0b" height="32" rx="5" stroke="#88888870" width="260" x="30" y="90"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="110">Handler</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="110">Controller</text><path d="M160 122 v10 m-3 -3 l3 3 l3 -3" fill="none" opacity=".5" stroke="currentColor"></path><rect fill="#16a34a15" height="32" rx="5" stroke="#16a34a" width="260" x="30" y="133"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="153">Service</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="153">Business Logic</text><path d="M160 165 v10 m-3 -3 l3 3 l3 -3" fill="none" opacity=".5" stroke="currentColor"></path><rect fill="#64748b0b" height="32" rx="5" stroke="#88888870" width="260" x="30" y="176"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="196">Repository</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="196">SQLx / SeaORM</text><path d="M160 208 v10 m-3 -3 l3 3 l3 -3" fill="none" opacity=".5" stroke="currentColor"></path><rect fill="#64748b0b" height="32" rx="5" stroke="#88888870" width="260" x="30" y="219"></rect><text fill="currentColor" font-size="12" font-weight="500" x="42" y="239">PostgreSQL</text><text fill="currentColor" font-size="10" opacity=".6" text-anchor="end" x="278" y="239">Database</text></svg></figure>
+<h2 id="bai-22">Bài 22. Tìm hiểu Loco Framework</h2>
+<p>Loco được lấy cảm hứng từ Ruby on Rails, rất phù hợp để nghiên cứu sau khi đã nắm được Rust Core.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ruby on Rails</th>
+<th>Loco</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web Framework</td>
+<td>Action Pack</td>
+<td>Axum</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>ActiveRecord</td>
+<td>SeaORM</td>
+</tr>
+<tr>
+<td>Background Job</td>
+<td>ActiveJob</td>
+<td>Worker</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td>Rails Generator</td>
+<td>Loco Generator</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>ActiveRecord Migration</td>
+<td>SeaORM Migration</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tài liệu: <a href="https://loco.rs/docs/">Loco Documentation</a>.</p>
+<hr>
+<h1 id="du-an">Dự án thực hành cuối khóa</h1>
+<p>Xây dựng <strong>Inventory Management API</strong>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/products</code></td>
+<td>Danh sách sản phẩm</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/products/1</code></td>
+<td>Chi tiết sản phẩm</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/products</code></td>
+<td>Tạo sản phẩm</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/products/1</code></td>
+<td>Cập nhật sản phẩm</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/products/1</code></td>
+<td>Xóa sản phẩm</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/products/1/stock-in</code></td>
+<td>Nhập kho</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/products/1/stock-out</code></td>
+<td>Xuất kho</td>
+</tr>
+</tbody>
+</table></div>
+<section aria-label="Checklist hoàn thành dự án" class="checklist"><div class="checkhead"><strong>Checklist hoàn thành dự án</strong><span aria-live="polite" id="count">0/8</span></div><div aria-label="Tiến độ hoàn thành" aria-valuemax="8" aria-valuemin="0" aria-valuenow="0" class="track" id="progress" role="progressbar"><div id="checkfill" style="width:0%"></div></div><label class="task"><input data-task="0" type="checkbox"><span>CRUD API bằng Axum</span></label><label class="task"><input data-task="1" type="checkbox"><span>Kết nối PostgreSQL</span></label><label class="task"><input data-task="2" type="checkbox"><span>Validate request data</span></label><label class="task"><input data-task="3" type="checkbox"><span>Error Handling và HTTP Status Code</span></label><label class="task"><input data-task="4" type="checkbox"><span>Database Transaction khi nhập/xuất kho</span></label><label class="task"><input data-task="5" type="checkbox"><span>JWT Authentication</span></label><label class="task"><input data-task="6" type="checkbox"><span>Unit Test và Integration Test</span></label><label class="task"><input data-task="7" type="checkbox"><span>Dockerfile và Production Build</span></label></section>
+<h1 id="tong-ket">Tổng kết kiến thức cần nắm</h1>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Kiến thức</th>
+<th>Mức độ cần nắm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ownership &amp; Borrowing</td>
+<td>Thành thạo</td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>Hiểu rõ</td>
+</tr>
+<tr>
+<td>Struct, Enum, Trait</td>
+<td>Thành thạo</td>
+</tr>
+<tr>
+<td>Option, Result</td>
+<td>Thành thạo</td>
+</tr>
+<tr>
+<td>Generics, Iterator</td>
+<td>Thành thạo</td>
+</tr>
+<tr>
+<td>Smart Pointer</td>
+<td>Hiểu cách sử dụng</td>
+</tr>
+<tr>
+<td>Async, Tokio</td>
+<td>Hiểu rõ</td>
+</tr>
+<tr>
+<td>Axum, SQLx, Serde</td>
+<td>Sử dụng được</td>
+</tr>
+<tr>
+<td>Loco Framework</td>
+<td>Nghiên cứu thêm</td>
+</tr>
+<tr>
+<td>Unsafe Rust</td>
+<td>Chưa cần học</td>
+</tr>
+</tbody>
+</table></div>
+<p>Các ví dụ trên được thiết kế ở mức minh họa kiến thức, chưa phải source code hoàn chỉnh cho production và chưa được chạy kiểm thử trong môi trường Rust.</p>
+<p><strong>Phương pháp học tôi đề xuất:</strong> dành 30% thời gian đọc lý thuyết, 70% thời gian coding. Đặc biệt, khi sử dụng Claude Code hoặc Cursor hỗ trợ lập trình, hãy yêu cầu AI giải thích nguyên nhân của các lỗi Ownership và Lifetime thay vì chỉ tự động sửa lỗi. Đây là cách để hình thành tư duy lập trình Rust nhanh hơn.</p>
+<div class="endnote">Giáo trình Rust · 4 tuần · Tài liệu học tập</div></main></div><script>
+const root=document.documentElement;
+function read(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function store(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+const themeButton=document.getElementById('theme-toggle');
+function applyTheme(theme){root.dataset.theme=theme;themeButton.setAttribute('aria-label',theme==='dark'?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối');themeButton.querySelector('span').textContent=theme==='dark'?'Sáng':'Tối'}
+applyTheme(read('rust-course-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+themeButton.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';applyTheme(next);store('rust-course-theme',next)});
+const sidebar=document.querySelector('.sidebar');const navToggle=document.getElementById('nav-toggle');navToggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('open');navToggle.setAttribute('aria-expanded',open)});
+sidebar.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('open');navToggle.setAttribute('aria-expanded','false')}));
+const boxes=[...document.querySelectorAll('[data-task]')];let saved=[];try{saved=JSON.parse(read('rust-course-checklist')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){}
+boxes.forEach(b=>b.checked=saved.includes(Number(b.dataset.task)));
+function update(){const done=boxes.filter(b=>b.checked).map(b=>Number(b.dataset.task));document.getElementById('count').textContent=done.length+'/'+boxes.length;document.getElementById('checkfill').style.width=(100*done.length/boxes.length)+'%';document.getElementById('progress').setAttribute('aria-valuenow',done.length);store('rust-course-checklist',JSON.stringify(done))}
+boxes.forEach(b=>b.addEventListener('change',update));update();
+async function copyCode(text){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);return}catch(e){}}const input=document.createElement('textarea');input.value=text;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw Error('copy failed')}
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const label=b.querySelector('span');try{await copyCode(b.closest('.codeblock').querySelector('code').textContent);label.textContent='Đã sao chép'}catch(e){label.textContent='Không sao chép được'}setTimeout(()=>label.textContent='Sao chép',1600)}));
+</script></body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rust Programming Language – Bản dịch tiếng Việt</title>
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<div class="idx-wrap">
+<h1>The Rust Programming Language – Bản dịch tiếng Việt</h1>
+<p>Sách được tách theo chương để mỗi file HTML ngắn hơn. Chương 7 và 8 dùng bản dịch cập nhật.</p>
+<p>Tác giả: Steve Klabnik, Carol Nichols và Chris Krycho, cùng cộng đồng Rust.</p>
+<div class="idx-actions">
+<a id="idx-continue" href="docs/00-gioi-thieu.html">Bắt đầu đọc</a>
+</div>
+<ul class="idx-list">
+<li><a href="docs/00-gioi-thieu.html">Giới thiệu</a></li>
+<li><a href="docs/01-bat-dau-voi-rust.html">Chương 1: Bắt đầu với Rust</a></li>
+<li><a href="docs/02-tro-choi-doan-so.html">Chương 2: Trò chơi đoán số</a></li>
+<li><a href="docs/03-khai-niem-lap-trinh.html">Chương 3: Khái niệm lập trình phổ biến</a></li>
+<li><a href="docs/04-ownership.html">Chương 4: Quyền sở hữu</a></li>
+<li><a href="docs/05-struct.html">Chương 5: Struct</a></li>
+<li><a href="docs/06-enum-pattern.html">Chương 6: Enum và đối sánh mẫu</a></li>
+<li><a href="docs/07-package-crate-module.html">Chương 7: Package, Crate và Module</a></li>
+<li><a href="docs/08-collection.html">Chương 8: Collection phổ biến</a></li>
+</ul>
+<p>Mở bằng <code>python3 serve.py</code> để lưu ghi chú, dấu trang và tiến độ vào thư mục <code>data/</code>.</p>
+</div>
+<script src="assets/manifest.js"></script>
+<script>
+(function () {
+  var m = window.RB_MANIFEST || {};
+  var a = document.getElementById('idx-continue');
+  function go(last) {
+    if (!last || !m.bidPage || !m.bidPage[last]) return;
+    a.href = 'docs/' + m.bidPage[last] + '#' + last;
+    a.textContent = 'Tiếp tục đọc';
+  }
+  try {
+    var ui = JSON.parse(localStorage.getItem('rustbook-vi-ui-v1') || 'null');
+    if (ui && ui.last) go(ui.last);
+  } catch (e) {}
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', '/api/state', false);
+      x.send(null);
+      if (x.status >= 200 && x.status < 300) {
+        var st = JSON.parse(x.responseText);
+        if (st.settings && st.settings.theme) document.documentElement.setAttribute('data-theme', st.settings.theme);
+        if (st.progress && st.progress.last) go(st.progress.last);
+      }
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+[
+  {
+    "id": "nmxufr5dja6z7",
+    "bid": "b1444",
+    "start": 0,
+    "end": 89,
+    "quote": "Một điểm quan trọng cần lưu ý là điều kiện trong biểu thức if bắt buộc phải có kiểu bool.",
+    "note": "điều kiện của if",
+    "ts": 1797685873399
+  },
+  {
+    "id": "nmxug442570k2",
+    "bid": "b1490",
+    "start": 0,
+    "end": 130,
+    "quote": "Điều này có nghĩa là các giá trị có khả năng trở thành kết quả của từng Arm trong biểu thức if bắt buộc phải có cùng kiểu dữ liệu.",
+    "note": "các giá trị trả về của if cùng kiểu dữ liệu",
+    "ts": 1797686478221
+  },
+  {
+    "id": "nmxug784qt20g",
+    "bid": "b1513",
+    "start": 0,
+    "end": 126,
+    "quote": "Từ khóa loop yêu cầu Rust thực thi một khối code lặp đi lặp lại, có thể vô hạn hoặc cho đến khi bạn chủ động yêu cầu dừng lại.",
+    "note": "Loop",
+    "ts": 1797686623466
+  },
+  {
+    "id": "nmxugc12mqtm2",
+    "bid": "b1555",
+    "start": 0,
+    "end": 54,
+    "quote": "Bạn cũng có thể sử dụng return bên trong một vòng lặp.",
+    "note": "break and return",
+    "ts": 1797686847598
+  },
+  {
+    "id": "nmxugxwypi4as",
+    "bid": "b1674",
+    "start": 0,
+    "end": 151,
+    "quote": "Rust sử dụng một cách tiếp cận khác: bộ nhớ được quản lý thông qua một hệ thống các quy tắc quyền sở hữu, được kiểm tra bởi trình biên dịch (Compiler).",
+    "note": "Bộ nhớ",
+    "ts": 1797687868705
+  },
+  {
+    "id": "nmxuh0rwjnipy",
+    "bid": "b1680",
+    "start": 0,
+    "end": 94,
+    "quote": "Stack (Ngăn xếp) lưu trữ dữ liệu theo nguyên tắc vào sau ra trước (Last In, First Out – LIFO).\nHãy tưởng tượng một chồng đĩa: khi bạn đặt thêm một chiếc đĩa lên trên, chiếc đĩa đó sẽ là chiếc đầu tiên được lấy ra.\nViệc lưu trữ dữ liệu trên Stack rất nhanh vì:\nKhi thêm dữ liệu, Stack không cần tìm kiếm vị trí trống.\nKhi lấy dữ liệu ra, chỉ cần loại bỏ phần tử trên cùng.\nTất cả dữ liệu trên Stack phải có kích thước cố định và được xác định tại thời điểm biên dịch.",
+    "note": "Stack",
+    "ts": 1797688002115,
+    "parts": [
+      {
+        "start": 0,
+        "end": 94,
+        "quote": "Stack (Ngăn xếp) lưu trữ dữ liệu theo nguyên tắc vào sau ra trước (Last In, First Out – LIFO).",
+        "bid": "b1680"
+      },
+      {
+        "start": 0,
+        "end": 118,
+        "quote": "Hãy tưởng tượng một chồng đĩa: khi bạn đặt thêm một chiếc đĩa lên trên, chiếc đĩa đó sẽ là chiếc đầu tiên được lấy ra.",
+        "bid": "b1681"
+      },
+      {
+        "start": 0,
+        "end": 45,
+        "quote": "Việc lưu trữ dữ liệu trên Stack rất nhanh vì:",
+        "bid": "b1682"
+      },
+      {
+        "start": 1,
+        "end": 207,
+        "quote": "Khi thêm dữ liệu, Stack không cần tìm kiếm vị trí trống.\nKhi lấy dữ liệu ra, chỉ cần loại bỏ phần tử trên cùng.\nTất cả dữ liệu trên Stack phải có kích thước cố định và được xác định tại thời điểm biên dịch.",
+        "bid": "b1683"
+      }
+    ]
+  },
+  {
+    "id": "nmxuh17lsqf7v",
+    "bid": "b1684",
+    "start": 0,
+    "end": 139,
+    "quote": "Heap (Vùng nhớ động) là nơi lưu trữ dữ liệu có kích thước không xác định tại thời điểm biên dịch hoặc có thể thay đổi trong quá trình chạy.",
+    "note": "Heap",
+    "ts": 1797688022464
+  },
+  {
+    "id": "nmxuh2wk6o1o3",
+    "bid": "b1691",
+    "start": 0,
+    "end": 45,
+    "quote": "Các quy tắc về quyền sở hữu (Ownership Rules)",
+    "note": "ownership rules",
+    "ts": 1797688101462
+  },
+  {
+    "id": "nmxuhbhqheq2g",
+    "bid": "b1748",
+    "start": 0,
+    "end": 36,
+    "quote": "Rust sử dụng một cách tiếp cận khác:\nBộ nhớ sẽ tự động được trả lại khi biến sở hữu nó vượt ra khỏi Scope.",
+    "note": "quản lý bộ nhớ",
+    "ts": 1797688502153,
+    "parts": [
+      {
+        "start": 0,
+        "end": 36,
+        "quote": "Rust sử dụng một cách tiếp cận khác:",
+        "bid": "b1748"
+      },
+      {
+        "start": 0,
+        "end": 69,
+        "quote": "Bộ nhớ sẽ tự động được trả lại khi biến sở hữu nó vượt ra khỏi Scope.",
+        "bid": "b1749"
+      }
+    ]
+  },
+  {
+    "id": "nmxuhrw2lqld4",
+    "bid": "b1807",
+    "start": 0,
+    "end": 42,
+    "quote": "Nó được gọi là Move (Chuyển quyền sở hữu).",
+    "note": "",
+    "ts": 1797689267229
+  },
+  {
+    "id": "nmxuhs33i9mn9",
+    "bid": "b1837",
+    "start": 0,
+    "end": 32,
+    "quote": "Dữ liệu chỉ nằm trên Stack: Copy",
+    "note": "",
+    "ts": 1797689276334
+  },
+  {
+    "id": "nmxv7uf29btfo",
+    "bid": "b1917",
+    "start": 0,
+    "end": 70,
+    "quote": "Chúng ta gọi hành động tạo một tham chiếu là Borrowing (Mượn dữ liệu).",
+    "note": "",
+    "ts": 1797733055169
+  },
+  {
+    "id": "nmxv7yhtcl141",
+    "bid": "b1941",
+    "start": 0,
+    "end": 138,
+    "quote": "Nếu bạn đang có một tham chiếu có thể thay đổi đến một giá trị, bạn không thể đồng thời có bất kỳ tham chiếu nào khác đến cùng giá trị đó.",
+    "note": "",
+    "ts": 1797733245360
+  },
+  {
+    "id": "nmxv7zqyhixyo",
+    "bid": "b1951",
+    "start": 0,
+    "end": 109,
+    "quote": "Lợi ích của hạn chế này là Rust có thể ngăn chặn Data Race (Tranh chấp dữ liệu) ngay tại thời điểm biên dịch.\nData Race tương tự như Race Condition (Điều kiện tranh chấp) và xảy ra khi đồng thời có đủ ba điều kiện sau:\nHai hoặc nhiều con trỏ truy cập cùng một dữ liệu tại cùng một thời điểm.\nÍt nhất một trong các con trỏ đang được sử dụng để ghi dữ liệu.\nKhông có cơ chế nào được sử dụng để đồng bộ hóa việc truy cập dữ liệu.",
+    "note": "",
+    "ts": 1797733303865,
+    "parts": [
+      {
+        "start": 0,
+        "end": 109,
+        "quote": "Lợi ích của hạn chế này là Rust có thể ngăn chặn Data Race (Tranh chấp dữ liệu) ngay tại thời điểm biên dịch.",
+        "bid": "b1951"
+      },
+      {
+        "start": 0,
+        "end": 108,
+        "quote": "Data Race tương tự như Race Condition (Điều kiện tranh chấp) và xảy ra khi đồng thời có đủ ba điều kiện sau:",
+        "bid": "b1952"
+      },
+      {
+        "start": 1,
+        "end": 208,
+        "quote": "Hai hoặc nhiều con trỏ truy cập cùng một dữ liệu tại cùng một thời điểm.\nÍt nhất một trong các con trỏ đang được sử dụng để ghi dữ liệu.\nKhông có cơ chế nào được sử dụng để đồng bộ hóa việc truy cập dữ liệu.",
+        "bid": "b1953"
+      }
+    ]
+  }
+]

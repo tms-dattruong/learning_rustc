@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 8: Common Collections – Các cấu trúc dữ liệu phổ biến trong Rust – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="07-package-crate-module.html">← Chương 7: Package, Crate và Module</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<main data-chapter="c8">
+<h1 data-bid="b3231"><strong>Chương 8: Common Collections – Các cấu trúc dữ liệu phổ biến trong Rust</strong></h1><p data-bid="b3232">Bản diễn giải tiếng Việt ngắn gọn, dễ hiểu, giữ lại các kiến thức và ví dụ code quan trọng theo tài liệu chính thức.</p><p data-bid="b3233"><strong>Nội dung chương:</strong></p><ul data-bid="b3234">
+<li>8.1. Vector (<code>Vec&lt;T&gt;</code>)</li>
+<li>8.2. String (<code>String</code>, <code>&amp;str</code>)</li>
+<li>8.3. HashMap (<code>HashMap&lt;K, V&gt;</code>)</li>
+</ul><h2 data-bid="b3235"><strong>8.0. Tổng quan</strong></h2><p data-bid="b3236">Collection là cấu trúc dữ liệu dùng để lưu trữ nhiều giá trị.</p><p data-bid="b3237">Khác với Array có kích thước cố định, Collection có thể tăng hoặc giảm kích thước trong quá trình chương trình chạy.</p><p data-bid="b3238">Dữ liệu của chúng được lưu trữ trên Heap.</p><table data-bid="b3239">
+<thead>
+<tr>
+<th>Collection</th>
+<th>Chức năng</th>
+<th>Tương đương C#</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec&lt;T&gt;</code></td>
+<td>Danh sách có kích thước linh hoạt</td>
+<td><code>List&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td>Chuỗi ký tự có thể thay đổi</td>
+<td>Gần giống <code>StringBuilder</code></td>
+</tr>
+<tr>
+<td><code>HashMap&lt;K, V&gt;</code></td>
+<td>Lưu trữ Key – Value</td>
+<td><code>Dictionary&lt;K, V&gt;</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3240"><a href="https://images.openai.com/static-rsc-4/rVVv_g4fPNf6oKo3PP-mWgNVfpHQhQTkX8X0Vj2dZ6GWx42ViEBqbnU-KMurFPgL5PW4dCellkNPyDWlgDJJjENfJ-6xX3bPwpFXwbg2HPXzxNRl9wq9HEsrJVxozUkEm1zeTCXP8E2tK4HzGXi7j0ZfDszOiTJmpDF-Yr1txVs?purpose=inline">Data Structure and Algorithms IN C: Linear List (Dynamic Array) | by PrimerPy | Medium</a></p><p data-bid="b3241"><strong>Vector</strong></p><p data-bid="b3242">Danh sách phần tử cùng kiểu dữ liệu.</p><p data-bid="b3243"><a href="https://images.openai.com/static-rsc-4/_aaORBCAyxynX-96ocUAQMrPOnQOXjw5awmDzIaDst6sK1ZOIt6LTkLmww_TMkXWEznCwPu4kYcqo9SMW-wb8onk_37FlxnRb-_sExcXawQF61sdm5NFqyeXnR94TH7M5Vwr0pn-9d2W7uLErKpnmcgOWdB7eQh1SC5DOjYkxNM?purpose=inline">Strings in Programming Languages</a></p><p data-bid="b3244"><strong>String</strong></p><p data-bid="b3245">Chuỗi văn bản được mã hóa UTF-8.</p><p data-bid="b3246"><a href="https://images.openai.com/static-rsc-4/pRu3cTRqp3xJ5mIlac70_snuqcQoi-MEShrKNholNyI6G-ysyZDJKhmge-AUNeGQC2Pzd-absig5vTS_mi8bC5UftQPWofHXd994_W8we2_2oB9-K9agkOe16O9_AzAqWMJwafNiXfsJEZw-f-I6JCXORpunMiNw0yv7m3ENhxI?purpose=inline">HashMap in Java: Powerful Insights</a></p><p data-bid="b3247"><strong>HashMap</strong></p><p data-bid="b3248">Lưu trữ dữ liệu theo cặp Key – Value.</p><p data-bid="b3249">Nguồn: </p><p data-bid="b3250"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3251">The Rust Programming Language</p><h1 data-bid="b3252"><strong>8.1. Storing Lists of Values with Vectors</strong></h1><h2 data-bid="b3253"><strong>1. Vector là gì?</strong></h2><p data-bid="b3254"><code>Vec&lt;T&gt;</code> là cấu trúc dữ liệu lưu trữ nhiều phần tử liên tiếp trong bộ nhớ.</p><ul data-bid="b3255">
+<li>Các phần tử phải cùng kiểu dữ liệu.</li>
+<li>Có thể tăng hoặc giảm kích thước.</li>
+<li>Truy cập phần tử bằng index.</li>
+<li>Index bắt đầu từ <code>0</code>.</li>
+</ul><p data-bid="b3256">Vec\<i32></i32></p><p data-bid="b3257"><strong>10</strong></p><p data-bid="b3258">Index 0</p><p data-bid="b3259"><strong>20</strong></p><p data-bid="b3260">Index 1</p><p data-bid="b3261"><strong>30</strong></p><p data-bid="b3262">Index 2</p><p data-bid="b3263"><strong>40</strong></p><p data-bid="b3264">Index 3</p><p data-bid="b3265"><strong>50</strong></p><p data-bid="b3266">Index 4</p><h2 data-bid="b3267"><strong>2. Khởi tạo Vector</strong></h2><h3 data-bid="b3268"><strong>Cách 1: Sử dụng </strong><code>Vec::new()</code></h3><pre data-bid="b3269"><code>let v: Vec&lt;i32&gt; = Vec::new();
+</code></pre><p data-bid="b3270">Vì Vector đang rỗng nên cần khai báo kiểu dữ liệu nếu Rust chưa thể suy luận.</p><h3 data-bid="b3271"><strong>Cách 2: Sử dụng macro </strong><code>vec!</code></h3><pre data-bid="b3272"><code>let v = vec![1, 2, 3, 4, 5];
+</code></pre><p data-bid="b3273">Rust tự động suy luận kiểu <code>Vec&lt;i32&gt;</code>.</p><h3 data-bid="b3274"><strong>Cách 3: Thêm phần tử bằng </strong><code>push()</code></h3><pre data-bid="b3275"><code>let mut v = Vec::new();
+
+v.push(10);
+v.push(20);
+v.push(30);
+</code></pre><p data-bid="b3276">Kết quả: <code>[10, 20, 30]</code>.</p><p data-bid="b3277">Cần sử dụng <code>mut</code> nếu muốn thay đổi Vector.</p><h2 data-bid="b3278"><strong>3. Truy cập phần tử</strong></h2><p data-bid="b3279">Có hai cách chính.</p><h3 data-bid="b3280"><strong>Cách 1: Sử dụng Index</strong></h3><pre data-bid="b3281"><code>let v = vec![10, 20, 30];
+
+let value = v[1];
+
+println!("{value}");
+</code></pre><p data-bid="b3282">Kết quả: <code>20</code>.</p><p data-bid="b3283">Nếu truy cập index không tồn tại, chương trình sẽ bị <code>panic</code>.</p><pre data-bid="b3284"><code>let value = v[100]; // Panic
+</code></pre><h3 data-bid="b3285"><strong>Cách 2: Sử dụng </strong><code>get()</code></h3><pre data-bid="b3286"><code>let v = vec![10, 20, 30];
+
+match v.get(1) {
+    Some(value) =&gt; println!("{value}"),
+    None =&gt; println!("Không tồn tại"),
+}
+</code></pre><p data-bid="b3287"><code>get()</code> trả về <code>Option&lt;&amp;T&gt;</code>.</p><table data-bid="b3288">
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>Tồn tại</th>
+<th>Không tồn tại</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v[index]</code></td>
+<td>Trả về phần tử</td>
+<td>Panic</td>
+</tr>
+<tr>
+<td><code>v.get(index)</code></td>
+<td><code>Some(&amp;T)</code></td>
+<td><code>None</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3289"><strong>Nên sử dụng </strong><code>get()</code><strong> khi index đến từ người dùng hoặc có khả năng không hợp lệ.</strong></p><h2 data-bid="b3290"><strong>4. Ownership và Vector</strong></h2><p data-bid="b3291">Ví dụ sau sẽ bị lỗi biên dịch:</p><pre data-bid="b3292"><code>let mut v = vec![1, 2, 3];
+
+let first = &amp;v[0];
+
+v.push(4);
+
+println!("{first}");
+</code></pre><p data-bid="b3293">Nguyên nhân: Khi thêm phần tử, Vector có thể phải cấp phát lại bộ nhớ. Reference <code>first</code> có nguy cơ trỏ đến vùng nhớ không còn hợp lệ.</p><p data-bid="b3294">Trước khi push</p><p data-bid="b3295">1</p><p data-bid="b3296">2</p><p data-bid="b3297">3</p><p data-bid="b3298">Sau khi cấp phát lại bộ nhớ (có thể xảy ra)</p><p data-bid="b3299">1</p><p data-bid="b3300">2</p><p data-bid="b3301">3</p><p data-bid="b3302">4</p><p data-bid="b3303">Rust ngăn chặn tình huống này bằng Borrow Checker.</p><p data-bid="b3304">Cách sửa:</p><pre data-bid="b3305"><code>let mut v = vec![1, 2, 3];
+
+let first = &amp;v[0];
+println!("{first}");
+
+v.push(4);
+</code></pre><p data-bid="b3306">Reference không còn được sử dụng khi gọi <code>push()</code>.</p><h2 data-bid="b3307"><strong>5. Duyệt Vector</strong></h2><h3 data-bid="b3308"><strong>Duyệt chỉ đọc</strong></h3><pre data-bid="b3309"><code>let v = vec![10, 20, 30];
+
+for item in &amp;v {
+    println!("{item}");
+}
+</code></pre><h3 data-bid="b3310"><strong>Duyệt và thay đổi giá trị</strong></h3><pre data-bid="b3311"><code>let mut v = vec![10, 20, 30];
+
+for item in &amp;mut v {
+    *item += 5;
+}
+</code></pre><p data-bid="b3312">Kết quả: <code>[15, 25, 35]</code>.</p><p data-bid="b3313"><code>*item</code> dùng để truy cập và thay đổi giá trị thông qua reference.</p><h3 data-bid="b3314"><strong>Duyệt và lấy ownership</strong></h3><pre data-bid="b3315"><code>for item in v {
+    println!("{item}");
+}
+</code></pre><p data-bid="b3316">Với Vector chứa <code>String</code>, cách này sẽ chuyển ownership của các phần tử vào vòng lặp và tiêu thụ Vector.</p><h2 data-bid="b3317"><strong>6. Lưu trữ nhiều kiểu dữ liệu</strong></h2><p data-bid="b3318">Vector chỉ chứa một kiểu dữ liệu, nhưng có thể sử dụng <code>enum</code> để biểu diễn nhiều loại giá trị.</p><pre data-bid="b3319"><code>enum Cell {
+    Integer(i32),
+    Float(f64),
+    Text(String),
+}
+
+let row = vec![
+    Cell::Integer(10),
+    Cell::Float(3.14),
+    Cell::Text(String::from("Hello")),
+];
+</code></pre><p data-bid="b3320">Tất cả phần tử đều có kiểu <code>Cell</code>, nhưng chứa các loại dữ liệu khác nhau.</p><h2 data-bid="b3321"><strong>7. Các phương thức Vector thường dùng</strong></h2><table data-bid="b3322">
+<thead>
+<tr>
+<th>Method</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>push()</code></td>
+<td>Thêm cuối</td>
+</tr>
+<tr>
+<td><code>pop()</code></td>
+<td>Xóa và trả về phần tử cuối</td>
+</tr>
+<tr>
+<td><code>len()</code></td>
+<td>Số phần tử</td>
+</tr>
+<tr>
+<td><code>is_empty()</code></td>
+<td>Kiểm tra rỗng</td>
+</tr>
+<tr>
+<td><code>get()</code></td>
+<td>Truy cập an toàn</td>
+</tr>
+<tr>
+<td><code>remove()</code></td>
+<td>Xóa theo index</td>
+</tr>
+<tr>
+<td><code>insert()</code></td>
+<td>Chèn theo index</td>
+</tr>
+<tr>
+<td><code>contains()</code></td>
+<td>Kiểm tra tồn tại</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>Xóa toàn bộ</td>
+</tr>
+</tbody>
+</table><p data-bid="b3323">Nguồn: </p><p data-bid="b3324"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3325">The Rust Programming Language</p><h1 data-bid="b3326"><strong>8.2. Storing UTF-8 Encoded Text with Strings</strong></h1><h2 data-bid="b3327"><strong>1. Phân biệt </strong><code>String</code><strong> và </strong><code>&amp;str</code></h2><p data-bid="b3328">Trong Rust, có hai kiểu chuỗi thường gặp.</p><table data-bid="b3329">
+<thead>
+<tr>
+<th>Đặc điểm</th>
+<th><code>String</code></th>
+<th><code>&amp;str</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ownership</td>
+<td>Sở hữu dữ liệu</td>
+<td>Mượn dữ liệu</td>
+</tr>
+<tr>
+<td>Thay đổi nội dung</td>
+<td>Có nếu <code>mut</code></td>
+<td>Không qua <code>&amp;str</code></td>
+</tr>
+<tr>
+<td>Kích thước linh hoạt</td>
+<td>Có</td>
+<td>Không</td>
+</tr>
+<tr>
+<td>Mã hóa</td>
+<td>UTF-8</td>
+<td>UTF-8</td>
+</tr>
+<tr>
+<td>Ví dụ</td>
+<td><code>String::from("Hello")</code></td>
+<td><code>"Hello"</code></td>
+</tr>
+</tbody>
+</table><pre data-bid="b3330"><code>let s1: &amp;str = "Hello";
+
+let s2: String = String::from("Hello");
+</code></pre><ul data-bid="b3331">
+<li><code>String</code>: Chuỗi có ownership, có thể mở rộng.</li>
+<li><code>&amp;str</code>: Reference đến một đoạn chuỗi UTF-8.</li>
+</ul><h2 data-bid="b3332"><strong>2. Khởi tạo String</strong></h2><h3 data-bid="b3333"><strong>Cách 1: String::new()</strong></h3><pre data-bid="b3334"><code>let mut s = String::new();
+</code></pre><h3 data-bid="b3335"><strong>Cách 2: String::from()</strong></h3><pre data-bid="b3336"><code>let s = String::from("Hello Rust");
+</code></pre><h3 data-bid="b3337"><strong>Cách 3: to_string()</strong></h3><pre data-bid="b3338"><code>let s = "Hello Rust".to_string();
+</code></pre><p data-bid="b3339">Hai cách cuối có kết quả tương đương.</p><h2 data-bid="b3340"><strong>3. Thay đổi String</strong></h2><h3 data-bid="b3341"><strong>Thêm chuỗi bằng </strong><code>push_str()</code></h3><pre data-bid="b3342"><code>let mut s = String::from("Hello");
+
+s.push_str(" Rust");
+
+println!("{s}");
+</code></pre><p data-bid="b3343">Kết quả:</p><pre data-bid="b3344"><code>Hello Rust
+</code></pre><p data-bid="b3345"><code>push_str()</code> nhận một <code>&amp;str</code>, không lấy ownership của chuỗi được truyền vào.</p><pre data-bid="b3346"><code>let mut s1 = String::from("Hello ");
+let s2 = String::from("Rust");
+
+s1.push_str(&amp;s2);
+
+println!("{s1}");
+println!("{s2}"); // Vẫn sử dụng được
+</code></pre><h3 data-bid="b3347"><strong>Thêm một ký tự bằng </strong><code>push()</code></h3><pre data-bid="b3348"><code>let mut s = String::from("Hel");
+
+s.push('l');
+s.push('o');
+</code></pre><p data-bid="b3349">Kết quả: <code>Hello</code>.</p><p data-bid="b3350">Lưu ý:</p><ul data-bid="b3351">
+<li><code>push_str()</code> nhận <code>&amp;str</code>.</li>
+<li><code>push()</code> nhận <code>char</code>.</li>
+<li><code>char</code> sử dụng dấu nháy đơn.</li>
+</ul><h2 data-bid="b3352"><strong>4. Nối chuỗi bằng toán tử </strong><code>+</code></h2><pre data-bid="b3353"><code>let s1 = String::from("Hello ");
+let s2 = String::from("Rust");
+
+let s3 = s1 + &amp;s2;
+
+println!("{s3}");
+</code></pre><p data-bid="b3354">Kết quả: <code>Hello Rust</code>.</p><h3 data-bid="b3355"><strong>Ownership khi nối chuỗi</strong></h3><pre data-bid="b3356"><code>let s3 = s1 + &amp;s2;
+</code></pre><ul data-bid="b3357">
+<li><code>s1</code>: Bị chuyển ownership, không thể tiếp tục sử dụng.</li>
+<li><code>s2</code>: Chỉ được mượn, vẫn sử dụng được.</li>
+<li><code>s3</code>: Sở hữu chuỗi kết quả.</li>
+</ul><p data-bid="b3358"><code>s1</code> → <strong>Move ownership</strong> → <code>s3</code></p><p data-bid="b3359"><code>s2</code> → <strong>Borrow</strong> → <code>&amp;s2</code></p><p data-bid="b3360">Nguyên nhân là toán tử <code>+</code> sử dụng phương thức <code>add()</code> có dạng:</p><pre data-bid="b3361"><code>fn add(self, s: &amp;str) -&gt; String
+</code></pre><p data-bid="b3362"><code>self</code> nhận ownership của chuỗi đầu tiên.</p><h2 data-bid="b3363"><strong>5. Nối nhiều chuỗi bằng </strong><code>format!</code></h2><pre data-bid="b3364"><code>let first_name = String::from("Thanh");
+let last_name = String::from("Dat");
+
+let full_name = format!("{first_name} {last_name}");
+
+println!("{full_name}");
+</code></pre><p data-bid="b3365">Ưu điểm:</p><ul data-bid="b3366">
+<li>Dễ đọc.</li>
+<li>Nối được nhiều chuỗi.</li>
+<li>Không lấy ownership của các biến được định dạng.</li>
+</ul><table data-bid="b3367">
+<thead>
+<tr>
+<th>Cách nối</th>
+<th>Ownership</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>push_str()</code></td>
+<td>Thay đổi chuỗi đích</td>
+</tr>
+<tr>
+<td><code>s1 + &amp;s2</code></td>
+<td>Move <code>s1</code></td>
+</tr>
+<tr>
+<td><code>format!()</code></td>
+<td>Không move các biến được định dạng</td>
+</tr>
+</tbody>
+</table><p data-bid="b3368"><strong>Khuyến nghị:</strong> Khi nối nhiều chuỗi, ưu tiên <code>format!()</code> để code dễ đọc.</p><h2 data-bid="b3369"><strong>6. Tại sao không thể truy cập String bằng Index?</strong></h2><p data-bid="b3370">Code sau bị lỗi:</p><pre data-bid="b3371"><code>let s = String::from("Hello");
+
+let first = s[0]; // Error
+</code></pre><p data-bid="b3372">Nguyên nhân: Rust sử dụng UTF-8, mỗi ký tự có thể chiếm số byte khác nhau.</p><p data-bid="b3373"><strong>Chuỗi ASCII</strong></p><p data-bid="b3374"><strong>H</strong></p><p data-bid="b3375">1 byte</p><p data-bid="b3376"><strong>e</strong></p><p data-bid="b3377">1 byte</p><p data-bid="b3378"><strong>l</strong></p><p data-bid="b3379">1 byte</p><p data-bid="b3380"><strong>l</strong></p><p data-bid="b3381">1 byte</p><p data-bid="b3382"><strong>o</strong></p><p data-bid="b3383">1 byte</p><p data-bid="b3384">Tổng cộng: 5 byte</p><p data-bid="b3385"><strong>Chuỗi UTF-8</strong></p><p data-bid="b3386"><strong>H</strong></p><p data-bid="b3387">1 byte</p><p data-bid="b3388"><strong>ế</strong></p><p data-bid="b3389">3 bytes</p><p data-bid="b3390"><strong>l</strong></p><p data-bid="b3391">1 byte</p><p data-bid="b3392"><strong>l</strong></p><p data-bid="b3393">1 byte</p><p data-bid="b3394"><strong>o</strong></p><p data-bid="b3395">1 byte</p><p data-bid="b3396">Tổng cộng: 7 byte</p><p data-bid="b3397">Ví dụ:</p><pre data-bid="b3398"><code>let s = String::from("ế");
+
+println!("{}", s.len()); // 3
+</code></pre><p data-bid="b3399"><code>len()</code> trả về số byte, không phải số ký tự.</p><p data-bid="b3400">Rust không hỗ trợ <code>s[index]</code> vì không thể xác định đơn giản index đó đại diện cho byte hay ký tự.</p><h2 data-bid="b3401"><strong>7. Cắt chuỗi bằng Slice</strong></h2><pre data-bid="b3402"><code>let s = String::from("Hello Rust");
+
+let hello = &amp;s[0..5];
+
+println!("{hello}");
+</code></pre><p data-bid="b3403">Kết quả: <code>Hello</code>.</p><p data-bid="b3404">Tuy nhiên, vị trí cắt phải nằm đúng ranh giới ký tự UTF-8.</p><pre data-bid="b3405"><code>let s = String::from("ế");
+
+let part = &amp;s[0..1]; // Panic
+</code></pre><p data-bid="b3406">Vì ký tự <code>ế</code> chiếm 3 byte, cắt tại byte thứ nhất sẽ làm hỏng UTF-8.</p><h2 data-bid="b3407"><strong>8. Duyệt String</strong></h2><h3 data-bid="b3408"><strong>Duyệt theo ký tự Unicode</strong></h3><pre data-bid="b3409"><code>let s = String::from("Hello");
+
+for c in s.chars() {
+    println!("{c}");
+}
+</code></pre><h3 data-bid="b3410"><strong>Duyệt theo byte</strong></h3><pre data-bid="b3411"><code>let s = String::from("Hello");
+
+for b in s.bytes() {
+    println!("{b}");
+}
+</code></pre><h3 data-bid="b3412"><strong>Phân biệt</strong></h3><table data-bid="b3413">
+<thead>
+<tr>
+<th>Method</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>len()</code></td>
+<td>Độ dài tính bằng byte</td>
+</tr>
+<tr>
+<td><code>chars()</code></td>
+<td>Duyệt Unicode scalar value</td>
+</tr>
+<tr>
+<td><code>bytes()</code></td>
+<td>Duyệt từng byte</td>
+</tr>
+<tr>
+<td><code>push()</code></td>
+<td>Thêm một <code>char</code></td>
+</tr>
+<tr>
+<td><code>push_str()</code></td>
+<td>Thêm một <code>&amp;str</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3414">Lưu ý: Một ký tự mà người dùng nhìn thấy đôi khi được tạo thành từ nhiều Unicode scalar value. Vì vậy, <code>chars()</code> không phải lúc nào cũng tương ứng với số ký tự hiển thị.</p><p data-bid="b3415">Nguồn: </p><p data-bid="b3416"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3417">The Rust Programming Language</p><h1 data-bid="b3418"><strong>8.3. Storing Keys with Associated Values in Hash Maps</strong></h1><h2 data-bid="b3419"><strong>1. HashMap là gì?</strong></h2><p data-bid="b3420"><code>HashMap&lt;K, V&gt;</code> là cấu trúc dữ liệu lưu trữ các cặp Key – Value.</p><ul data-bid="b3421">
+<li><code>K</code>: Kiểu dữ liệu của Key.</li>
+<li><code>V</code>: Kiểu dữ liệu của Value.</li>
+<li>Mỗi Key là duy nhất.</li>
+<li>Nhiều Key có thể có cùng Value.</li>
+<li>Không đảm bảo thứ tự khi duyệt.</li>
+</ul><h3 data-bid="b3422"><strong>HashMap\<string, i32=""></string,></strong></h3><table data-bid="b3423">
+<thead>
+<tr>
+<th><strong>Key</strong></th>
+<th><strong>Value</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apple</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Banana</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>30</td>
+</tr>
+</tbody>
+</table><p data-bid="b3424">Tương đương với C#:</p><pre data-bid="b3425"><code>Dictionary&lt;string, int&gt; products = new();
+</code></pre><h2 data-bid="b3426"><strong>2. Khởi tạo HashMap</strong></h2><p data-bid="b3427">Cần import từ thư viện chuẩn.</p><pre data-bid="b3428"><code>use std::collections::HashMap;
+
+fn main() {
+    let mut scores = HashMap::new();
+
+    scores.insert(String::from("Blue"), 10);
+    scores.insert(String::from("Yellow"), 50);
+}
+</code></pre><p data-bid="b3429">Rust tự suy luận kiểu:</p><pre data-bid="b3430"><code>HashMap&lt;String, i32&gt;
+</code></pre><p data-bid="b3431">Nếu muốn khai báo rõ ràng:</p><pre data-bid="b3432"><code>let mut scores: HashMap&lt;String, i32&gt; = HashMap::new();
+</code></pre><h2 data-bid="b3433"><strong>3. Truy cập Value bằng </strong><code>get()</code></h2><pre data-bid="b3434"><code>let team = String::from("Blue");
+
+let score = scores.get(&amp;team);
+</code></pre><p data-bid="b3435"><code>get()</code> trả về <code>Option&lt;&amp;V&gt;</code>.</p><h3 data-bid="b3436"><strong>Sử dụng </strong><code>match</code></h3><pre data-bid="b3437"><code>match scores.get(&amp;team) {
+    Some(score) =&gt; println!("{score}"),
+    None =&gt; println!("Không tìm thấy"),
+}
+</code></pre><h3 data-bid="b3438"><strong>Sử dụng giá trị mặc định</strong></h3><pre data-bid="b3439"><code>let score = scores.get(&amp;team).copied().unwrap_or(0);
+</code></pre><p data-bid="b3440">Giải thích:</p><ul data-bid="b3441">
+<li><code>get()</code>: Trả về <code>Option&lt;&amp;i32&gt;</code>.</li>
+<li><code>copied()</code>: Sao chép giá trị thành <code>Option&lt;i32&gt;</code>.</li>
+<li><code>unwrap_or(0)</code>: Nếu không tồn tại thì trả về <code>0</code>.</li>
+</ul><h2 data-bid="b3442"><strong>4. Duyệt HashMap</strong></h2><pre data-bid="b3443"><code>for (key, value) in &amp;scores {
+    println!("{key}: {value}");
+}
+</code></pre><p data-bid="b3444">Kết quả có thể là:</p><pre data-bid="b3445"><code>Blue: 10
+Yellow: 50
+</code></pre><p data-bid="b3446">Thứ tự có thể thay đổi giữa các lần chạy.</p><h2 data-bid="b3447"><strong>5. Ownership trong HashMap</strong></h2><pre data-bid="b3448"><code>let key = String::from("Color");
+let value = String::from("Blue");
+
+let mut map = HashMap::new();
+
+map.insert(key, value);
+</code></pre><p data-bid="b3449">Sau khi gọi <code>insert()</code>:</p><ul data-bid="b3450">
+<li>HashMap sở hữu <code>key</code> và <code>value</code>.</li>
+<li>Hai biến <code>key</code>, <code>value</code> không thể tiếp tục sử dụng.</li>
+</ul><pre data-bid="b3451"><code>println!("{key}"); // Error
+</code></pre><p data-bid="b3452">Nếu muốn giữ lại dữ liệu:</p><pre data-bid="b3453"><code>map.insert(key.clone(), value.clone());
+</code></pre><p data-bid="b3454">Nếu kiểu dữ liệu implement <code>Copy</code>, chẳng hạn <code>i32</code>, Rust sẽ sao chép thay vì move.</p><p data-bid="b3455">Cũng có thể lưu reference trong HashMap, nhưng dữ liệu được tham chiếu phải tồn tại đủ lâu (liên quan đến Lifetime ở chương 10).</p><h2 data-bid="b3456"><strong>6. Cập nhật HashMap</strong></h2><p data-bid="b3457">Có ba trường hợp quan trọng.</p><h3 data-bid="b3458"><strong>Trường hợp 1: Ghi đè giá trị</strong></h3><pre data-bid="b3459"><code>scores.insert(String::from("Blue"), 10);
+
+scores.insert(String::from("Blue"), 25);
+</code></pre><p data-bid="b3460">Kết quả:</p><pre data-bid="b3461"><code>{"Blue": 25}
+</code></pre><p data-bid="b3462">Nếu Key đã tồn tại, <code>insert()</code> sẽ thay thế Value cũ.</p><h3 data-bid="b3463"><strong>Trường hợp 2: Chỉ thêm khi Key chưa tồn tại</strong></h3><p data-bid="b3464">Sử dụng <code>entry().or_insert()</code>.</p><pre data-bid="b3465"><code>scores.entry(String::from("Blue")).or_insert(50);
+
+scores.entry(String::from("Yellow")).or_insert(50);
+</code></pre><p data-bid="b3466">Giả sử ban đầu <code>Blue = 10</code>.</p><p data-bid="b3467">Kết quả:</p><pre data-bid="b3468"><code>Blue: 10
+Yellow: 50
+</code></pre><ul data-bid="b3469">
+<li><code>Blue</code> đã tồn tại nên giữ nguyên.</li>
+<li><code>Yellow</code> chưa tồn tại nên được thêm mới.</li>
+</ul><h3 data-bid="b3470"><strong>Trường hợp 3: Cập nhật dựa trên giá trị cũ</strong></h3><pre data-bid="b3471"><code>let score = scores
+    .entry(String::from("Blue"))
+    .or_insert(0);
+
+*score += 10;
+</code></pre><p data-bid="b3472"><code>or_insert()</code> trả về mutable reference (<code>&amp;mut V</code>).</p><ul data-bid="b3473">
+<li>Nếu Key chưa tồn tại: Thêm giá trị <code>0</code>.</li>
+<li>Nếu Key đã tồn tại: Lấy reference đến giá trị hiện tại.</li>
+<li><code>*score += 10</code>: Tăng giá trị thêm 10.</li>
+</ul><h2 data-bid="b3474"><strong>7. Ví dụ thực tế: Đếm số lần xuất hiện của từ</strong></h2><p data-bid="b3475">Đây là ví dụ quan trọng trong tài liệu Rust.</p><pre data-bid="b3476"><code>use std::collections::HashMap;
+
+fn main() {
+    let text = "hello world hello rust world hello";
+
+    let mut map = HashMap::new();
+
+    for word in text.split_whitespace() {
+        let count = map.entry(word).or_insert(0);
+
+        *count += 1;
+    }
+
+    println!("{map:?}");
+}
+</code></pre><p data-bid="b3477">Kết quả (thứ tự có thể khác):</p><h3 data-bid="b3478"><strong>Word Count</strong></h3><p data-bid="b3479">hello</p><p data-bid="b3480"><strong>3</strong></p><p data-bid="b3481">world</p><p data-bid="b3482"><strong>2</strong></p><p data-bid="b3483">rust</p><p data-bid="b3484"><strong>1</strong></p><h3 data-bid="b3485"><strong>Giải thích từng bước</strong></h3><pre data-bid="b3486"><code>for word in text.split_whitespace()
+</code></pre><p data-bid="b3487">Tách chuỗi thành từng từ và duyệt qua chúng.</p><pre data-bid="b3488"><code>let count = map.entry(word).or_insert(0);
+</code></pre><p data-bid="b3489">Nếu từ chưa tồn tại thì khởi tạo số lần xuất hiện bằng <code>0</code>.</p><pre data-bid="b3490"><code>*count += 1;
+</code></pre><p data-bid="b3491">Tăng số lần xuất hiện lên 1.</p><h3 data-bid="b3492"><strong>Mô phỏng quá trình đếm</strong></h3><p data-bid="b3493">hello</p><p data-bid="b3494">world</p><p data-bid="b3495">hello</p><p data-bid="b3496">rust</p><p data-bid="b3497">world</p><p data-bid="b3498">hello</p><p data-bid="b3499">Đã xử lý 0/6 từHashMap đang rỗng.</p><p data-bid="b3500">ResetBước tiếp theo</p><h2 data-bid="b3501"><strong>8. Các phương thức HashMap thường dùng</strong></h2><table data-bid="b3502">
+<thead>
+<tr>
+<th>Method</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new()</code></td>
+<td>Khởi tạo HashMap</td>
+</tr>
+<tr>
+<td><code>insert()</code></td>
+<td>Thêm hoặc ghi đè</td>
+</tr>
+<tr>
+<td><code>get()</code></td>
+<td>Lấy Value theo Key</td>
+</tr>
+<tr>
+<td><code>remove()</code></td>
+<td>Xóa theo Key</td>
+</tr>
+<tr>
+<td><code>contains_key()</code></td>
+<td>Kiểm tra Key tồn tại</td>
+</tr>
+<tr>
+<td><code>entry()</code></td>
+<td>Truy cập một Entry</td>
+</tr>
+<tr>
+<td><code>or_insert()</code></td>
+<td>Thêm nếu chưa tồn tại</td>
+</tr>
+<tr>
+<td><code>len()</code></td>
+<td>Số cặp Key – Value</td>
+</tr>
+<tr>
+<td><code>is_empty()</code></td>
+<td>Kiểm tra rỗng</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>Xóa toàn bộ</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3503"><strong>9. Hashing Function</strong></h2><p data-bid="b3504">HashMap sử dụng hàm băm để xác định vị trí lưu trữ dữ liệu.</p><p data-bid="b3505"><a href="https://images.openai.com/static-rsc-4/GXHAFQxvBDCLis2ey0x4V1vH0W8WDTB_6VuPQWzkqA_ZOvTg2EmyuoGwrRzyjRwYWOnZ_EXikqfhqQ3FjkLmlGQNM3Ax65vWNJt42NVpc-3VlvjScX7AxsIg1z4GV07A975RgNHS32yRiCfMrJZGBPY5KB81l8gQAcnnmo3z0qQ?purpose=inline">A Beginner’s Guide to Data Structure and Algorithm (DSA)</a></p><p data-bid="b3506"><a href="https://www.bosscoderacademy.com/blog/beginners-guide-to-data-structures-and-algorithms?utm_source=chatgpt.com">bosscoderacademy.com</a></p><p data-bid="b3507">Quy trình cơ bản:</p><ol data-bid="b3508">
+<li>Nhận Key.</li>
+<li>Tính giá trị Hash.</li>
+<li>Xác định vị trí lưu trữ.</li>
+<li>Lưu hoặc tìm kiếm Value.</li>
+</ol><p data-bid="b3509">HashMap có tốc độ truy xuất trung bình rất nhanh, thường là O(1).</p><p data-bid="b3510">Rust sử dụng thuật toán băm mặc định có khả năng chống lại các cuộc tấn công gây Hash Collision. Có thể thay đổi thuật toán nếu cần tối ưu hiệu năng.</p><p data-bid="b3511">Nguồn: </p><p data-bid="b3512"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b3513">The Rust Programming Language</p><h1 data-bid="b3514"><strong>8.4. So sánh Vector, String và HashMap</strong></h1><table data-bid="b3515">
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>Vec</th>
+<th>String</th>
+<th>HashMap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lưu trữ</td>
+<td>Phần tử</td>
+<td>Văn bản UTF-8</td>
+<td>Key – Value</td>
+</tr>
+<tr>
+<td>Kích thước linh hoạt</td>
+<td>Có</td>
+<td>Có</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>Truy cập</td>
+<td>Index</td>
+<td>Slice, iterator</td>
+<td>Key</td>
+</tr>
+<tr>
+<td>Thứ tự</td>
+<td>Có</td>
+<td>Có</td>
+<td>Không đảm bảo</td>
+</tr>
+<tr>
+<td>Kiểu dữ liệu</td>
+<td>Một kiểu T</td>
+<td>UTF-8</td>
+<td>K và V</td>
+</tr>
+<tr>
+<td>Thêm dữ liệu</td>
+<td><code>push()</code></td>
+<td><code>push_str()</code></td>
+<td><code>insert()</code></td>
+</tr>
+<tr>
+<td>Xóa dữ liệu</td>
+<td><code>remove()</code></td>
+<td><code>remove()</code></td>
+<td><code>remove()</code></td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3516"><strong>Khi nào nên sử dụng?</strong></h2><h3 data-bid="b3517"><strong>Sử dụng Vector</strong></h3><p data-bid="b3518">Khi cần lưu danh sách sản phẩm, người dùng, đơn hàng.</p><pre data-bid="b3519"><code>let products: Vec&lt;String&gt; = vec![
+    String::from("Laptop"),
+    String::from("Mouse"),
+];
+</code></pre><h3 data-bid="b3520"><strong>Sử dụng String</strong></h3><p data-bid="b3521">Khi cần lưu và xử lý văn bản.</p><pre data-bid="b3522"><code>let mut message = String::from("Hello");
+
+message.push_str(" World");
+</code></pre><h3 data-bid="b3523"><strong>Sử dụng HashMap</strong></h3><p data-bid="b3524">Khi cần tìm kiếm dữ liệu theo Key.</p><pre data-bid="b3525"><code>let mut inventory = HashMap::new();
+
+inventory.insert("Apple", 100);
+inventory.insert("Banana", 50);
+</code></pre><h1 data-bid="b3526"><strong>8.5. Ví dụ tổng hợp thực tế</strong></h1><p data-bid="b3527">Xây dựng chương trình quản lý số lượng sản phẩm bằng HashMap và Vector.</p><pre data-bid="b3528"><code>use std::collections::HashMap;
+
+fn main() {
+    let mut inventory: HashMap&lt;String, i32&gt; = HashMap::new();
+
+    inventory.insert(String::from("Laptop"), 10);
+    inventory.insert(String::from("Mouse"), 50);
+    inventory.insert(String::from("Keyboard"), 30);
+
+    // Thêm 5 Laptop
+    let quantity = inventory
+        .entry(String::from("Laptop"))
+        .or_insert(0);
+
+    *quantity += 5;
+
+    // Tìm kiếm sản phẩm
+    let name = String::from("Laptop");
+
+    match inventory.get(&amp;name) {
+        Some(qty) =&gt; println!("{name}: {qty}"),
+        None =&gt; println!("Không tìm thấy"),
+    }
+
+    // Duyệt toàn bộ sản phẩm
+    for (name, qty) in &amp;inventory {
+        println!("{name}: {qty}");
+    }
+}
+</code></pre><p data-bid="b3529">Kết quả có thể là:</p><pre data-bid="b3530"><code>Laptop: 15
+Laptop: 15
+Mouse: 50
+Keyboard: 30
+</code></pre><h1 data-bid="b3531"><strong>8.6. Tổng kết kiến thức cần nhớ</strong></h1><h2 data-bid="b3532"><strong>Vector</strong></h2><pre data-bid="b3533"><code>let mut v = vec![1, 2, 3];
+
+v.push(4);
+
+let first = v.get(0);
+
+for item in &amp;v {
+    println!("{item}");
+}
+</code></pre><h2 data-bid="b3534"><strong>String</strong></h2><pre data-bid="b3535"><code>let mut s = String::from("Hello");
+
+s.push_str(" Rust");
+s.push('!');
+
+println!("{s}");
+</code></pre><h2 data-bid="b3536"><strong>HashMap</strong></h2><pre data-bid="b3537"><code>use std::collections::HashMap;
+
+let mut map = HashMap::new();
+
+map.insert("Apple", 10);
+
+let value = map.get("Apple");
+
+*map.entry("Apple").or_insert(0) += 1;
+</code></pre><h2 data-bid="b3538"><strong>Những điểm dễ nhầm lẫn</strong></h2><table data-bid="b3539">
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Cần ghi nhớ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec&lt;T&gt;</code></td>
+<td>Chỉ chứa một kiểu dữ liệu</td>
+</tr>
+<tr>
+<td><code>get()</code></td>
+<td>Trả về <code>Option</code></td>
+</tr>
+<tr>
+<td>Index Vector</td>
+<td>Có thể gây panic</td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td>Sở hữu dữ liệu</td>
+</tr>
+<tr>
+<td><code>&amp;str</code></td>
+<td>Mượn dữ liệu chuỗi</td>
+</tr>
+<tr>
+<td><code>String::len()</code></td>
+<td>Đếm byte</td>
+</tr>
+<tr>
+<td><code>s1 + &amp;s2</code></td>
+<td>Move ownership của <code>s1</code></td>
+</tr>
+<tr>
+<td><code>format!()</code></td>
+<td>Không move các biến được định dạng</td>
+</tr>
+<tr>
+<td><code>HashMap</code></td>
+<td>Key duy nhất</td>
+</tr>
+<tr>
+<td><code>insert()</code></td>
+<td>Ghi đè nếu Key tồn tại</td>
+</tr>
+<tr>
+<td><code>or_insert()</code></td>
+<td>Chỉ thêm nếu Key chưa tồn tại</td>
+</tr>
+<tr>
+<td><code>&amp;mut</code></td>
+<td>Mượn để thay đổi dữ liệu</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Dereference reference</td>
+</tr>
+</tbody>
+</table><h1 data-bid="b3540"><strong>8.7. Kiến thức trọng tâm khi học Rust</strong></h1><p data-bid="b3541">Hiểu cách sử dụng <code>Vec&lt;T&gt;</code>.</p><p data-bid="b3542">Phân biệt <code>String</code> và <code>&amp;str</code>.</p><p data-bid="b3543">Hiểu Ownership và Borrowing trong Collection.</p><p data-bid="b3544">Hiểu UTF-8 và lý do String không hỗ trợ Index.</p><p data-bid="b3545">Sử dụng <code>HashMap</code> để lưu Key – Value.</p><p data-bid="b3546">Hiểu <code>entry().or_insert()</code>.</p><p data-bid="b3547">Xử lý <code>Option</code> khi truy cập dữ liệu.</p><p data-bid="b3548"><strong>Đánh giá độ quan trọng:</strong> Chương 8 rất quan trọng khi lập trình Rust thực tế, đặc biệt là <code>Vec</code>, <code>String</code>, <code>HashMap</code> và cách kết hợp chúng với Ownership, Borrowing, Option.</p><h3 data-bid="b3549"><strong>Tài liệu gốc</strong></h3><ul data-bid="b3550">
+<li><a href="https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html?utm_source=chatgpt.com">8.0 – Common Collections</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch08-01-vectors.html?utm_source=chatgpt.com">8.1 – Vectors</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch08-02-strings.html?utm_source=chatgpt.com">8.2 – Strings</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch08-03-hash-maps.html?utm_source=chatgpt.com">8.3 – Hash Maps</a></li>
+</ul><p data-bid="b3551"><strong>Chương tiếp theo:</strong> Chapter 9 – Error Handling (Xử lý lỗi với <code>Result</code>, <code>panic!</code> và các cơ chế xử lý lỗi trong Rust).</p>
+</main>
+<nav class="ch-nav"><a href="07-package-crate-module.html">← Chương 7: Package, Crate và Module</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 4: Quyền sở hữu – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="03-khai-niem-lap-trinh.html">← Chương 3: Khái niệm lập trình phổ biến</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="05-struct.html">Chương 5: Struct →</a></nav>
+<main data-chapter="c4">
+<h1 data-bid="b1661"><strong>Chương 4: Tìm hiểu về quyền sở hữu (Understanding Ownership)</strong></h1><p data-bid="b1662"><strong>Nguồn:</strong> The Rust Programming Language – Chapter 4, tài liệu chính thức của Rust.</p><p data-bid="b1663"><a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html?utm_source=chatgpt.com">Chapter 4 – Understanding Ownership</a></p><h2 data-bid="b1664"><strong>Giới thiệu</strong></h2><p data-bid="b1665">Quyền sở hữu (Ownership) là một trong những tính năng độc đáo nhất của Rust. Nó cho phép Rust đảm bảo an toàn bộ nhớ (Memory Safety) mà không cần sử dụng bộ thu gom rác (Garbage Collector).</p><p data-bid="b1666">Quyền sở hữu là một khái niệm mới đối với nhiều lập trình viên. Mặc dù vậy, khi hiểu được cách thức hoạt động của nó, bạn sẽ có thể viết những chương trình an toàn và hiệu quả hơn.</p><p data-bid="b1667">Trong chương này, chúng ta sẽ tìm hiểu:</p><ul data-bid="b1668">
+<li>Quyền sở hữu là gì và cách Rust sử dụng nó.</li>
+<li>Cách mượn dữ liệu (Borrowing) và tham chiếu (References).</li>
+<li>Cách Rust sử dụng các quy tắc về quyền sở hữu để đảm bảo an toàn bộ nhớ trong thời gian biên dịch (Compile Time).</li>
+</ul><p data-bid="b1669">Trước tiên, chúng ta sẽ tìm hiểu quyền sở hữu thông qua một số ví dụ. Sau đó, chúng ta sẽ áp dụng các quy tắc này vào những đoạn code thực tế.</p><h2 data-bid="b1670"><strong>4.1. Quyền sở hữu là gì? (What Is Ownership?)</strong></h2><p data-bid="b1671">Quyền sở hữu là một tập hợp các quy tắc chi phối cách một chương trình Rust quản lý bộ nhớ. Tất cả các chương trình đều phải quản lý cách sử dụng bộ nhớ máy tính trong quá trình chạy.</p><p data-bid="b1672">Một số ngôn ngữ sử dụng bộ thu gom rác (Garbage Collector), liên tục tìm kiếm bộ nhớ không còn được sử dụng và giải phóng nó.</p><p data-bid="b1673">Một số ngôn ngữ khác yêu cầu lập trình viên phải tự cấp phát và giải phóng bộ nhớ một cách rõ ràng.</p><p data-bid="b1674">Rust sử dụng một cách tiếp cận khác: bộ nhớ được quản lý thông qua một hệ thống các quy tắc quyền sở hữu, được kiểm tra bởi trình biên dịch (Compiler).</p><p data-bid="b1675">Nếu bất kỳ quy tắc nào bị vi phạm, chương trình sẽ không được biên dịch.</p><p data-bid="b1676">Quyền sở hữu không làm tăng thêm chi phí khi chương trình chạy (Runtime Overhead).</p><h3 data-bid="b1677"><strong>Stack và Heap</strong></h3><p data-bid="b1678">Trong nhiều ngôn ngữ lập trình, bạn không cần phải quan tâm quá nhiều đến Stack và Heap. Tuy nhiên, trong Rust, việc hiểu rõ hai vùng bộ nhớ này sẽ giúp bạn hiểu cách thức hoạt động của quyền sở hữu.</p><p data-bid="b1679">Cả Stack và Heap đều là những vùng bộ nhớ mà chương trình có thể sử dụng trong thời gian chạy, nhưng chúng hoạt động theo những cách khác nhau.</p><p data-bid="b1680"><strong>Stack (Ngăn xếp)</strong> lưu trữ dữ liệu theo nguyên tắc vào sau ra trước (Last In, First Out – LIFO).</p><p data-bid="b1681">Hãy tưởng tượng một chồng đĩa: khi bạn đặt thêm một chiếc đĩa lên trên, chiếc đĩa đó sẽ là chiếc đầu tiên được lấy ra.</p><p data-bid="b1682">Việc lưu trữ dữ liệu trên Stack rất nhanh vì:</p><ul data-bid="b1683">
+<li>Khi thêm dữ liệu, Stack không cần tìm kiếm vị trí trống.</li>
+<li>Khi lấy dữ liệu ra, chỉ cần loại bỏ phần tử trên cùng.</li>
+<li>Tất cả dữ liệu trên Stack phải có kích thước cố định và được xác định tại thời điểm biên dịch.</li>
+</ul><p data-bid="b1684"><strong>Heap (Vùng nhớ động)</strong> là nơi lưu trữ dữ liệu có kích thước không xác định tại thời điểm biên dịch hoặc có thể thay đổi trong quá trình chạy.</p><p data-bid="b1685">Khi lưu dữ liệu trên Heap, chương trình yêu cầu hệ điều hành cấp phát một vùng nhớ có kích thước phù hợp. Sau đó, chương trình nhận được một con trỏ (Pointer) trỏ đến địa chỉ vùng nhớ đó.</p><p data-bid="b1686">Việc truy cập dữ liệu trên Heap thường chậm hơn Stack vì phải truy cập thông qua con trỏ.</p><p data-bid="b1687"><strong>Ví dụ:</strong></p><pre data-bid="b1688"><code>fn main() {
+    let x = 5;
+    let y = String::from("hello");
+}
+</code></pre><ul data-bid="b1689">
+<li><code>x</code> là một số nguyên có kích thước cố định. Giá trị của nó được lưu trên Stack.</li>
+<li><code>y</code> là một biến kiểu <code>String</code>. Phần dữ liệu quản lý của nó được lưu trên Stack, còn nội dung chuỗi <code>"hello"</code> được lưu trên Heap.</li>
+</ul><p data-bid="b1690">Lưu ý: Cách bố trí bộ nhớ cụ thể có thể phụ thuộc vào kiểu dữ liệu và cách triển khai. Đây là mô hình đơn giản để hiểu nguyên lý.</p><h3 data-bid="b1691"><strong>Các quy tắc về quyền sở hữu (Ownership Rules)</strong></h3><p data-bid="b1692">Rust có ba quy tắc chính về quyền sở hữu:</p><ol data-bid="b1693">
+<li>Mỗi giá trị trong Rust đều có một biến sở hữu (Owner).</li>
+<li>Tại một thời điểm, mỗi giá trị chỉ có duy nhất một Owner.</li>
+<li>Khi Owner vượt ra khỏi phạm vi hoạt động (Scope), giá trị đó sẽ bị hủy (Dropped).</li>
+</ol><p data-bid="b1694">Hãy ghi nhớ ba quy tắc này khi tìm hiểu các ví dụ tiếp theo.</p><h3 data-bid="b1695"><strong>Phạm vi hoạt động của biến (Variable Scope)</strong></h3><p data-bid="b1696">Bây giờ, chúng ta đã vượt qua phần cú pháp Rust cơ bản. Trong các ví dụ tiếp theo, sách sẽ không đưa toàn bộ phần <code>fn main() {</code> vào mỗi đoạn code. Nếu muốn chạy thử, bạn cần tự đặt các ví dụ bên trong hàm <code>main</code>.</p><p data-bid="b1697">Điều này giúp các ví dụ ngắn gọn hơn và tập trung vào nội dung chính thay vì những đoạn code khuôn mẫu.</p><p data-bid="b1698">Để bắt đầu tìm hiểu quyền sở hữu, chúng ta hãy xem xét phạm vi hoạt động của một số biến.</p><p data-bid="b1699">Scope là khoảng phạm vi trong chương trình mà một phần tử có hiệu lực và có thể được sử dụng.</p><p data-bid="b1700">Xét biến sau:</p><pre data-bid="b1701"><code>let s = "hello";
+</code></pre><p data-bid="b1702">Biến <code>s</code> tham chiếu đến một chuỗi ký tự (String Literal). Giá trị của chuỗi này được viết cố định trực tiếp trong mã nguồn chương trình.</p><p data-bid="b1703">Biến <code>s</code> có hiệu lực kể từ thời điểm nó được khai báo cho đến khi kết thúc Scope hiện tại.</p><p data-bid="b1704"><strong>Ví dụ 4-1: Biến và phạm vi hoạt động của nó</strong></p><pre data-bid="b1705"><code>fn main() {
+    {
+        // s chưa có hiệu lực tại đây vì chưa được khai báo
+
+        let s = "hello";
+
+        // s bắt đầu có hiệu lực từ đây
+
+        // thực hiện các thao tác với s
+
+    } // Scope kết thúc, s không còn hiệu lực nữa
+}
+</code></pre><p data-bid="b1706">Nói cách khác, có hai thời điểm quan trọng:</p><ul data-bid="b1707">
+<li>Khi <code>s</code> đi vào Scope, biến bắt đầu có hiệu lực.</li>
+<li>Biến tiếp tục có hiệu lực cho đến khi nó rời khỏi Scope.</li>
+</ul><p data-bid="b1708">Đến đây, mối quan hệ giữa Scope và thời điểm biến có hiệu lực tương tự như trong các ngôn ngữ lập trình khác.</p><p data-bid="b1709">Bây giờ, chúng ta sẽ tiếp tục bằng cách tìm hiểu kiểu dữ liệu <code>String</code>.</p><h3 data-bid="b1710"><strong>Kiểu dữ liệu </strong><code>String</code></h3><p data-bid="b1711">Để minh họa các quy tắc về quyền sở hữu, chúng ta cần một kiểu dữ liệu phức tạp hơn những kiểu đã tìm hiểu trong phần <em>Data Types</em> của Chương 3.</p><p data-bid="b1712">Các kiểu dữ liệu đã học trước đó có những đặc điểm sau:</p><ul data-bid="b1713">
+<li>Có kích thước được xác định trước.</li>
+<li>Có thể lưu trữ trên Stack.</li>
+<li>Khi Scope kết thúc, dữ liệu được loại bỏ khỏi Stack.</li>
+<li>Có thể sao chép nhanh chóng và đơn giản để tạo ra một bản độc lập khi phần khác của chương trình cần sử dụng cùng giá trị đó trong một Scope khác.</li>
+</ul><p data-bid="b1714">Tuy nhiên, chúng ta muốn tìm hiểu dữ liệu được lưu trên Heap và cách Rust xác định thời điểm cần dọn dẹp dữ liệu đó.</p><p data-bid="b1715">Kiểu <code>String</code> là một ví dụ rất phù hợp.</p><p data-bid="b1716">Chúng ta sẽ tập trung vào những đặc điểm của <code>String</code> có liên quan đến quyền sở hữu. Những đặc điểm này cũng áp dụng cho các kiểu dữ liệu phức tạp khác, dù chúng được cung cấp bởi thư viện chuẩn hay do chính bạn tạo ra.</p><p data-bid="b1717">Các khía cạnh khác của <code>String</code> sẽ được thảo luận trong Chương 8.</p><p data-bid="b1718">Trước đây, chúng ta đã tìm hiểu String Literal, tức chuỗi ký tự được viết cố định trong chương trình.</p><p data-bid="b1719">String Literal rất tiện lợi, nhưng không phù hợp với mọi tình huống cần xử lý văn bản.</p><p data-bid="b1720">Có hai lý do chính:</p><ul data-bid="b1721">
+<li>String Literal là bất biến (Immutable), nghĩa là không thể thay đổi nội dung sau khi được khai báo.</li>
+<li>Không phải lúc nào chúng ta cũng biết trước giá trị chuỗi khi viết code. Ví dụ: nếu muốn nhận dữ liệu do người dùng nhập vào và lưu trữ nó thì sao?</li>
+</ul><p data-bid="b1722">Đối với những trường hợp này, Rust cung cấp kiểu dữ liệu <code>String</code>.</p><p data-bid="b1723">Kiểu dữ liệu này quản lý dữ liệu được cấp phát trên Heap. Vì vậy, nó có thể lưu trữ lượng văn bản mà chúng ta chưa biết trước kích thước tại thời điểm biên dịch.</p><p data-bid="b1724">Bạn có thể tạo một <code>String</code> từ String Literal bằng hàm <code>from</code>:</p><pre data-bid="b1725"><code>fn main() {
+    let s = String::from("hello");
+}
+</code></pre><p data-bid="b1726">Toán tử hai dấu hai chấm <code>::</code> cho phép chúng ta đặt hàm <code>from</code> bên trong namespace của kiểu <code>String</code>, thay vì phải sử dụng một tên hàm riêng như <code>string_from</code>.</p><p data-bid="b1727">Chúng ta sẽ tìm hiểu thêm về cú pháp này trong phần <em>Methods</em> của Chương 5 và phần quản lý namespace bằng Module trong Chương 7.</p><p data-bid="b1728">Kiểu chuỗi này có thể thay đổi nội dung:</p><pre data-bid="b1729"><code>fn main() {
+    let mut s = String::from("hello");
+
+    s.push_str(", world!"); // Thêm chuỗi vào cuối String
+
+    println!("{s}"); // In ra: hello, world!
+}
+</code></pre><p data-bid="b1730">Vậy sự khác biệt ở đây là gì? Tại sao <code>String</code> có thể thay đổi nội dung nhưng String Literal thì không?</p><p data-bid="b1731">Sự khác biệt nằm ở cách hai kiểu dữ liệu này quản lý bộ nhớ.</p><h3 data-bid="b1732"><strong>Bộ nhớ và việc cấp phát (Memory and Allocation)</strong></h3><p data-bid="b1733">Đối với String Literal, chúng ta biết nội dung của chuỗi tại thời điểm biên dịch. Vì vậy, văn bản được ghi trực tiếp vào tệp thực thi cuối cùng của chương trình.</p><p data-bid="b1734">Đây là lý do String Literal có tốc độ nhanh và hiệu quả.</p><p data-bid="b1735">Tuy nhiên, những đặc tính này có được nhờ tính bất biến của String Literal.</p><p data-bid="b1736">Đáng tiếc là chúng ta không thể đưa sẵn vào tệp nhị phân một vùng nhớ cho mọi đoạn văn bản có kích thước chưa xác định tại thời điểm biên dịch và có thể thay đổi trong quá trình chương trình chạy.</p><p data-bid="b1737">Đối với kiểu <code>String</code>, để hỗ trợ một đoạn văn bản có thể thay đổi và tăng kích thước, chúng ta cần cấp phát một vùng nhớ trên Heap. Kích thước vùng nhớ này không cần phải được xác định tại thời điểm biên dịch.</p><p data-bid="b1738">Điều này có nghĩa là:</p><ul data-bid="b1739">
+<li>Bộ nhớ phải được yêu cầu từ bộ cấp phát bộ nhớ (Memory Allocator) trong thời gian chạy.</li>
+<li>Chúng ta cần có cách trả lại vùng nhớ này cho bộ cấp phát khi không còn sử dụng <code>String</code>.</li>
+</ul><p data-bid="b1740">Phần đầu tiên do chúng ta thực hiện.</p><p data-bid="b1741">Khi gọi <code>String::from</code>, phần triển khai của hàm sẽ yêu cầu bộ nhớ cần thiết. Đây là cách hoạt động khá phổ biến trong các ngôn ngữ lập trình.</p><p data-bid="b1742">Tuy nhiên, phần thứ hai có sự khác biệt.</p><p data-bid="b1743">Trong các ngôn ngữ sử dụng Garbage Collector (GC), bộ thu gom rác sẽ theo dõi và dọn dẹp bộ nhớ không còn được sử dụng. Vì vậy, chúng ta không cần phải tự quản lý việc này.</p><p data-bid="b1744">Trong phần lớn các ngôn ngữ không có GC, lập trình viên phải tự xác định thời điểm bộ nhớ không còn được sử dụng và gọi lệnh giải phóng bộ nhớ một cách rõ ràng, tương tự như khi yêu cầu cấp phát bộ nhớ.</p><p data-bid="b1745">Thực hiện chính xác công việc này vốn là một vấn đề lập trình khó khăn trong lịch sử.</p><ul data-bid="b1746">
+<li>Nếu quên giải phóng bộ nhớ, chương trình sẽ lãng phí bộ nhớ.</li>
+<li>Nếu giải phóng quá sớm, biến có thể trở thành không hợp lệ.</li>
+<li>Nếu giải phóng hai lần, chương trình cũng gặp lỗi.</li>
+</ul><p data-bid="b1747">Chúng ta cần đảm bảo mỗi thao tác <code>allocate</code> tương ứng chính xác với một thao tác <code>free</code>.</p><p data-bid="b1748">Rust sử dụng một cách tiếp cận khác:</p><p data-bid="b1749"><strong>Bộ nhớ sẽ tự động được trả lại khi biến sở hữu nó vượt ra khỏi Scope.</strong></p><p data-bid="b1750">Hãy xem lại ví dụ về Scope, lần này sử dụng <code>String</code> thay vì String Literal:</p><pre data-bid="b1751"><code>fn main() {
+    {
+        let s = String::from("hello");
+        // s bắt đầu có hiệu lực từ đây
+
+        // thực hiện các thao tác với s
+
+    } // Scope kết thúc, s không còn hiệu lực
+}
+</code></pre><p data-bid="b1752">Thời điểm giải phóng bộ nhớ mà <code>String</code> sử dụng đã được xác định một cách tự nhiên: khi biến <code>s</code> vượt ra khỏi Scope.</p><p data-bid="b1753">Khi một biến vượt ra khỏi Scope, Rust sẽ gọi một hàm đặc biệt thay chúng ta. Hàm này có tên là <code>drop</code>.</p><p data-bid="b1754">Tác giả của kiểu <code>String</code> có thể đặt code giải phóng bộ nhớ bên trong hàm <code>drop</code>.</p><p data-bid="b1755">Rust tự động gọi <code>drop</code> tại dấu ngoặc nhọn đóng <code>}</code>.</p><p data-bid="b1756">Ghi chú: Trong C++, cách giải phóng tài nguyên khi vòng đời của một đối tượng kết thúc đôi khi được gọi là RAII (Resource Acquisition Is Initialization). Nếu bạn đã từng sử dụng mô hình RAII, hàm <code>drop</code> trong Rust sẽ khá quen thuộc.</p><p data-bid="b1757">Cơ chế này có ảnh hưởng rất lớn đến cách viết code Rust.</p><p data-bid="b1758">Ở thời điểm hiện tại, cách hoạt động này có vẻ đơn giản. Tuy nhiên, trong những tình huống phức tạp hơn, khi nhiều biến cùng muốn sử dụng dữ liệu được cấp phát trên Heap, hành vi của chương trình có thể không giống như chúng ta mong đợi.</p><p data-bid="b1759">Hãy cùng tìm hiểu một số tình huống như vậy.</p><h3 data-bid="b1760"><strong>Biến và dữ liệu tương tác với nhau thông qua Move</strong></h3><p data-bid="b1761">Trong Rust, nhiều biến có thể tương tác với cùng một dữ liệu theo những cách khác nhau.</p><p data-bid="b1762"><strong>Ví dụ 4-2: Gán giá trị số nguyên từ biến </strong><code>x</code><strong> cho biến </strong><code>y</code></p><pre data-bid="b1763"><code>fn main() {
+    let x = 5;
+    let y = x;
+}
+</code></pre><p data-bid="b1764">Có thể chúng ta đã đoán được đoạn code này thực hiện điều gì:</p><ul data-bid="b1765">
+<li>Gán giá trị <code>5</code> cho biến <code>x</code>.</li>
+<li>Sao chép giá trị của <code>x</code> và gán cho biến <code>y</code>.</li>
+</ul><p data-bid="b1766">Lúc này, chúng ta có hai biến <code>x</code> và <code>y</code>, cả hai đều có giá trị bằng <code>5</code>.</p><p data-bid="b1767">Đúng là như vậy, bởi vì số nguyên là những giá trị đơn giản, có kích thước cố định và đã biết trước. Hai giá trị <code>5</code> này được lưu trên Stack.</p><p data-bid="b1768">Bây giờ, hãy xem phiên bản sử dụng <code>String</code>:</p><pre data-bid="b1769"><code>fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;
+}
+</code></pre><p data-bid="b1770">Đoạn code này trông rất giống ví dụ trước. Vì vậy, chúng ta có thể nghĩ rằng cách hoạt động cũng tương tự:</p><p data-bid="b1771">Dòng thứ hai sẽ tạo một bản sao giá trị của <code>s1</code> rồi gán cho <code>s2</code>.</p><p data-bid="b1772">Tuy nhiên, thực tế không hoàn toàn như vậy.</p><p data-bid="b1773">Hãy xem cách <code>String</code> hoạt động bên trong.</p><p data-bid="b1774">Một giá trị <code>String</code> gồm ba thành phần:</p><ol data-bid="b1775">
+<li>Con trỏ (Pointer) đến vùng nhớ chứa nội dung chuỗi.</li>
+<li>Độ dài (Length).</li>
+<li>Dung lượng (Capacity).</li>
+</ol><p data-bid="b1776">Ba thành phần này được lưu trên Stack.</p><p data-bid="b1777">Phần nội dung thực tế của chuỗi được lưu trên Heap.</p><p data-bid="b1778">Hình 4-1. Cấu trúc bộ nhớ của một String chứa giá trị "hello" được gán cho s1.</p><p data-bid="b1779">Độ dài (Length) cho biết lượng bộ nhớ, tính bằng byte, mà nội dung hiện tại của <code>String</code> đang sử dụng.</p><p data-bid="b1780">Dung lượng (Capacity) cho biết tổng lượng bộ nhớ, tính bằng byte, mà <code>String</code> đã nhận được từ bộ cấp phát bộ nhớ.</p><p data-bid="b1781">Sự khác biệt giữa Length và Capacity rất quan trọng, nhưng trong phạm vi nội dung hiện tại, chúng ta có thể tạm thời bỏ qua Capacity.</p><p data-bid="b1782">Khi gán <code>s1</code> cho <code>s2</code>, dữ liệu cấu trúc của <code>String</code> được sao chép. Điều đó có nghĩa là chúng ta sao chép:</p><ul data-bid="b1783">
+<li>Con trỏ.</li>
+<li>Độ dài.</li>
+<li>Dung lượng.</li>
+</ul><p data-bid="b1784">Những thành phần này nằm trên Stack.</p><p data-bid="b1785"><strong>Chúng ta không sao chép dữ liệu trên Heap mà con trỏ đang trỏ đến.</strong></p><p data-bid="b1786">Nói cách khác, cả <code>s1</code> và <code>s2</code> đều trỏ đến cùng một vùng dữ liệu trên Heap.</p><p data-bid="b1787">Hình 4-2. Biến s2 chứa bản sao của con trỏ, Length và Capacity từ s1. Cả hai cùng trỏ đến một vùng dữ liệu trên Heap.</p><p data-bid="b1788">Cách biểu diễn này không giống với Hình 4-3, trong đó mỗi biến có một bản sao riêng của dữ liệu trên Heap.</p><p data-bid="b1789">Nếu Rust thực hiện sao chép cả dữ liệu trên Heap, thao tác <code>s2 = s1</code> có thể rất tốn kém về hiệu suất khi dữ liệu trên Heap có kích thước lớn.</p><p data-bid="b1790">Hình 4-3. Một khả năng khác của thao tác s2 = s1 nếu Rust sao chép cả dữ liệu trên Heap.</p><p data-bid="b1791">Trước đó, chúng ta đã nói rằng khi một biến vượt ra khỏi Scope, Rust sẽ tự động gọi hàm <code>drop</code> để dọn dẹp bộ nhớ Heap mà biến đó sử dụng.</p><p data-bid="b1792">Nhưng Hình 4-2 cho thấy cả hai con trỏ đều trỏ đến cùng một vị trí.</p><p data-bid="b1793">Điều này tạo ra một vấn đề:</p><p data-bid="b1794">Khi <code>s1</code> và <code>s2</code> cùng vượt ra khỏi Scope, cả hai đều sẽ cố gắng giải phóng cùng một vùng nhớ.</p><p data-bid="b1795">Lỗi này được gọi là <strong>Double Free Error (Lỗi giải phóng bộ nhớ hai lần)</strong>. Đây là một trong những lỗi an toàn bộ nhớ mà chúng ta đã đề cập trước đó.</p><p data-bid="b1796">Giải phóng bộ nhớ hai lần có thể dẫn đến hỏng dữ liệu bộ nhớ (Memory Corruption), thậm chí tạo ra các lỗ hổng bảo mật.</p><p data-bid="b1797">Để đảm bảo an toàn bộ nhớ, sau dòng lệnh:</p><pre data-bid="b1798"><code>let s2 = s1;
+</code></pre><p data-bid="b1799">Rust xem <code>s1</code> không còn hợp lệ.</p><p data-bid="b1800">Do đó, khi <code>s1</code> vượt ra khỏi Scope, Rust không cần giải phóng vùng nhớ đó nữa.</p><p data-bid="b1801">Hãy thử sử dụng <code>s1</code> sau khi tạo <code>s2</code>:</p><pre data-bid="b1802"><code>fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;
+
+    println!("{s1}, world!");
+}
+</code></pre><p data-bid="b1803">Bạn sẽ nhận được lỗi biên dịch tương tự như sau:</p><pre data-bid="b1804"><code>error[E0382]: borrow of moved value: `s1`
+
+2 | let s1 = String::from("hello");
+  |     -- move occurs because `s1` has type `String`,
+  |        which does not implement the `Copy` trait
+
+3 | let s2 = s1;
+  |          -- value moved here
+
+5 | println!("{s1}, world!");
+  |            ^^ value borrowed here after move
+
+help: consider cloning the value if the performance cost is acceptable
+3 | let s2 = s1.clone();
+  |            ++++++++
+</code></pre><p data-bid="b1805">Nếu bạn đã từng nghe các thuật ngữ Shallow Copy (Sao chép nông) và Deep Copy (Sao chép sâu) trong quá trình làm việc với các ngôn ngữ khác, có thể bạn sẽ thấy việc sao chép con trỏ, Length và Capacity mà không sao chép dữ liệu khá giống Shallow Copy.</p><p data-bid="b1806">Tuy nhiên, vì Rust đồng thời vô hiệu hóa biến ban đầu nên thao tác này không được gọi là Shallow Copy.</p><p data-bid="b1807">Nó được gọi là <strong>Move (Chuyển quyền sở hữu)</strong>.</p><p data-bid="b1808">Trong ví dụ này, chúng ta nói rằng <code>s1</code> đã được chuyển (Moved) sang <code>s2</code>.</p><p data-bid="b1809">Hình 4-4. Biểu diễn bộ nhớ sau khi s1 bị vô hiệu hóa.</p><p data-bid="b1810">Như vậy, vấn đề đã được giải quyết!</p><p data-bid="b1811">Chỉ có <code>s2</code> còn hợp lệ. Khi <code>s2</code> vượt ra khỏi Scope, chỉ có nó giải phóng vùng nhớ. Không còn tình trạng giải phóng cùng một vùng nhớ hai lần.</p><p data-bid="b1812">Ngoài ra, điều này cũng thể hiện một lựa chọn thiết kế của Rust:</p><p data-bid="b1813"><strong>Rust không tự động tạo bản sao sâu (Deep Copy) của dữ liệu.</strong></p><p data-bid="b1814">Vì vậy, chúng ta có thể giả định rằng mọi thao tác sao chép tự động đều có chi phí thấp về hiệu suất khi chương trình chạy.</p><h3 data-bid="b1815"><strong>Scope và phép gán (Scope and Assignment)</strong></h3><p data-bid="b1816">Điều ngược lại cũng đúng đối với mối quan hệ giữa Scope, quyền sở hữu và việc giải phóng bộ nhớ thông qua hàm <code>drop</code>.</p><p data-bid="b1817">Khi bạn gán một giá trị hoàn toàn mới cho một biến đã tồn tại, Rust sẽ gọi <code>drop</code> để giải phóng bộ nhớ của giá trị ban đầu ngay lập tức.</p><p data-bid="b1818">Hãy xem ví dụ:</p><pre data-bid="b1819"><code>fn main() {
+    let mut s = String::from("hello");
+
+    s = String::from("ahoy");
+
+    println!("{s}, world!");
+}
+</code></pre><p data-bid="b1820">Ban đầu, chúng ta khai báo biến <code>s</code> và gán cho nó một giá trị <code>String</code> là <code>"hello"</code>.</p><p data-bid="b1821">Sau đó, chúng ta lập tức tạo một <code>String</code> mới chứa <code>"ahoy"</code> và gán nó cho <code>s</code>.</p><p data-bid="b1822">Tại thời điểm này, không còn biến nào tham chiếu đến giá trị ban đầu trên Heap nữa.</p><p data-bid="b1823">Hình 4-5. Biểu diễn bộ nhớ sau khi giá trị ban đầu được thay thế hoàn toàn.</p><p data-bid="b1824">Vì vậy, chuỗi ban đầu lập tức không còn được sử dụng.</p><p data-bid="b1825">Rust sẽ chạy hàm <code>drop</code> để giải phóng bộ nhớ của chuỗi đó ngay lập tức.</p><p data-bid="b1826">Khi in giá trị ở cuối chương trình, kết quả sẽ là:</p><pre data-bid="b1827"><code>ahoy, world!
+</code></pre><h3 data-bid="b1828"><strong>Biến và dữ liệu tương tác với nhau thông qua Clone</strong></h3><p data-bid="b1829">Nếu muốn sao chép sâu dữ liệu trên Heap của <code>String</code>, thay vì chỉ sao chép dữ liệu trên Stack, chúng ta có thể sử dụng một phương thức phổ biến có tên là <code>clone</code>.</p><p data-bid="b1830">Chúng ta sẽ tìm hiểu cú pháp phương thức trong Chương 5. Tuy nhiên, vì phương thức là một tính năng phổ biến trong nhiều ngôn ngữ lập trình nên có thể bạn đã quen thuộc với chúng.</p><p data-bid="b1831">Ví dụ về phương thức <code>clone</code>:</p><pre data-bid="b1832"><code>fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1.clone();
+
+    println!("s1 = {s1}, s2 = {s2}");
+}
+</code></pre><p data-bid="b1833">Đoạn code này hoạt động bình thường.</p><p data-bid="b1834">Nó thực hiện đúng hành vi được minh họa trong Hình 4-3: dữ liệu trên Heap cũng được sao chép.</p><p data-bid="b1835">Khi nhìn thấy một lời gọi <code>clone</code>, bạn biết rằng một số đoạn code có thể đang được thực thi bên trong phương thức đó và thao tác này có thể tốn kém.</p><p data-bid="b1836">Vì vậy, <code>clone</code> là một dấu hiệu trực quan cho thấy đang có một thao tác sao chép khác biệt được thực hiện.</p><h3 data-bid="b1837"><strong>Dữ liệu chỉ nằm trên Stack: Copy</strong></h3><p data-bid="b1838">Có một điểm khác mà chúng ta chưa đề cập đến.</p><p data-bid="b1839">Đoạn code sử dụng số nguyên dưới đây vẫn hoạt động bình thường:</p><pre data-bid="b1840"><code>fn main() {
+    let x = 5;
+    let y = x;
+
+    println!("x = {x}, y = {y}");
+}
+</code></pre><p data-bid="b1841">Điều này có vẻ mâu thuẫn với những gì chúng ta vừa tìm hiểu:</p><p data-bid="b1842">Chúng ta không gọi <code>clone</code>, nhưng <code>x</code> vẫn hợp lệ và không bị Move sang <code>y</code>.</p><p data-bid="b1843">Lý do là các kiểu dữ liệu như số nguyên có kích thước được xác định tại thời điểm biên dịch và được lưu trữ hoàn toàn trên Stack.</p><p data-bid="b1844">Vì vậy, việc sao chép trực tiếp giá trị của chúng rất nhanh.</p><p data-bid="b1845">Không có lý do gì để ngăn <code>x</code> tiếp tục hợp lệ sau khi chúng ta tạo biến <code>y</code>.</p><p data-bid="b1846">Nói cách khác, trong trường hợp này, không có sự khác biệt giữa sao chép sâu và sao chép nông. Việc gọi <code>clone</code> cũng không tạo ra hành vi khác biệt so với thao tác sao chép thông thường. Vì vậy, chúng ta có thể bỏ qua nó.</p><p data-bid="b1847">Rust có một cơ chế đặc biệt gọi là Trait <code>Copy</code>, có thể được triển khai cho những kiểu dữ liệu được lưu trên Stack, chẳng hạn như số nguyên.</p><p data-bid="b1848">Chúng ta sẽ tìm hiểu kỹ hơn về Trait trong Chương 10.</p><p data-bid="b1849">Nếu một kiểu dữ liệu triển khai Trait <code>Copy</code>, các biến sử dụng kiểu dữ liệu đó sẽ không bị Move. Thay vào đó, giá trị được sao chép một cách đơn giản và biến ban đầu vẫn tiếp tục hợp lệ sau khi gán cho biến khác.</p><p data-bid="b1850">Rust không cho phép chúng ta đánh dấu một kiểu dữ liệu là <code>Copy</code> nếu kiểu đó hoặc bất kỳ thành phần nào của nó đã triển khai Trait <code>Drop</code>.</p><p data-bid="b1851">Nếu kiểu dữ liệu cần thực hiện một thao tác đặc biệt khi giá trị vượt ra khỏi Scope mà chúng ta lại thêm thuộc tính <code>Copy</code>, trình biên dịch sẽ báo lỗi.</p><p data-bid="b1852">Để tìm hiểu cách thêm thuộc tính <code>Copy</code> vào kiểu dữ liệu của bạn nhằm triển khai Trait này, hãy xem phần <em>Derivable Traits</em> trong Phụ lục C.</p><p data-bid="b1853">Vậy những kiểu dữ liệu nào triển khai Trait <code>Copy</code>?</p><p data-bid="b1854">Bạn có thể kiểm tra tài liệu của từng kiểu dữ liệu để xác nhận. Tuy nhiên, theo quy tắc chung, những nhóm giá trị vô hướng đơn giản có thể triển khai <code>Copy</code>, còn những kiểu dữ liệu yêu cầu cấp phát bộ nhớ hoặc đại diện cho một loại tài nguyên thì không thể triển khai <code>Copy</code>.</p><p data-bid="b1855">Một số kiểu dữ liệu triển khai Trait <code>Copy</code>:</p><ul data-bid="b1856">
+<li>Tất cả các kiểu số nguyên, chẳng hạn như <code>u32</code>.</li>
+<li>Kiểu Boolean <code>bool</code>, với hai giá trị <code>true</code> và <code>false</code>.</li>
+<li>Tất cả các kiểu số thực dấu phẩy động, chẳng hạn như <code>f64</code>.</li>
+<li>Kiểu ký tự <code>char</code>.</li>
+<li>Tuple, nếu tất cả các phần tử bên trong đều triển khai <code>Copy</code>.</li>
+</ul><p data-bid="b1857">Ví dụ:</p><pre data-bid="b1858"><code>(i32, i32)
+</code></pre><p data-bid="b1859">Triển khai <code>Copy</code>.</p><p data-bid="b1860">Trong khi đó:</p><pre data-bid="b1861"><code>(i32, String)
+</code></pre><p data-bid="b1862">Không triển khai <code>Copy</code>, vì <code>String</code> không triển khai Trait <code>Copy</code>.</p><h3 data-bid="b1863"><strong>Quyền sở hữu và hàm (Ownership and Functions)</strong></h3><p data-bid="b1864">Cơ chế truyền một giá trị vào hàm tương tự như cơ chế gán giá trị cho biến.</p><p data-bid="b1865">Khi truyền một biến vào hàm, giá trị của nó sẽ được Move hoặc Copy, tương tự như khi thực hiện phép gán.</p><p data-bid="b1866"><strong>Ví dụ 4-3: Hàm với quyền sở hữu và Scope được chú thích</strong></p><p data-bid="b1867">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1868"><code>fn main() {
+    let s = String::from("hello"); // s bắt đầu có hiệu lực
+
+    takes_ownership(s); // Giá trị của s được Move vào hàm
+                        // Vì vậy, s không còn hợp lệ tại đây
+
+    let x = 5; // x bắt đầu có hiệu lực
+
+    makes_copy(x); // Vì i32 triển khai Trait Copy,
+                   // x KHÔNG bị Move vào hàm
+                   // Do đó, có thể tiếp tục sử dụng x
+
+} // Tại đây, x vượt ra khỏi Scope, sau đó đến s.
+  // Tuy nhiên, vì giá trị của s đã được Move,
+  // nên không có thao tác đặc biệt nào xảy ra.
+
+fn takes_ownership(some_string: String) {
+    // some_string bắt đầu có hiệu lực
+
+    println!("{some_string}");
+
+} // some_string vượt ra khỏi Scope và drop được gọi.
+  // Vùng nhớ chứa dữ liệu của nó được giải phóng.
+
+fn makes_copy(some_integer: i32) {
+    // some_integer bắt đầu có hiệu lực
+
+    println!("{some_integer}");
+
+} // some_integer vượt ra khỏi Scope.
+  // Không có thao tác đặc biệt nào xảy ra.
+</code></pre><p data-bid="b1869">Nếu chúng ta thử sử dụng <code>s</code> sau khi gọi <code>takes_ownership</code>, Rust sẽ báo lỗi tại thời điểm biên dịch.</p><p data-bid="b1870">Những kiểm tra tĩnh (Static Checks) này giúp bảo vệ chúng ta khỏi các lỗi lập trình.</p><p data-bid="b1871">Bạn có thể thử thêm code vào hàm <code>main</code> để sử dụng <code>s</code> và <code>x</code>, từ đó quan sát vị trí nào có thể sử dụng chúng và vị trí nào bị các quy tắc quyền sở hữu của Rust ngăn cản.</p><h3 data-bid="b1872"><strong>Giá trị trả về và Scope (Return Values and Scope)</strong></h3><p data-bid="b1873">Việc trả về giá trị cũng có thể chuyển quyền sở hữu.</p><p data-bid="b1874"><strong>Ví dụ 4-4: Chuyển quyền sở hữu thông qua giá trị trả về</strong></p><p data-bid="b1875">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1876"><code>fn main() {
+    let s1 = gives_ownership();
+    // gives_ownership chuyển giá trị trả về
+    // sang s1
+
+    let s2 = String::from("hello");
+    // s2 bắt đầu có hiệu lực
+
+    let s3 = takes_and_gives_back(s2);
+    // s2 được Move vào takes_and_gives_back
+    // Sau đó, giá trị trả về của hàm được Move sang s3
+
+} // Tại đây, s3 vượt ra khỏi Scope và được giải phóng.
+  // s2 đã bị Move nên không có thao tác nào xảy ra.
+  // s1 vượt ra khỏi Scope và được giải phóng.
+
+fn gives_ownership() -&gt; String {
+    // gives_ownership sẽ chuyển giá trị trả về
+    // cho hàm gọi nó
+
+    let some_string = String::from("yours");
+    // some_string bắt đầu có hiệu lực
+
+    some_string
+    // some_string được trả về và chuyển quyền sở hữu
+    // cho hàm gọi
+}
+
+// Hàm này nhận một String và trả về một String.
+fn takes_and_gives_back(a_string: String) -&gt; String {
+    // a_string bắt đầu có hiệu lực
+
+    a_string
+    // a_string được trả về và chuyển quyền sở hữu
+    // cho hàm gọi
+}
+</code></pre><p data-bid="b1877">Quyền sở hữu của một biến luôn tuân theo cùng một quy tắc:</p><ul data-bid="b1878">
+<li>Khi gán giá trị cho một biến khác, quyền sở hữu được chuyển sang biến đó.</li>
+<li>Khi một biến chứa dữ liệu trên Heap vượt ra khỏi Scope, giá trị sẽ được dọn dẹp bằng <code>drop</code>, trừ khi quyền sở hữu của dữ liệu đã được chuyển sang một biến khác.</li>
+</ul><p data-bid="b1879">Cách hoạt động này tuy đúng nhưng việc nhận quyền sở hữu rồi trả lại quyền sở hữu trong mỗi lần gọi hàm khá rườm rà.</p><p data-bid="b1880">Điều gì sẽ xảy ra nếu chúng ta chỉ muốn một hàm sử dụng giá trị mà không cần nhận quyền sở hữu nó?</p><p data-bid="b1881">Sẽ khá bất tiện nếu mỗi khi truyền một giá trị vào hàm, chúng ta lại phải truyền ngược giá trị đó trở lại nếu muốn tiếp tục sử dụng nó.</p><p data-bid="b1882">Chưa kể, chúng ta còn có thể cần trả về những dữ liệu khác được tạo ra trong quá trình thực thi hàm.</p><p data-bid="b1883">Rust cho phép trả về nhiều giá trị bằng cách sử dụng Tuple.</p><p data-bid="b1884"><strong>Ví dụ 4-5: Trả lại quyền sở hữu của tham số</strong></p><p data-bid="b1885">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1886"><code>fn main() {
+    let s1 = String::from("hello");
+
+    let (s2, len) = calculate_length(s1);
+
+    println!("The length of '{s2}' is {len}.");
+}
+
+fn calculate_length(s: String) -&gt; (String, usize) {
+    let length = s.len();
+
+    (s, length)
+}
+</code></pre><p data-bid="b1887">Trong ví dụ này:</p><ul data-bid="b1888">
+<li>Hàm <code>calculate_length</code> nhận quyền sở hữu chuỗi <code>s1</code>.</li>
+<li>Hàm tính độ dài chuỗi bằng <code>s.len()</code>.</li>
+<li>Hàm trả về một Tuple gồm chuỗi ban đầu và độ dài của nó.</li>
+<li>Quyền sở hữu chuỗi được chuyển trở lại cho biến <code>s2</code>.</li>
+<li>Biến <code>len</code> nhận giá trị độ dài.</li>
+</ul><p data-bid="b1889">Tuy nhiên, đây là quá nhiều thao tác và khá rườm rà đối với một nhu cầu phổ biến.</p><p data-bid="b1890">May mắn thay, Rust có một tính năng cho phép chúng ta sử dụng giá trị mà không cần chuyển quyền sở hữu: <strong>References (Tham chiếu)</strong>.</p><h2 data-bid="b1891"><strong>4.2. Tham chiếu và Mượn dữ liệu (References and Borrowing)</strong></h2><p data-bid="b1892">Vấn đề của cách sử dụng Tuple trong Ví dụ 4-5 là chúng ta phải trả lại <code>String</code> cho hàm gọi để có thể tiếp tục sử dụng nó sau khi gọi <code>calculate_length</code>.</p><p data-bid="b1893">Nguyên nhân là vì quyền sở hữu của <code>String</code> đã được chuyển vào hàm <code>calculate_length</code>.</p><p data-bid="b1894">Thay vì làm như vậy, chúng ta có thể cung cấp một tham chiếu (Reference) đến giá trị <code>String</code>.</p><p data-bid="b1895">Tham chiếu tương tự như một con trỏ (Pointer): nó chứa địa chỉ mà chúng ta có thể truy cập để lấy dữ liệu được lưu tại địa chỉ đó.</p><p data-bid="b1896">Dữ liệu mà tham chiếu trỏ đến thuộc quyền sở hữu của một biến khác.</p><p data-bid="b1897">Không giống như con trỏ thông thường, một tham chiếu trong Rust được đảm bảo luôn trỏ đến một giá trị hợp lệ thuộc một kiểu dữ liệu cụ thể trong suốt vòng đời của tham chiếu đó.</p><p data-bid="b1898">Hãy xem cách định nghĩa và sử dụng hàm <code>calculate_length</code> với tham chiếu làm tham số, thay vì nhận quyền sở hữu giá trị.</p><p data-bid="b1899">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1900"><code>fn main() {
+    let s1 = String::from("hello");
+
+    let len = calculate_length(&amp;s1);
+
+    println!("The length of '{s1}' is {len}.");
+}
+
+fn calculate_length(s: &amp;String) -&gt; usize {
+    s.len()
+}
+</code></pre><p data-bid="b1901">Trước tiên, hãy chú ý rằng toàn bộ phần Tuple trong khai báo biến và giá trị trả về của hàm đã biến mất.</p><p data-bid="b1902">Thứ hai, chúng ta truyền <code>&amp;s1</code> vào hàm <code>calculate_length</code>. Trong phần định nghĩa hàm, tham số được khai báo là <code>&amp;String</code> thay vì <code>String</code>.</p><p data-bid="b1903">Các ký hiệu <code>&amp;</code> này biểu thị tham chiếu. Chúng cho phép bạn tham chiếu đến một giá trị mà không cần nhận quyền sở hữu giá trị đó.</p><p data-bid="b1904">Hình 4-6. Tham chiếu &amp;String của biến s trỏ đến String s1.</p><p data-bid="b1905"><strong>Ghi chú:</strong> Thao tác ngược lại với việc tạo tham chiếu bằng <code>&amp;</code> được gọi là giải tham chiếu (Dereferencing), thực hiện bằng toán tử <code>*</code>.</p><p data-bid="b1906">Chúng ta sẽ thấy một số cách sử dụng toán tử giải tham chiếu trong Chương 8 và tìm hiểu chi tiết hơn về nó trong Chương 15.</p><p data-bid="b1907">Hãy xem xét kỹ hơn lời gọi hàm:</p><pre data-bid="b1908"><code>fn main() {
+    let s1 = String::from("hello");
+
+    let len = calculate_length(&amp;s1);
+
+    println!("The length of '{s1}' is {len}.");
+}
+
+fn calculate_length(s: &amp;String) -&gt; usize {
+    s.len()
+}
+</code></pre><p data-bid="b1909">Cú pháp <code>&amp;s1</code> cho phép chúng ta tạo một tham chiếu đến giá trị của <code>s1</code> mà không sở hữu giá trị đó.</p><p data-bid="b1910">Vì tham chiếu không sở hữu dữ liệu nên giá trị mà nó trỏ đến sẽ không bị hủy khi tham chiếu ngừng được sử dụng.</p><p data-bid="b1911">Tương tự, chữ ký hàm (Function Signature) sử dụng <code>&amp;</code> để biểu thị rằng kiểu dữ liệu của tham số <code>s</code> là một tham chiếu.</p><p data-bid="b1912">Hãy thêm chú thích để làm rõ:</p><pre data-bid="b1913"><code>fn main() {
+    let s1 = String::from("hello");
+
+    let len = calculate_length(&amp;s1);
+
+    println!("The length of '{s1}' is {len}.");
+}
+
+fn calculate_length(s: &amp;String) -&gt; usize {
+    // s là một tham chiếu đến String
+    s.len()
+}
+// Tại đây, s vượt ra khỏi Scope.
+// Nhưng vì s không sở hữu dữ liệu mà nó tham chiếu đến,
+// nên String không bị hủy.
+</code></pre><p data-bid="b1914">Scope mà biến <code>s</code> có hiệu lực cũng giống như Scope của bất kỳ tham số hàm nào khác.</p><p data-bid="b1915">Tuy nhiên, giá trị mà tham chiếu trỏ đến không bị hủy khi <code>s</code> ngừng được sử dụng, bởi vì <code>s</code> không sở hữu giá trị đó.</p><p data-bid="b1916">Khi hàm nhận tham chiếu làm tham số thay vì nhận trực tiếp giá trị, chúng ta không cần trả lại giá trị để chuyển quyền sở hữu về cho hàm gọi, bởi vì ngay từ đầu chúng ta chưa từng sở hữu nó.</p><p data-bid="b1917">Chúng ta gọi hành động tạo một tham chiếu là <strong>Borrowing (Mượn dữ liệu)</strong>.</p><p data-bid="b1918">Tương tự như trong đời sống thực, nếu một người sở hữu một vật gì đó, bạn có thể mượn vật đó từ họ.</p><p data-bid="b1919">Khi sử dụng xong, bạn phải trả lại. Bạn không sở hữu vật đó.</p><p data-bid="b1920">Vậy điều gì xảy ra nếu chúng ta cố gắng thay đổi dữ liệu đang được mượn?</p><p data-bid="b1921">Hãy thử code trong Ví dụ 4-6.</p><p data-bid="b1922">Kết quả: Code không hoạt động!</p><p data-bid="b1923"><strong>Ví dụ 4-6: Cố gắng thay đổi một giá trị đang được mượn</strong></p><p data-bid="b1924">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1925"><code>fn main() {
+    let s = String::from("hello");
+
+    change(&amp;s);
+}
+
+fn change(some_string: &amp;String) {
+    some_string.push_str(", world");
+}
+</code></pre><p data-bid="b1926">Bạn sẽ nhận được lỗi:</p><pre data-bid="b1927"><code>error[E0596]: cannot borrow `*some_string` as mutable,
+as it is behind a `&amp;` reference
+
+some_string.push_str(", world");
+^^^^^^^^^^^ `some_string` is a `&amp;` reference,
+so it cannot be borrowed as mutable
+
+help: consider changing this to be a mutable reference
+
+fn change(some_string: &amp;mut String) {
+                         +++
+</code></pre><p data-bid="b1928">Cũng giống như biến mặc định là bất biến, tham chiếu cũng mặc định là bất biến.</p><p data-bid="b1929">Chúng ta không được phép thay đổi dữ liệu thông qua một tham chiếu bất biến.</p><h3 data-bid="b1930"><strong>Tham chiếu có thể thay đổi (Mutable References)</strong></h3><p data-bid="b1931">Chúng ta có thể sửa code trong Ví dụ 4-6 để cho phép thay đổi dữ liệu đang được mượn bằng một vài điều chỉnh nhỏ.</p><p data-bid="b1932">Lần này, chúng ta sẽ sử dụng tham chiếu có thể thay đổi (Mutable Reference).</p><p data-bid="b1933">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1934"><code>fn main() {
+    let mut s = String::from("hello");
+
+    change(&amp;mut s);
+}
+
+fn change(some_string: &amp;mut String) {
+    some_string.push_str(", world");
+}
+</code></pre><p data-bid="b1935">Trước tiên, chúng ta thay đổi khai báo <code>s</code> thành <code>mut</code>.</p><p data-bid="b1936">Tiếp theo, khi gọi hàm <code>change</code>, chúng ta tạo tham chiếu có thể thay đổi bằng <code>&amp;mut s</code>.</p><p data-bid="b1937">Cuối cùng, chúng ta cập nhật chữ ký của hàm để nhận tham chiếu có thể thay đổi:</p><pre data-bid="b1938"><code>some_string: &amp;mut String
+</code></pre><p data-bid="b1939">Nhờ vậy, chúng ta thể hiện rất rõ rằng hàm <code>change</code> sẽ thay đổi giá trị mà nó mượn.</p><p data-bid="b1940">Tuy nhiên, tham chiếu có thể thay đổi có một hạn chế quan trọng:</p><p data-bid="b1941"><strong>Nếu bạn đang có một tham chiếu có thể thay đổi đến một giá trị, bạn không thể đồng thời có bất kỳ tham chiếu nào khác đến cùng giá trị đó.</strong></p><p data-bid="b1942">Đoạn code cố gắng tạo hai tham chiếu có thể thay đổi đến <code>s</code> dưới đây sẽ không biên dịch được:</p><pre data-bid="b1943"><code>fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &amp;mut s;
+    let r2 = &amp;mut s;
+
+    println!("{r1}, {r2}");
+}
+</code></pre><p data-bid="b1944">Lỗi nhận được:</p><pre data-bid="b1945"><code>error[E0499]: cannot borrow `s` as mutable
+more than once at a time
+
+let r1 = &amp;mut s;
+         ------ first mutable borrow occurs here
+
+let r2 = &amp;mut s;
+         ^^^^^^ second mutable borrow occurs here
+
+println!("{r1}, {r2}");
+          -- first borrow later used here
+</code></pre><p data-bid="b1946">Lỗi này cho biết code không hợp lệ vì chúng ta không thể mượn <code>s</code> dưới dạng có thể thay đổi nhiều hơn một lần tại cùng một thời điểm.</p><p data-bid="b1947">Lần mượn có thể thay đổi đầu tiên nằm trong <code>r1</code> và phải tiếp tục tồn tại cho đến khi được sử dụng trong <code>println!</code>.</p><p data-bid="b1948">Tuy nhiên, giữa thời điểm tạo tham chiếu có thể thay đổi đầu tiên và thời điểm sử dụng nó, chúng ta lại cố gắng tạo thêm một tham chiếu có thể thay đổi khác trong <code>r2</code>, cùng mượn dữ liệu mà <code>r1</code> đang tham chiếu đến.</p><p data-bid="b1949">Quy tắc ngăn chặn nhiều tham chiếu có thể thay đổi đến cùng một dữ liệu tại cùng một thời điểm cho phép Rust hỗ trợ việc thay đổi dữ liệu theo một cách được kiểm soát chặt chẽ.</p><p data-bid="b1950">Đây là điều mà những người mới học Rust thường gặp khó khăn, bởi vì hầu hết các ngôn ngữ khác cho phép bạn thay đổi dữ liệu bất cứ khi nào muốn.</p><p data-bid="b1951">Lợi ích của hạn chế này là Rust có thể ngăn chặn <strong>Data Race (Tranh chấp dữ liệu)</strong> ngay tại thời điểm biên dịch.</p><p data-bid="b1952">Data Race tương tự như Race Condition (Điều kiện tranh chấp) và xảy ra khi đồng thời có đủ ba điều kiện sau:</p><ol data-bid="b1953">
+<li>Hai hoặc nhiều con trỏ truy cập cùng một dữ liệu tại cùng một thời điểm.</li>
+<li>Ít nhất một trong các con trỏ đang được sử dụng để ghi dữ liệu.</li>
+<li>Không có cơ chế nào được sử dụng để đồng bộ hóa việc truy cập dữ liệu.</li>
+</ol><p data-bid="b1954">Data Race gây ra hành vi không xác định (Undefined Behavior). Loại lỗi này có thể rất khó phát hiện và sửa chữa khi chúng ta phải tìm kiếm nguyên nhân trong thời gian chạy.</p><p data-bid="b1955">Rust ngăn chặn vấn đề này bằng cách từ chối biên dịch những đoạn code có Data Race!</p><p data-bid="b1956">Như thường lệ, chúng ta có thể sử dụng dấu ngoặc nhọn để tạo một Scope mới. Điều này cho phép có nhiều tham chiếu có thể thay đổi, miễn là chúng không tồn tại đồng thời.</p><pre data-bid="b1957"><code>fn main() {
+    let mut s = String::from("hello");
+
+    {
+        let r1 = &amp;mut s;
+    } // r1 vượt ra khỏi Scope tại đây.
+      // Vì vậy, chúng ta có thể tạo tham chiếu mới.
+
+    let r2 = &amp;mut s;
+}
+</code></pre><p data-bid="b1958">Rust cũng áp dụng một quy tắc tương tự đối với việc kết hợp tham chiếu có thể thay đổi và tham chiếu bất biến.</p><p data-bid="b1959">Đoạn code sau sẽ gây ra lỗi:</p><pre data-bid="b1960"><code>fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &amp;s;     // Không có vấn đề
+    let r2 = &amp;s;     // Không có vấn đề
+    let r3 = &amp;mut s; // VẤN ĐỀ LỚN!
+
+    println!("{r1}, {r2}, and {r3}");
+}
+</code></pre><p data-bid="b1961">Lỗi nhận được:</p><pre data-bid="b1962"><code>error[E0502]: cannot borrow `s` as mutable
+because it is also borrowed as immutable
+
+let r1 = &amp;s; // immutable borrow occurs here
+let r2 = &amp;s; // immutable borrow occurs here
+let r3 = &amp;mut s; // mutable borrow occurs here
+
+println!("{r1}, {r2}, and {r3}");
+         -- immutable borrow later used here
+</code></pre><p data-bid="b1963">Chúng ta không thể có một tham chiếu có thể thay đổi trong khi vẫn đang có một tham chiếu bất biến đến cùng một giá trị.</p><p data-bid="b1964">Người sử dụng tham chiếu bất biến không mong đợi giá trị đột nhiên thay đổi ngay trước mắt họ!</p><p data-bid="b1965">Tuy nhiên, nhiều tham chiếu bất biến vẫn được cho phép, bởi vì những người chỉ đọc dữ liệu không thể làm ảnh hưởng đến việc đọc dữ liệu của người khác.</p><p data-bid="b1966">Hãy lưu ý rằng Scope của một tham chiếu bắt đầu từ vị trí nó được tạo và kéo dài đến lần cuối cùng tham chiếu đó được sử dụng.</p><p data-bid="b1967">Ví dụ, đoạn code sau sẽ biên dịch thành công vì lần sử dụng cuối cùng của các tham chiếu bất biến nằm trong <code>println!</code>, trước khi tham chiếu có thể thay đổi được tạo ra:</p><pre data-bid="b1968"><code>fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &amp;s; // Không có vấn đề
+    let r2 = &amp;s; // Không có vấn đề
+
+    println!("{r1} and {r2}");
+
+    // Các biến r1 và r2 sẽ không được sử dụng sau thời điểm này.
+
+    let r3 = &amp;mut s; // Không có vấn đề
+
+    println!("{r3}");
+}
+</code></pre><p data-bid="b1969">Scope của các tham chiếu bất biến <code>r1</code> và <code>r2</code> kết thúc sau câu lệnh <code>println!</code> cuối cùng sử dụng chúng.</p><p data-bid="b1970">Thời điểm đó nằm trước khi tham chiếu có thể thay đổi <code>r3</code> được tạo ra.</p><p data-bid="b1971">Hai Scope này không chồng lấn lên nhau nên code được cho phép.</p><p data-bid="b1972">Trình biên dịch có thể xác định rằng tham chiếu không còn được sử dụng tại một thời điểm trước khi kết thúc Scope.</p><p data-bid="b1973">Mặc dù lỗi liên quan đến Borrowing đôi khi có thể khiến bạn cảm thấy khó chịu, hãy nhớ rằng trình biên dịch Rust đang chỉ ra một lỗi tiềm ẩn từ rất sớm:</p><ul data-bid="b1974">
+<li>Tại thời điểm biên dịch thay vì đợi đến thời gian chạy.</li>
+<li>Chỉ rõ chính xác vị trí xảy ra vấn đề.</li>
+</ul><p data-bid="b1975">Nhờ vậy, bạn không cần phải mất thời gian truy tìm lý do tại sao dữ liệu không còn có giá trị như bạn mong đợi.</p><h3 data-bid="b1976"><strong>Tham chiếu treo (Dangling References)</strong></h3><p data-bid="b1977">Trong các ngôn ngữ sử dụng con trỏ, chúng ta rất dễ vô tình tạo ra một Dangling Pointer (Con trỏ treo).</p><p data-bid="b1978">Đây là một con trỏ tham chiếu đến vị trí bộ nhớ mà có thể đã được giải phóng hoặc được sử dụng cho mục đích khác.</p><p data-bid="b1979">Tình huống này xảy ra khi chúng ta giải phóng một vùng nhớ nhưng vẫn giữ lại một con trỏ trỏ đến vùng nhớ đó.</p><p data-bid="b1980">Ngược lại, trong Rust, trình biên dịch đảm bảo rằng các tham chiếu sẽ không bao giờ trở thành Dangling References.</p><p data-bid="b1981">Nếu bạn có một tham chiếu đến dữ liệu, trình biên dịch sẽ đảm bảo rằng dữ liệu đó không bị đưa ra khỏi Scope trước khi chính tham chiếu đến dữ liệu đó kết thúc vòng đời.</p><p data-bid="b1982">Hãy thử tạo một tham chiếu treo để xem cách Rust ngăn chặn vấn đề này bằng lỗi biên dịch.</p><p data-bid="b1983">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1984"><code>fn main() {
+    let reference_to_nothing = dangle();
+}
+
+fn dangle() -&gt; &amp;String {
+    let s = String::from("hello");
+
+    &amp;s
+}
+</code></pre><p data-bid="b1985">Lỗi nhận được:</p><pre data-bid="b1986"><code>error[E0106]: missing lifetime specifier
+
+fn dangle() -&gt; &amp;String {
+               ^ expected named lifetime parameter
+
+= help: this function's return type contains a borrowed value,
+but there is no value for it to be borrowed from
+
+help: instead, you are more likely to want to return
+an owned value
+
+fn dangle() -&gt; String {
+</code></pre><p data-bid="b1987">Thông báo lỗi này đề cập đến một tính năng mà chúng ta chưa tìm hiểu: <strong>Lifetimes (Vòng đời)</strong>.</p><p data-bid="b1988">Chúng ta sẽ thảo luận chi tiết về Lifetimes trong Chương 10.</p><p data-bid="b1989">Tuy nhiên, nếu bỏ qua những phần liên quan đến Lifetimes, thông báo lỗi vẫn chứa lời giải thích quan trọng cho vấn đề:</p><pre data-bid="b1990"><code>this function's return type contains a borrowed value,
+but there is no value for it to be borrowed from
+</code></pre><p data-bid="b1991">Nghĩa là:</p><p data-bid="b1992">Kiểu trả về của hàm chứa một giá trị được mượn, nhưng không có giá trị nào phù hợp để tham chiếu đến.</p><p data-bid="b1993">Hãy xem xét kỹ hơn những gì xảy ra trong từng bước của code <code>dangle</code>.</p><p data-bid="b1994">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b1995"><code>fn main() {
+    let reference_to_nothing = dangle();
+}
+
+fn dangle() -&gt; &amp;String {
+    // dangle trả về một tham chiếu đến String
+
+    let s = String::from("hello");
+    // s là một String mới
+
+    &amp;s
+    // Trả về một tham chiếu đến String s
+} // Tại đây, s vượt ra khỏi Scope và bị hủy.
+  // Vùng nhớ của nó được giải phóng.
+  // NGUY HIỂM!
+</code></pre><p data-bid="b1996">Vì <code>s</code> được tạo bên trong hàm <code>dangle</code>, nên khi quá trình thực thi hàm <code>dangle</code> kết thúc, <code>s</code> sẽ bị giải phóng.</p><p data-bid="b1997">Nhưng chúng ta lại cố gắng trả về một tham chiếu đến nó.</p><p data-bid="b1998">Điều đó có nghĩa là tham chiếu này sẽ trỏ đến một <code>String</code> không còn hợp lệ.</p><p data-bid="b1999">Đây là điều không được phép xảy ra!</p><p data-bid="b2000">Rust sẽ không cho phép chúng ta thực hiện việc này.</p><p data-bid="b2001">Giải pháp là trả về trực tiếp <code>String</code>:</p><pre data-bid="b2002"><code>fn main() {
+    let string = no_dangle();
+}
+
+fn no_dangle() -&gt; String {
+    let s = String::from("hello");
+
+    s
+}
+</code></pre><p data-bid="b2003">Code này hoạt động mà không gặp vấn đề nào.</p><p data-bid="b2004">Quyền sở hữu được chuyển ra khỏi hàm và không có vùng nhớ nào bị giải phóng tại thời điểm đó.</p><h3 data-bid="b2005"><strong>Các quy tắc của References (The Rules of References)</strong></h3><p data-bid="b2006">Hãy tổng kết lại những gì chúng ta đã tìm hiểu về References:</p><ol data-bid="b2007">
+<li>Tại một thời điểm, bạn chỉ có thể có một tham chiếu có thể thay đổi hoặc có bất kỳ số lượng tham chiếu bất biến nào.</li>
+<li>Các tham chiếu luôn phải hợp lệ.</li>
+</ol><p data-bid="b2008">Tiếp theo, chúng ta sẽ tìm hiểu một loại tham chiếu khác: Slices.</p><h2 data-bid="b2009"><strong>4.3. Kiểu Slice (The Slice Type)</strong></h2><p data-bid="b2010">Slice cho phép bạn tham chiếu đến một chuỗi phần tử liên tiếp (Contiguous Sequence of Elements) trong một Collection.</p><p data-bid="b2011">Slice là một dạng tham chiếu, vì vậy nó không sở hữu dữ liệu.</p><p data-bid="b2012">Hãy xem xét một bài toán lập trình nhỏ:</p><p data-bid="b2013">Viết một hàm nhận vào một chuỗi gồm nhiều từ được phân cách bằng dấu cách và trả về từ đầu tiên tìm thấy trong chuỗi đó.</p><p data-bid="b2014">Nếu hàm không tìm thấy dấu cách nào, điều đó có nghĩa toàn bộ chuỗi chỉ chứa một từ. Vì vậy, hàm cần trả về toàn bộ chuỗi.</p><p data-bid="b2015"><strong>Ghi chú:</strong> Để đơn giản hóa việc giới thiệu Slice, phần này giả định chỉ sử dụng ASCII. Nội dung chi tiết hơn về cách xử lý UTF-8 sẽ được trình bày trong phần <em>Storing UTF-8 Encoded Text with Strings</em> của Chương 8.</p><h3 data-bid="b2016"><strong>Vấn đề khi không sử dụng Slice</strong></h3><p data-bid="b2017">Hãy thử xây dựng chữ ký hàm (Function Signature) mà không sử dụng Slice để hiểu vấn đề mà Slice sẽ giải quyết.</p><pre data-bid="b2018"><code>fn first_word(s: &amp;String) -&gt; ?
+</code></pre><p data-bid="b2019">Hàm <code>first_word</code> nhận một tham số kiểu <code>&amp;String</code>.</p><p data-bid="b2020">Chúng ta không cần nhận quyền sở hữu dữ liệu, vì vậy cách khai báo này hoàn toàn phù hợp.</p><p data-bid="b2021">Trong Rust, theo phong cách lập trình thông dụng (Idiomatic Rust), các hàm không nhận quyền sở hữu đối với tham số trừ khi chúng thực sự cần điều đó. Lý do sẽ trở nên rõ ràng hơn khi chúng ta tiếp tục tìm hiểu.</p><p data-bid="b2022">Nhưng hàm nên trả về giá trị gì?</p><p data-bid="b2023">Chúng ta không có cách trực tiếp để biểu diễn một phần của chuỗi.</p><p data-bid="b2024">Tuy nhiên, chúng ta có thể trả về chỉ số kết thúc của từ, được xác định bằng vị trí dấu cách.</p><p data-bid="b2025">Hãy thử cách này.</p><p data-bid="b2026"><strong>Ví dụ 4-7: Hàm </strong><code>first_word</code><strong> trả về chỉ số byte trong tham số </strong><code>String</code></p><p data-bid="b2027">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b2028"><code>fn first_word(s: &amp;String) -&gt; usize {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return i;
+        }
+    }
+
+    s.len()
+}
+
+fn main() {}
+</code></pre><p data-bid="b2029">Vì cần duyệt qua từng phần tử của <code>String</code> để kiểm tra xem giá trị đó có phải dấu cách hay không, chúng ta chuyển <code>String</code> thành một mảng byte bằng phương thức <code>as_bytes()</code>.</p><p data-bid="b2030">Tiếp theo, chúng ta tạo một Iterator trên mảng byte bằng phương thức <code>iter()</code>.</p><p data-bid="b2031">Chúng ta sẽ tìm hiểu chi tiết hơn về Iterator trong Chương 13.</p><p data-bid="b2032">Ở thời điểm hiện tại, bạn chỉ cần biết:</p><ul data-bid="b2033">
+<li><code>iter()</code> là một phương thức trả về lần lượt từng phần tử trong Collection.</li>
+<li><code>enumerate()</code> bao bọc kết quả của <code>iter()</code> và trả về mỗi phần tử dưới dạng một Tuple.</li>
+</ul><p data-bid="b2034">Phần tử đầu tiên trong Tuple do <code>enumerate()</code> trả về là chỉ số (Index), phần tử thứ hai là một tham chiếu đến phần tử tương ứng.</p><p data-bid="b2035">Cách này thuận tiện hơn so với việc tự tính toán chỉ số.</p><p data-bid="b2036">Vì phương thức <code>enumerate()</code> trả về một Tuple nên chúng ta có thể sử dụng Pattern (Mẫu) để phân rã Tuple đó.</p><p data-bid="b2037">Chúng ta sẽ tìm hiểu kỹ hơn về Pattern trong Chương 6.</p><p data-bid="b2038">Trong vòng lặp <code>for</code>, chúng ta khai báo Pattern gồm:</p><ul data-bid="b2039">
+<li><code>i</code>: Chỉ số của phần tử trong Tuple.</li>
+<li><code>&amp;item</code>: Byte đơn lẻ trong Tuple.</li>
+</ul><p data-bid="b2040">Vì chúng ta nhận được một tham chiếu đến phần tử từ <code>.iter().enumerate()</code>, nên cần sử dụng <code>&amp;</code> trong Pattern.</p><p data-bid="b2041">Bên trong vòng lặp <code>for</code>, chúng ta tìm byte biểu diễn dấu cách bằng cú pháp Byte Literal:</p><pre data-bid="b2042"><code>b' '
+</code></pre><p data-bid="b2043">Nếu tìm thấy dấu cách, hàm trả về vị trí của nó.</p><p data-bid="b2044">Nếu không tìm thấy, hàm trả về độ dài chuỗi bằng cách sử dụng <code>s.len()</code>.</p><p data-bid="b2045">Như vậy, chúng ta đã có cách tìm chỉ số kết thúc của từ đầu tiên trong chuỗi.</p><p data-bid="b2046">Tuy nhiên, có một vấn đề.</p><p data-bid="b2047">Chúng ta đang trả về một giá trị <code>usize</code> độc lập. Giá trị này chỉ có ý nghĩa khi được đặt trong ngữ cảnh của <code>&amp;String</code>.</p><p data-bid="b2048">Nói cách khác, vì chỉ số được lưu riêng biệt với <code>String</code>, không có gì đảm bảo rằng nó vẫn còn hợp lệ trong tương lai.</p><p data-bid="b2049">Hãy xem chương trình trong Ví dụ 4-8 sử dụng hàm <code>first_word</code> từ Ví dụ 4-7.</p><p data-bid="b2050"><strong>Ví dụ 4-8: Lưu kết quả trả về từ </strong><code>first_word</code><strong>, sau đó thay đổi nội dung String</strong></p><p data-bid="b2051">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b2052"><code>fn first_word(s: &amp;String) -&gt; usize {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return i;
+        }
+    }
+
+    s.len()
+}
+
+fn main() {
+    let mut s = String::from("hello world");
+
+    let word = first_word(&amp;s);
+    // word nhận giá trị 5
+
+    s.clear();
+    // Xóa toàn bộ nội dung String, khiến nó trở thành ""
+
+    // word vẫn có giá trị 5 tại đây.
+    // Nhưng s không còn nội dung nào để sử dụng chỉ số 5.
+    // Vì vậy, word hoàn toàn không còn hợp lệ!
+}
+</code></pre><p data-bid="b2053">Chương trình này vẫn biên dịch thành công và cũng sẽ không gặp lỗi nếu chúng ta sử dụng <code>word</code> sau khi gọi <code>s.clear()</code>.</p><p data-bid="b2054">Bởi vì <code>word</code> hoàn toàn không liên kết với trạng thái của <code>s</code>, nên nó vẫn giữ nguyên giá trị <code>5</code>.</p><p data-bid="b2055">Chúng ta có thể sử dụng giá trị <code>5</code> đó cùng với biến <code>s</code> để cố gắng lấy từ đầu tiên.</p><p data-bid="b2056">Tuy nhiên, đây sẽ là một lỗi vì nội dung của <code>s</code> đã thay đổi kể từ khi chúng ta lưu giá trị <code>5</code> vào <code>word</code>.</p><p data-bid="b2057">Việc phải lo lắng rằng chỉ số trong <code>word</code> có thể không còn đồng bộ với dữ liệu trong <code>s</code> là điều rất phiền phức và dễ gây lỗi!</p><p data-bid="b2058">Việc quản lý những chỉ số này thậm chí còn dễ gặp lỗi hơn nếu chúng ta viết thêm hàm <code>second_word</code>.</p><p data-bid="b2059">Chữ ký hàm có thể phải được khai báo như sau:</p><pre data-bid="b2060"><code>fn second_word(s: &amp;String) -&gt; (usize, usize) {
+</code></pre><p data-bid="b2061">Lúc này, chúng ta phải theo dõi cả chỉ số bắt đầu và chỉ số kết thúc.</p><p data-bid="b2062">Chúng ta có thêm nhiều giá trị được tính toán dựa trên một trạng thái dữ liệu cụ thể nhưng lại không liên kết trực tiếp với trạng thái đó.</p><p data-bid="b2063">Kết quả là có ba biến độc lập cần được duy trì đồng bộ với nhau.</p><p data-bid="b2064">May mắn thay, Rust có giải pháp cho vấn đề này: <strong>String Slices (Slice chuỗi)</strong>.</p><h3 data-bid="b2065"><strong>String Slices (Slice chuỗi)</strong></h3><p data-bid="b2066">String Slice là một tham chiếu đến một chuỗi phần tử liên tiếp của một <code>String</code>.</p><p data-bid="b2067">Nó có dạng như sau:</p><pre data-bid="b2068"><code>fn main() {
+    let s = String::from("hello world");
+
+    let hello = &amp;s[0..5];
+    let world = &amp;s[6..11];
+}
+</code></pre><p data-bid="b2069">Thay vì tham chiếu đến toàn bộ <code>String</code>, biến <code>hello</code> chỉ tham chiếu đến một phần của <code>String</code>.</p><p data-bid="b2070">Phần <code>[0..5]</code> xác định phạm vi dữ liệu mà chúng ta muốn tham chiếu đến.</p><p data-bid="b2071">Chúng ta tạo Slice bằng cách sử dụng một phạm vi bên trong dấu ngoặc vuông:</p><pre data-bid="b2072"><code>[starting_index..ending_index]
+</code></pre><p data-bid="b2073">Trong đó:</p><ul data-bid="b2074">
+<li><code>starting_index</code>: Vị trí bắt đầu của Slice.</li>
+<li><code>ending_index</code>: Vị trí ngay sau phần tử cuối cùng của Slice.</li>
+</ul><p data-bid="b2075">Bên trong, cấu trúc dữ liệu Slice lưu trữ vị trí bắt đầu và độ dài của Slice.</p><p data-bid="b2076">Độ dài này tương ứng với:</p><pre data-bid="b2077"><code>ending_index - starting_index
+</code></pre><p data-bid="b2078">Ví dụ:</p><pre data-bid="b2079"><code>let world = &amp;s[6..11];
+</code></pre><p data-bid="b2080"><code>world</code> là một Slice chứa:</p><ul data-bid="b2081">
+<li>Một con trỏ đến byte tại vị trí 6 của <code>s</code>.</li>
+<li>Một giá trị Length bằng 5.</li>
+</ul><p data-bid="b2082">Hình 4-7. String Slice tham chiếu đến một phần của String.</p><p data-bid="b2083">Với cú pháp Range <code>..</code> của Rust, nếu muốn bắt đầu từ chỉ số 0, bạn có thể bỏ giá trị phía trước hai dấu chấm.</p><p data-bid="b2084">Hai cách viết sau tương đương:</p><pre data-bid="b2085"><code>fn main() {
+    let s = String::from("hello");
+
+    let slice = &amp;s[0..2];
+    let slice = &amp;s[..2];
+}
+</code></pre><p data-bid="b2086">Tương tự, nếu Slice bao gồm byte cuối cùng của <code>String</code>, bạn có thể bỏ số ở phía sau.</p><p data-bid="b2087">Hai cách viết sau tương đương:</p><pre data-bid="b2088"><code>fn main() {
+    let s = String::from("hello");
+
+    let len = s.len();
+
+    let slice = &amp;s[3..len];
+    let slice = &amp;s[3..];
+}
+</code></pre><p data-bid="b2089">Bạn cũng có thể bỏ cả hai giá trị để lấy Slice của toàn bộ chuỗi.</p><p data-bid="b2090">Hai cách viết sau tương đương:</p><pre data-bid="b2091"><code>fn main() {
+    let s = String::from("hello");
+
+    let len = s.len();
+
+    let slice = &amp;s[0..len];
+    let slice = &amp;s[..];
+}
+</code></pre><p data-bid="b2092"><strong>Ghi chú:</strong> Các chỉ số Range của String Slice phải nằm tại những ranh giới ký tự UTF-8 hợp lệ.</p><p data-bid="b2093">Nếu cố gắng tạo String Slice ở giữa một ký tự có nhiều byte, chương trình sẽ gặp lỗi khi thực hiện thao tác này.</p><p data-bid="b2094">Với tất cả thông tin trên, hãy viết lại hàm <code>first_word</code> để trả về một Slice.</p><p data-bid="b2095">Kiểu dữ liệu biểu thị String Slice được viết là <code>&amp;str</code>.</p><p data-bid="b2096">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b2097"><code>fn first_word(s: &amp;String) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &amp;s[0..i];
+        }
+    }
+
+    &amp;s[..]
+}
+
+fn main() {}
+</code></pre><p data-bid="b2098">Chúng ta vẫn tìm chỉ số kết thúc của từ theo cách tương tự Ví dụ 4-7: tìm vị trí xuất hiện đầu tiên của dấu cách.</p><p data-bid="b2099">Khi tìm thấy dấu cách, chúng ta trả về một String Slice bằng cách sử dụng vị trí bắt đầu của chuỗi và chỉ số của dấu cách làm chỉ số bắt đầu và kết thúc.</p><p data-bid="b2100">Bây giờ, khi gọi <code>first_word</code>, chúng ta nhận được một giá trị duy nhất được liên kết với dữ liệu gốc.</p><p data-bid="b2101">Giá trị này bao gồm:</p><ul data-bid="b2102">
+<li>Một tham chiếu đến vị trí bắt đầu của Slice.</li>
+<li>Số lượng phần tử trong Slice.</li>
+</ul><p data-bid="b2103">Cách trả về Slice cũng có thể được sử dụng cho hàm <code>second_word</code>:</p><pre data-bid="b2104"><code>fn second_word(s: &amp;String) -&gt; &amp;str {
+</code></pre><p data-bid="b2105">Giờ đây, chúng ta có một API đơn giản và khó sử dụng sai hơn rất nhiều.</p><p data-bid="b2106">Điều này là do trình biên dịch sẽ đảm bảo rằng các tham chiếu đến <code>String</code> luôn hợp lệ.</p><p data-bid="b2107">Hãy nhớ lại lỗi trong chương trình ở Ví dụ 4-8: chúng ta lấy chỉ số kết thúc của từ đầu tiên, sau đó xóa chuỗi khiến chỉ số đó không còn hợp lệ.</p><p data-bid="b2108">Code đó sai về mặt logic nhưng không tạo ra lỗi ngay lập tức.</p><p data-bid="b2109">Vấn đề chỉ xuất hiện sau này nếu chúng ta tiếp tục sử dụng chỉ số của từ đầu tiên với một chuỗi đã bị xóa nội dung.</p><p data-bid="b2110">Slice khiến loại lỗi này không thể xảy ra theo cách đó và giúp chúng ta phát hiện vấn đề sớm hơn nhiều.</p><p data-bid="b2111">Nếu sử dụng phiên bản <code>first_word</code> trả về Slice, đoạn code sau sẽ gây ra lỗi biên dịch.</p><p data-bid="b2112">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b2113"><code>fn first_word(s: &amp;String) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &amp;s[0..i];
+        }
+    }
+
+    &amp;s[..]
+}
+
+fn main() {
+    let mut s = String::from("hello world");
+
+    let word = first_word(&amp;s);
+
+    s.clear(); // Lỗi!
+
+    println!("the first word is: {word}");
+}
+</code></pre><p data-bid="b2114">Lỗi từ trình biên dịch:</p><pre data-bid="b2115"><code>error[E0502]: cannot borrow `s` as mutable
+because it is also borrowed as immutable
+
+let word = first_word(&amp;s);
+                       -- immutable borrow occurs here
+
+s.clear();
+^^^^^^^^^ mutable borrow occurs here
+
+println!("the first word is: {word}");
+                             ---- immutable borrow later used here
+</code></pre><p data-bid="b2116">Hãy nhớ lại các quy tắc Borrowing:</p><p data-bid="b2117">Nếu chúng ta có một tham chiếu bất biến đến một giá trị, chúng ta không thể đồng thời tạo một tham chiếu có thể thay đổi đến giá trị đó.</p><p data-bid="b2118">Vì phương thức <code>clear()</code> cần cắt ngắn nội dung của <code>String</code>, nó cần một tham chiếu có thể thay đổi.</p><p data-bid="b2119">Trong khi đó, câu lệnh <code>println!</code> sau lời gọi <code>clear()</code> lại sử dụng tham chiếu được lưu trong <code>word</code>.</p><p data-bid="b2120">Do đó, tham chiếu bất biến vẫn phải tồn tại tại thời điểm đó.</p><p data-bid="b2121">Rust không cho phép tham chiếu có thể thay đổi trong <code>clear()</code> và tham chiếu bất biến trong <code>word</code> tồn tại đồng thời.</p><p data-bid="b2122">Vì vậy, chương trình không thể biên dịch.</p><p data-bid="b2123">Như vậy, Rust không chỉ giúp API dễ sử dụng hơn mà còn loại bỏ hoàn toàn một nhóm lỗi ngay tại thời điểm biên dịch!</p><h3 data-bid="b2124"><strong>String Literal dưới dạng Slice (String Literals as Slices)</strong></h3><p data-bid="b2125">Hãy nhớ rằng chúng ta đã tìm hiểu String Literal được lưu bên trong tệp nhị phân của chương trình.</p><p data-bid="b2126">Bây giờ, khi đã biết về Slice, chúng ta có thể hiểu rõ hơn về String Literal.</p><pre data-bid="b2127"><code>fn main() {
+    let s = "Hello, world!";
+}
+</code></pre><p data-bid="b2128">Kiểu dữ liệu của <code>s</code> trong ví dụ này là <code>&amp;str</code>.</p><p data-bid="b2129">Đây là một Slice tham chiếu đến một vị trí cụ thể bên trong tệp nhị phân của chương trình.</p><p data-bid="b2130">Đây cũng chính là lý do String Literal là bất biến: <code>&amp;str</code> là một tham chiếu bất biến.</p><h3 data-bid="b2131"><strong>String Slices làm tham số (String Slices as Parameters)</strong></h3><p data-bid="b2132">Việc biết rằng chúng ta có thể tạo Slice từ String Literal và giá trị <code>String</code> dẫn đến một cải tiến nữa cho hàm <code>first_word</code>.</p><p data-bid="b2133">Đó là chữ ký hàm:</p><pre data-bid="b2134"><code>fn first_word(s: &amp;String) -&gt; &amp;str {
+</code></pre><p data-bid="b2135">Một lập trình viên Rust có nhiều kinh nghiệm hơn sẽ viết chữ ký hàm như trong Ví dụ 4-9.</p><p data-bid="b2136">Lý do là cách viết này cho phép chúng ta sử dụng cùng một hàm với cả giá trị <code>&amp;String</code> và <code>&amp;str</code>.</p><p data-bid="b2137"><strong>Ví dụ 4-9: Cải tiến hàm </strong><code>first_word</code><strong> bằng cách sử dụng String Slice làm kiểu dữ liệu của tham số </strong><code>s</code></p><p data-bid="b2138">Tên tệp: <code>src/main.rs</code></p><pre data-bid="b2139"><code>fn first_word(s: &amp;str) -&gt; &amp;str {
+    let bytes = s.as_bytes();
+
+    for (i, &amp;item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &amp;s[0..i];
+        }
+    }
+
+    &amp;s[..]
+}
+
+fn main() {
+    let my_string = String::from("hello world");
+
+    // first_word hoạt động với Slice của String,
+    // dù là một phần hay toàn bộ chuỗi.
+    let word = first_word(&amp;my_string[0..6]);
+    let word = first_word(&amp;my_string[..]);
+
+    // first_word cũng hoạt động với tham chiếu đến String.
+    // Chúng tương đương với Slice của toàn bộ String.
+    let word = first_word(&amp;my_string);
+
+    let my_string_literal = "hello world";
+
+    // first_word hoạt động với Slice của String Literal,
+    // dù là một phần hay toàn bộ chuỗi.
+    let word = first_word(&amp;my_string_literal[0..6]);
+    let word = first_word(&amp;my_string_literal[..]);
+
+    // Vì String Literal vốn đã là String Slice,
+    // nên có thể sử dụng trực tiếp mà không cần cú pháp Slice.
+    let word = first_word(my_string_literal);
+}
+</code></pre><p data-bid="b2140">Nếu có một String Slice, chúng ta có thể truyền trực tiếp nó vào hàm.</p><p data-bid="b2141">Nếu có một <code>String</code>, chúng ta có thể truyền một Slice của <code>String</code> hoặc một tham chiếu đến <code>String</code>.</p><p data-bid="b2142">Sự linh hoạt này tận dụng tính năng Deref Coercion (Tự động chuyển đổi giải tham chiếu).</p><p data-bid="b2143">Chúng ta sẽ tìm hiểu về tính năng này trong phần <em>Using Deref Coercions in Functions and Methods</em> của Chương 15.</p><p data-bid="b2144">Việc định nghĩa hàm nhận String Slice thay vì tham chiếu đến <code>String</code> giúp API tổng quát và hữu ích hơn mà không làm mất bất kỳ chức năng nào.</p><h3 data-bid="b2145"><strong>Các Slice khác (Other Slices)</strong></h3><p data-bid="b2146">Như bạn có thể hình dung, String Slice chỉ dành riêng cho chuỗi.</p><p data-bid="b2147">Tuy nhiên, Rust còn có một kiểu Slice tổng quát hơn.</p><p data-bid="b2148">Hãy xem xét mảng sau:</p><pre data-bid="b2149"><code>fn main() {
+    let a = [1, 2, 3, 4, 5];
+}
+</code></pre><p data-bid="b2150">Cũng giống như việc muốn tham chiếu đến một phần của chuỗi, đôi khi chúng ta cũng muốn tham chiếu đến một phần của mảng.</p><p data-bid="b2151">Chúng ta có thể thực hiện như sau:</p><pre data-bid="b2152"><code>fn main() {
+    let a = [1, 2, 3, 4, 5];
+
+    let slice = &amp;a[1..3];
+
+    assert_eq!(slice, &amp;[2, 3]);
+}
+</code></pre><p data-bid="b2153">Slice này có kiểu dữ liệu:</p><pre data-bid="b2154"><code>&amp;[i32]
+</code></pre><p data-bid="b2155">Nó hoạt động giống như String Slice, bằng cách lưu trữ một tham chiếu đến phần tử đầu tiên và độ dài của Slice.</p><p data-bid="b2156">Bạn sẽ sử dụng loại Slice này cho nhiều loại Collection khác nhau.</p><p data-bid="b2157">Chúng ta sẽ tìm hiểu chi tiết hơn về những Collection này khi học về Vector trong Chương 8.</p><h2 data-bid="b2158"><strong>Tổng kết Chương 4 (Summary)</strong></h2><p data-bid="b2159">Các khái niệm Ownership, Borrowing và Slices đảm bảo tính an toàn bộ nhớ (Memory Safety) trong các chương trình Rust ngay tại thời điểm biên dịch.</p><p data-bid="b2160">Ngôn ngữ Rust cung cấp cho bạn khả năng kiểm soát việc sử dụng bộ nhớ tương tự như các ngôn ngữ lập trình hệ thống khác.</p><p data-bid="b2161">Tuy nhiên, nhờ cơ chế tự động dọn dẹp dữ liệu khi biến sở hữu dữ liệu đó vượt ra khỏi Scope, bạn không cần phải tự viết và gỡ lỗi những đoạn code bổ sung để quản lý bộ nhớ.</p><p data-bid="b2162">Quyền sở hữu ảnh hưởng đến cách hoạt động của rất nhiều thành phần khác trong Rust.</p><p data-bid="b2163">Vì vậy, chúng ta sẽ tiếp tục tìm hiểu sâu hơn về những khái niệm này trong các chương tiếp theo.</p><p data-bid="b2164">Hãy chuyển sang Chương 5 để tìm hiểu cách nhóm các thành phần dữ liệu có liên quan với nhau bằng <code>struct</code>.</p><h2 data-bid="b2165"><strong>Kiến thức trọng tâm cần nắm sau Chương 4</strong></h2><p data-bid="b2166">Đây là bảng tổng hợp để bạn hệ thống lại những khái niệm quan trọng vừa học.</p><table data-bid="b2167">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ownership</td>
+<td>Mỗi giá trị có một Owner duy nhất tại một thời điểm.</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Phạm vi tồn tại của biến.</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>Chuyển quyền sở hữu từ biến này sang biến khác.</td>
+</tr>
+<tr>
+<td>Clone</td>
+<td>Sao chép độc lập dữ liệu, bao gồm dữ liệu trên Heap.</td>
+</tr>
+<tr>
+<td>Copy</td>
+<td>Sao chép giá trị đơn giản, biến ban đầu vẫn sử dụng được.</td>
+</tr>
+<tr>
+<td>Drop</td>
+<td>Tự động giải phóng tài nguyên khi Owner kết thúc vòng đời.</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>Tham chiếu đến dữ liệu mà không sở hữu nó.</td>
+</tr>
+<tr>
+<td>Borrowing</td>
+<td>Mượn dữ liệu thông qua Reference.</td>
+</tr>
+<tr>
+<td>Mutable Reference</td>
+<td>Tham chiếu cho phép thay đổi dữ liệu.</td>
+</tr>
+<tr>
+<td>Dangling Reference</td>
+<td>Tham chiếu đến dữ liệu không còn hợp lệ.</td>
+</tr>
+<tr>
+<td>Slice</td>
+<td>Tham chiếu đến một phần liên tiếp của Collection.</td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>Vòng đời của tham chiếu, sẽ học sâu hơn ở Chương 10.</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b2168"><strong>Ba quy tắc quan trọng nhất cần nhớ</strong></h3><p data-bid="b2169"><strong>1. Ownership</strong></p><p data-bid="b2170">Mỗi giá trị chỉ có một Owner tại một thời điểm.</p><p data-bid="b2171"><strong>2. Borrowing</strong></p><ul data-bid="b2172">
+<li>Có thể có nhiều tham chiếu bất biến (<code>&amp;T</code>).</li>
+<li>Hoặc chỉ có một tham chiếu có thể thay đổi (<code>&amp;mut T</code>).</li>
+<li>Không được đồng thời có tham chiếu bất biến và tham chiếu có thể thay đổi đang còn được sử dụng.</li>
+</ul><p data-bid="b2173"><strong>3. Lifetime</strong></p><p data-bid="b2174">Tham chiếu không được tồn tại lâu hơn dữ liệu mà nó tham chiếu đến.</p><p data-bid="b2175"><strong>Nguồn đối chiếu:</strong> <a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 4</a>.</p><h2 data-bid="b2176"><em>Chương 4 đã được chia thành ba phần: Ownership, References and Borrowing, và Slices. Các ví dụ code được giữ nguyên theo tài liệu gốc; phần giải thích được dịch sang tiếng Việt.</em></h2>
+</main>
+<nav class="ch-nav"><a href="03-khai-niem-lap-trinh.html">← Chương 3: Khái niệm lập trình phổ biến</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="05-struct.html">Chương 5: Struct →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

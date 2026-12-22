@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 6: Enum và đối sánh mẫu – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="05-struct.html">← Chương 5: Struct</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="07-package-crate-module.html">Chương 7: Package, Crate và Module →</a></nav>
+<main data-chapter="c6">
+<h1 data-bid="b2557"><strong>Chương 6: Enum và đối sánh mẫu (Enums and Pattern Matching)</strong></h1><p data-bid="b2558">Trong chương này, chúng ta sẽ tìm hiểu về kiểu liệt kê (enumerations), thường được gọi ngắn gọn là <strong>enum</strong>.</p><p data-bid="b2559">Enum cho phép bạn định nghĩa một kiểu dữ liệu bằng cách liệt kê các biến thể (variants) có thể có của kiểu dữ liệu đó.</p><p data-bid="b2560">Đầu tiên, chúng ta sẽ định nghĩa và sử dụng enum để thấy được cách enum có thể biểu diễn ý nghĩa cùng với dữ liệu đi kèm.</p><p data-bid="b2561">Tiếp theo, chúng ta sẽ tìm hiểu một enum đặc biệt hữu ích có tên là <code>Option</code>. Enum này biểu thị rằng một giá trị có thể là một thứ gì đó (<code>something</code>) hoặc không có giá trị nào (<code>nothing</code>).</p><p data-bid="b2562">Sau đó, chúng ta sẽ tìm hiểu cách đối sánh mẫu (pattern matching) trong biểu thức <code>match</code> giúp việc thực thi các đoạn code khác nhau tương ứng với những giá trị khác nhau của enum trở nên dễ dàng.</p><p data-bid="b2563">Cuối cùng, chúng ta sẽ tìm hiểu cấu trúc <code>if let</code> – một cách viết thuận tiện và ngắn gọn khác mà Rust cung cấp để xử lý enum trong chương trình.</p><p data-bid="b2564"><strong>Các thuật ngữ quan trọng</strong></p><table data-bid="b2565">
+<thead>
+<tr>
+<th>Thuật ngữ</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enumeration (<code>enum</code>)</td>
+<td>Kiểu liệt kê</td>
+</tr>
+<tr>
+<td>Variant</td>
+<td>Biến thể của enum</td>
+</tr>
+<tr>
+<td>Pattern Matching</td>
+<td>Đối sánh mẫu</td>
+</tr>
+<tr>
+<td><code>Option</code></td>
+<td>Kiểu biểu diễn giá trị có thể tồn tại hoặc không</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>Biểu thức đối sánh và xử lý các trường hợp</td>
+</tr>
+<tr>
+<td><code>if let</code></td>
+<td>Cấu trúc kiểm tra và xử lý một mẫu cụ thể</td>
+</tr>
+</tbody>
+</table><p data-bid="b2566"><strong>Lưu ý:</strong> Đây là toàn bộ nội dung của trang <code>ch06-00-enums.html</code>. Trang này chỉ là phần giới thiệu chương, chưa có các ví dụ lập trình.</p><p data-bid="b2567">Tiếp theo là mục <strong>6.1 – Defining an Enum (Định nghĩa Enum)</strong>.</p><h1 data-bid="b2568"><strong>6.1. Định nghĩa Enum (Defining an Enum)</strong></h1><p data-bid="b2569">Trong khi <code>struct</code> cung cấp cho chúng ta cách nhóm các trường (fields) và dữ liệu có liên quan với nhau, chẳng hạn như một hình chữ nhật (<code>Rectangle</code>) với hai thuộc tính <code>width</code> (chiều rộng) và <code>height</code> (chiều cao), thì <code>enum</code> cung cấp cách biểu diễn một giá trị thuộc một trong số những khả năng đã được xác định trước.</p><p data-bid="b2570">Ví dụ, chúng ta có thể muốn biểu diễn rằng <code>Rectangle</code> là một trong những hình dạng có thể có, bên cạnh <code>Circle</code> (hình tròn) và <code>Triangle</code> (hình tam giác). Để thực hiện điều này, Rust cho phép chúng ta mã hóa những khả năng đó dưới dạng một <code>enum</code>.</p><p data-bid="b2571">Hãy xem xét một tình huống mà chúng ta muốn biểu diễn trong code để hiểu tại sao <code>enum</code> hữu ích và phù hợp hơn <code>struct</code> trong trường hợp này.</p><p data-bid="b2572">Giả sử chúng ta cần làm việc với địa chỉ IP. Hiện nay, có hai tiêu chuẩn chính được sử dụng cho địa chỉ IP: phiên bản 4 (IPv4) và phiên bản 6 (IPv6).</p><p data-bid="b2573">Vì đây là hai khả năng duy nhất mà chương trình của chúng ta có thể gặp khi xử lý địa chỉ IP, chúng ta có thể liệt kê tất cả các biến thể có thể có. Đây cũng chính là nguồn gốc tên gọi <em>enumeration</em> (kiểu liệt kê).</p><p data-bid="b2574">Một địa chỉ IP có thể là địa chỉ phiên bản 4 hoặc phiên bản 6, nhưng không thể đồng thời là cả hai. Đặc điểm này khiến cấu trúc dữ liệu <code>enum</code> trở nên phù hợp, bởi vì một giá trị <code>enum</code> chỉ có thể thuộc về một trong các biến thể của nó.</p><p data-bid="b2575">Cả địa chỉ IPv4 và IPv6 về bản chất đều là địa chỉ IP. Vì vậy, khi code xử lý những tình huống áp dụng chung cho mọi loại địa chỉ IP, chúng nên được xem là cùng một kiểu dữ liệu.</p><p data-bid="b2576">Chúng ta có thể biểu diễn khái niệm này trong code bằng cách định nghĩa một kiểu liệt kê có tên <code>IpAddrKind</code>, trong đó liệt kê các loại địa chỉ IP có thể có là <code>V4</code> và <code>V6</code>. Đây chính là các biến thể (variants) của enum:</p><p data-bid="b2577"><strong>Ví dụ 6-1: Định nghĩa enum </strong><code>IpAddrKind</code></p><pre data-bid="b2578"><code>enum IpAddrKind {
+    V4,
+    V6,
+}
+
+fn main() {
+    let four = IpAddrKind::V4;
+    let six = IpAddrKind::V6;
+
+    route(IpAddrKind::V4);
+    route(IpAddrKind::V6);
+}
+
+fn route(ip_kind: IpAddrKind) {}
+</code></pre><p data-bid="b2579"><code>IpAddrKind</code> hiện là một kiểu dữ liệu do người dùng tự định nghĩa (custom data type), và chúng ta có thể sử dụng nó ở những vị trí khác trong chương trình.</p><h2 data-bid="b2580"><strong>6.1.1. Giá trị Enum (Enum Values)</strong></h2><p data-bid="b2581">Chúng ta có thể tạo các giá trị (instances) thuộc hai biến thể của <code>IpAddrKind</code> như sau:</p><pre data-bid="b2582"><code>enum IpAddrKind {
+    V4,
+    V6,
+}
+
+fn main() {
+    let four = IpAddrKind::V4;
+    let six = IpAddrKind::V6;
+
+    route(IpAddrKind::V4);
+    route(IpAddrKind::V6);
+}
+
+fn route(ip_kind: IpAddrKind) {}
+</code></pre><p data-bid="b2583">Hãy lưu ý rằng các biến thể của enum được đặt trong phạm vi tên (namespace) của định danh enum. Chúng ta sử dụng hai dấu hai chấm <code>::</code> để phân tách tên enum và tên biến thể.</p><p data-bid="b2584">Điều này rất hữu ích vì cả hai giá trị <code>IpAddrKind::V4</code> và <code>IpAddrKind::V6</code> đều có cùng kiểu dữ liệu là <code>IpAddrKind</code>.</p><p data-bid="b2585">Nhờ vậy, chúng ta có thể định nghĩa một hàm nhận bất kỳ giá trị nào thuộc kiểu <code>IpAddrKind</code>:</p><pre data-bid="b2586"><code>fn route(ip_kind: IpAddrKind) {}
+</code></pre><p data-bid="b2587">Sau đó, chúng ta có thể gọi hàm này với một trong hai biến thể:</p><pre data-bid="b2588"><code>route(IpAddrKind::V4);
+route(IpAddrKind::V6);
+</code></pre><p data-bid="b2589">Việc sử dụng enum còn mang lại nhiều lợi ích hơn nữa.</p><p data-bid="b2590">Xét lại kiểu dữ liệu địa chỉ IP, hiện tại chúng ta vẫn chưa có cách lưu trữ dữ liệu thực tế của địa chỉ IP; chúng ta mới chỉ biết địa chỉ đó thuộc loại nào.</p><p data-bid="b2591">Vì bạn vừa tìm hiểu về <code>struct</code> trong Chương 5, có thể bạn sẽ nghĩ đến việc giải quyết vấn đề này bằng cách sử dụng <code>struct</code>, như trong Ví dụ 6-2.</p><p data-bid="b2592"><strong>Ví dụ 6-2: Sử dụng struct để lưu dữ liệu và biến thể </strong><code>IpAddrKind</code><strong> của một địa chỉ IP</strong></p><pre data-bid="b2593"><code>fn main() {
+    enum IpAddrKind {
+        V4,
+        V6,
+    }
+
+    struct IpAddr {
+        kind: IpAddrKind,
+        address: String,
+    }
+
+    let home = IpAddr {
+        kind: IpAddrKind::V4,
+        address: String::from("127.0.0.1"),
+    };
+
+    let loopback = IpAddr {
+        kind: IpAddrKind::V6,
+        address: String::from("::1"),
+    };
+}
+</code></pre><p data-bid="b2594">Ở đây, chúng ta định nghĩa một <code>struct</code> có tên <code>IpAddr</code>, gồm hai trường:</p><ul data-bid="b2595">
+<li><code>kind</code>: Có kiểu dữ liệu <code>IpAddrKind</code> (enum mà chúng ta đã định nghĩa trước đó).</li>
+<li><code>address</code>: Có kiểu dữ liệu <code>String</code>.</li>
+</ul><p data-bid="b2596">Chúng ta tạo hai instance của struct này:</p><ul data-bid="b2597">
+<li><code>home</code>: Có giá trị <code>IpAddrKind::V4</code> ở trường <code>kind</code>, đi kèm với dữ liệu địa chỉ <code>127.0.0.1</code>.</li>
+<li><code>loopback</code>: Có giá trị <code>IpAddrKind::V6</code> ở trường <code>kind</code>, đi kèm với địa chỉ <code>::1</code>.</li>
+</ul><p data-bid="b2598">Chúng ta đã sử dụng <code>struct</code> để nhóm hai giá trị <code>kind</code> và <code>address</code> lại với nhau. Nhờ đó, biến thể của địa chỉ IP được liên kết với dữ liệu địa chỉ tương ứng.</p><p data-bid="b2599">Tuy nhiên, biểu diễn cùng một khái niệm chỉ bằng <code>enum</code> sẽ ngắn gọn hơn.</p><p data-bid="b2600">Thay vì đặt một enum bên trong struct, chúng ta có thể đưa dữ liệu trực tiếp vào từng biến thể của enum.</p><p data-bid="b2601">Định nghĩa mới của enum <code>IpAddr</code> cho biết cả hai biến thể <code>V4</code> và <code>V6</code> đều sẽ có một giá trị <code>String</code> đi kèm:</p><p data-bid="b2602"><strong>Ví dụ 6-3: Lưu dữ liệu trực tiếp trong các biến thể của enum</strong></p><pre data-bid="b2603"><code>fn main() {
+    enum IpAddr {
+        V4(String),
+        V6(String),
+    }
+
+    let home = IpAddr::V4(String::from("127.0.0.1"));
+
+    let loopback = IpAddr::V6(String::from("::1"));
+}
+</code></pre><p data-bid="b2604">Chúng ta gắn dữ liệu trực tiếp vào từng biến thể của enum, vì vậy không cần thêm một struct riêng biệt.</p><p data-bid="b2605">Ở đây, chúng ta cũng có thể nhận thấy một đặc điểm khác trong cách enum hoạt động:</p><p data-bid="b2606">Tên của mỗi biến thể enum mà chúng ta định nghĩa cũng trở thành một hàm dùng để tạo instance của enum đó.</p><p data-bid="b2607">Nói cách khác, <code>IpAddr::V4()</code> là một lời gọi hàm nhận một đối số kiểu <code>String</code> và trả về một instance thuộc kiểu <code>IpAddr</code>.</p><p data-bid="b2608">Rust tự động cung cấp hàm khởi tạo (constructor function) này khi chúng ta định nghĩa enum.</p><p data-bid="b2609">Một lợi ích khác của việc sử dụng enum thay vì struct là: mỗi biến thể có thể chứa các kiểu dữ liệu và số lượng dữ liệu khác nhau.</p><p data-bid="b2610">Địa chỉ IPv4 luôn có bốn thành phần số, mỗi thành phần có giá trị nằm trong khoảng từ 0 đến 255.</p><p data-bid="b2611">Nếu chúng ta muốn lưu địa chỉ <code>V4</code> dưới dạng bốn giá trị <code>u8</code>, nhưng vẫn lưu địa chỉ <code>V6</code> dưới dạng một giá trị <code>String</code>, thì struct không thể biểu diễn trường hợp này một cách thuận tiện.</p><p data-bid="b2612">Ngược lại, enum xử lý trường hợp này rất dễ dàng:</p><p data-bid="b2613"><strong>Ví dụ 6-4: Các biến thể enum có thể chứa những kiểu dữ liệu khác nhau</strong></p><pre data-bid="b2614"><code>fn main() {
+    enum IpAddr {
+        V4(u8, u8, u8, u8),
+        V6(String),
+    }
+
+    let home = IpAddr::V4(127, 0, 0, 1);
+
+    let loopback = IpAddr::V6(String::from("::1"));
+}
+</code></pre><p data-bid="b2615">Chúng ta đã trình bày một số cách khác nhau để định nghĩa cấu trúc dữ liệu lưu trữ địa chỉ IPv4 và IPv6, đồng thời mã hóa loại địa chỉ tương ứng.</p><p data-bid="b2616">Tuy nhiên, việc lưu trữ địa chỉ IP và biểu diễn loại địa chỉ của chúng phổ biến đến mức thư viện chuẩn (standard library) của Rust đã có sẵn một định nghĩa để chúng ta sử dụng.</p><p data-bid="b2617">Hãy cùng xem thư viện chuẩn định nghĩa <code>IpAddr</code> như thế nào.</p><p data-bid="b2618">Thư viện chuẩn có enum và các biến thể giống hệt những gì chúng ta đã định nghĩa và sử dụng. Tuy nhiên, dữ liệu địa chỉ được đặt bên trong các biến thể dưới dạng hai struct khác nhau, mỗi struct được định nghĩa riêng:</p><pre data-bid="b2619"><code>#![allow(unused)]
+
+fn main() {
+    struct Ipv4Addr {
+        // --snip--
+    }
+
+    struct Ipv6Addr {
+        // --snip--
+    }
+
+    enum IpAddr {
+        V4(Ipv4Addr),
+        V6(Ipv6Addr),
+    }
+}
+</code></pre><p data-bid="b2620">Đoạn code này minh họa rằng bạn có thể đặt bất kỳ loại dữ liệu nào bên trong một biến thể enum, chẳng hạn như:</p><ul data-bid="b2621">
+<li>Chuỗi (<code>String</code>).</li>
+<li>Các kiểu số.</li>
+<li>Struct.</li>
+<li>Thậm chí cả một enum khác.</li>
+</ul><p data-bid="b2622">Ngoài ra, các kiểu dữ liệu trong thư viện chuẩn thường không phức tạp hơn nhiều so với những gì bạn có thể tự định nghĩa.</p><p data-bid="b2623">Hãy lưu ý rằng mặc dù thư viện chuẩn đã có định nghĩa <code>IpAddr</code>, chúng ta vẫn có thể tự tạo và sử dụng định nghĩa riêng mà không gây xung đột, vì chúng ta chưa đưa định nghĩa từ thư viện chuẩn vào phạm vi hiện tại (scope).</p><p data-bid="b2624">Chúng ta sẽ tìm hiểu kỹ hơn về việc đưa các kiểu dữ liệu vào scope trong Chương 7.</p><p data-bid="b2625">Hãy xem một ví dụ enum khác trong Ví dụ 6-5. Enum này có nhiều loại dữ liệu khác nhau được lưu trữ trong các biến thể.</p><p data-bid="b2626"><strong>Ví dụ 6-5: Enum </strong><code>Message</code><strong> với các biến thể chứa số lượng và kiểu dữ liệu khác nhau</strong></p><pre data-bid="b2627"><code>enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(i32, i32, i32),
+}
+
+fn main() {}
+</code></pre><p data-bid="b2628">Enum này có bốn biến thể với các kiểu dữ liệu khác nhau:</p><ul data-bid="b2629">
+<li><code>Quit</code>: Hoàn toàn không chứa dữ liệu đi kèm.</li>
+<li><code>Move</code>: Chứa các trường được đặt tên, tương tự như một struct.</li>
+<li><code>Write</code>: Chứa một giá trị <code>String</code>.</li>
+<li><code>ChangeColor</code>: Chứa ba giá trị <code>i32</code>.</li>
+</ul><p data-bid="b2630">Việc định nghĩa một enum có các biến thể như trong Ví dụ 6-5 tương tự như việc định nghĩa nhiều loại struct khác nhau.</p><p data-bid="b2631">Điểm khác biệt là enum không sử dụng từ khóa <code>struct</code>, và tất cả các biến thể được nhóm lại dưới cùng một kiểu dữ liệu <code>Message</code>.</p><p data-bid="b2632">Các struct sau đây có thể lưu trữ cùng loại dữ liệu mà các biến thể của enum ở trên đang lưu trữ:</p><pre data-bid="b2633"><code>struct QuitMessage; // unit struct
+
+struct MoveMessage {
+    x: i32,
+    y: i32,
+}
+
+struct WriteMessage(String); // tuple struct
+
+struct ChangeColorMessage(i32, i32, i32); // tuple struct
+
+fn main() {}
+</code></pre><p data-bid="b2634">Tuy nhiên, nếu sử dụng các struct khác nhau, mỗi struct sẽ có kiểu dữ liệu riêng. Khi đó, chúng ta không thể định nghĩa một hàm nhận tất cả các loại thông điệp này một cách dễ dàng như khi sử dụng enum <code>Message</code> trong Ví dụ 6-5, bởi vì <code>Message</code> chỉ là một kiểu dữ liệu duy nhất.</p><p data-bid="b2635">Còn một điểm tương đồng nữa giữa enum và struct:</p><p data-bid="b2636">Tương tự như cách chúng ta có thể định nghĩa các phương thức (methods) cho struct bằng <code>impl</code>, chúng ta cũng có thể định nghĩa các phương thức cho enum.</p><p data-bid="b2637">Dưới đây là một phương thức có tên <code>call</code> mà chúng ta có thể định nghĩa cho enum <code>Message</code>:</p><pre data-bid="b2638"><code>fn main() {
+    enum Message {
+        Quit,
+        Move { x: i32, y: i32 },
+        Write(String),
+        ChangeColor(i32, i32, i32),
+    }
+
+    impl Message {
+        fn call(&amp;self) {
+            // Phần thân phương thức sẽ được định nghĩa ở đây
+        }
+    }
+
+    let m = Message::Write(String::from("hello"));
+    m.call();
+}
+</code></pre><p data-bid="b2639">Phần thân của phương thức sẽ sử dụng <code>self</code> để truy cập giá trị mà chúng ta gọi phương thức trên đó.</p><p data-bid="b2640">Trong ví dụ này, chúng ta tạo một biến <code>m</code> có giá trị:</p><pre data-bid="b2641"><code>Message::Write(String::from("hello"))
+</code></pre><p data-bid="b2642">Khi chương trình thực thi <code>m.call()</code>, giá trị mà <code>self</code> đại diện bên trong phương thức <code>call</code> chính là giá trị được lưu trong biến <code>m</code>.</p><p data-bid="b2643">Tiếp theo, chúng ta sẽ tìm hiểu một enum khác trong thư viện chuẩn, rất phổ biến và hữu ích: <code>Option</code>.</p><h2 data-bid="b2644"><strong>6.1.2. Enum </strong><code>Option</code></h2><p data-bid="b2645">Phần này sẽ tìm hiểu một trường hợp sử dụng thực tế của <code>Option</code>, một enum khác được định nghĩa trong thư viện chuẩn của Rust.</p><p data-bid="b2646">Kiểu <code>Option</code> biểu diễn một tình huống rất phổ biến: một giá trị có thể tồn tại (có giá trị) hoặc không tồn tại (không có giá trị).</p><p data-bid="b2647">Ví dụ:</p><ul data-bid="b2648">
+<li>Nếu bạn yêu cầu phần tử đầu tiên của một danh sách không rỗng, bạn sẽ nhận được một giá trị.</li>
+<li>Nếu bạn yêu cầu phần tử đầu tiên của một danh sách rỗng, bạn sẽ không nhận được giá trị nào.</li>
+</ul><p data-bid="b2649">Việc biểu diễn khái niệm này thông qua hệ thống kiểu dữ liệu (type system) cho phép trình biên dịch kiểm tra xem bạn đã xử lý đầy đủ tất cả các trường hợp cần thiết hay chưa. Tính năng này có thể ngăn chặn những lỗi rất phổ biến trong các ngôn ngữ lập trình khác.</p><h3 data-bid="b2650"><strong>Vì sao Rust không sử dụng Null?</strong></h3><p data-bid="b2651">Khi thiết kế một ngôn ngữ lập trình, người ta thường chú ý đến những tính năng được đưa vào. Tuy nhiên, những tính năng bị loại bỏ cũng quan trọng không kém.</p><p data-bid="b2652">Rust không có tính năng <code>null</code> như nhiều ngôn ngữ lập trình khác.</p><p data-bid="b2653"><code>Null</code> là một giá trị biểu thị rằng không có giá trị nào tồn tại tại vị trí đó.</p><p data-bid="b2654">Trong những ngôn ngữ có <code>null</code>, một biến thường có thể ở một trong hai trạng thái:</p><ul data-bid="b2655">
+<li><code>null</code>: Không chứa giá trị.</li>
+<li><code>not-null</code>: Có chứa giá trị.</li>
+</ul><p data-bid="b2656">Trong bài thuyết trình năm 2009 có tên <em>Null References: The Billion Dollar Mistake</em> (Tham chiếu Null: Sai lầm trị giá một tỷ đô la), Tony Hoare, người phát minh ra khái niệm <code>null</code>, đã chia sẻ như sau:</p><blockquote data-bid="b2657">
+<p>Tôi gọi đó là sai lầm trị giá một tỷ đô la của mình. Vào thời điểm đó, tôi đang thiết kế hệ thống kiểu dữ liệu toàn diện đầu tiên dành cho các tham chiếu trong một ngôn ngữ lập trình hướng đối tượng.</p>
+<p>Mục tiêu của tôi là đảm bảo rằng mọi thao tác sử dụng tham chiếu đều tuyệt đối an toàn, với việc kiểm tra được thực hiện tự động bởi trình biên dịch.</p>
+<p>Tuy nhiên, tôi đã không thể cưỡng lại sự hấp dẫn của việc đưa tham chiếu null vào ngôn ngữ, đơn giản vì nó quá dễ triển khai.</p>
+<p>Điều này đã dẫn đến vô số lỗi, lỗ hổng bảo mật và sự cố hệ thống. Trong 40 năm qua, những vấn đề đó có lẽ đã gây ra thiệt hại và tổn thất lên tới một tỷ đô la.</p>
+</blockquote><p data-bid="b2658">Vấn đề với giá trị <code>null</code> là nếu bạn cố gắng sử dụng một giá trị <code>null</code> như thể nó là một giá trị hợp lệ (not-null), bạn sẽ gặp một loại lỗi nào đó.</p><p data-bid="b2659">Vì thuộc tính null hoặc not-null xuất hiện ở rất nhiều nơi trong chương trình, nên việc mắc phải loại lỗi này rất dễ xảy ra.</p><p data-bid="b2660">Tuy nhiên, khái niệm mà <code>null</code> muốn biểu đạt vẫn rất hữu ích:</p><p data-bid="b2661">Một giá trị <code>null</code> biểu thị rằng giá trị hiện tại không hợp lệ hoặc không tồn tại vì một lý do nào đó.</p><p data-bid="b2662">Vấn đề không thực sự nằm ở bản thân khái niệm này, mà nằm ở cách triển khai nó.</p><p data-bid="b2663">Do đó, Rust không có giá trị <code>null</code>, nhưng có một enum có thể biểu diễn khái niệm một giá trị đang tồn tại hoặc không tồn tại.</p><p data-bid="b2664">Enum này có tên là <code>Option&lt;T&gt;</code>, được định nghĩa trong thư viện chuẩn như sau:</p><p data-bid="b2665"><strong>Định nghĩa enum </strong><code>Option&lt;T&gt;</code></p><pre data-bid="b2666"><code>enum Option&lt;T&gt; {
+    None,
+    Some(T),
+}
+</code></pre><p data-bid="b2667">Enum <code>Option&lt;T&gt;</code> hữu ích đến mức nó được đưa sẵn vào <em>prelude</em> của Rust. Vì vậy, bạn không cần phải chủ động đưa nó vào scope.</p><p data-bid="b2668">Các biến thể của nó cũng được đưa vào prelude. Bạn có thể sử dụng trực tiếp <code>Some</code> và <code>None</code> mà không cần thêm tiền tố <code>Option::</code>.</p><p data-bid="b2669">Enum <code>Option&lt;T&gt;</code> vẫn chỉ là một enum thông thường, và <code>Some(T)</code> cùng <code>None</code> vẫn là các biến thể thuộc kiểu <code>Option&lt;T&gt;</code>.</p><h3 data-bid="b2670"><strong>Ý nghĩa của cú pháp </strong><code>&lt;T&gt;</code></h3><p data-bid="b2671">Cú pháp <code>&lt;T&gt;</code> là một tính năng của Rust mà chúng ta chưa tìm hiểu ở những chương trước.</p><p data-bid="b2672">Đây là tham số kiểu tổng quát (generic type parameter). Chúng ta sẽ tìm hiểu chi tiết hơn về generics trong Chương 10.</p><p data-bid="b2673">Hiện tại, bạn chỉ cần hiểu rằng <code>&lt;T&gt;</code> có nghĩa là biến thể <code>Some</code> của enum <code>Option</code> có thể chứa một giá trị thuộc bất kỳ kiểu dữ liệu nào.</p><p data-bid="b2674">Mỗi kiểu dữ liệu cụ thể được sử dụng thay thế cho <code>T</code> sẽ tạo thành một kiểu <code>Option&lt;T&gt;</code> khác nhau.</p><p data-bid="b2675">Dưới đây là một số ví dụ sử dụng <code>Option</code> để lưu trữ các giá trị kiểu số và kiểu ký tự:</p><pre data-bid="b2676"><code>fn main() {
+    let some_number = Some(5);
+    let some_char = Some('e');
+
+    let absent_number: Option&lt;i32&gt; = None;
+}
+</code></pre><p data-bid="b2677">Kiểu dữ liệu của <code>some_number</code> là:</p><pre data-bid="b2678"><code>Option&lt;i32&gt;
+</code></pre><p data-bid="b2679">Kiểu dữ liệu của <code>some_char</code> là:</p><pre data-bid="b2680"><code>Option&lt;char&gt;
+</code></pre><p data-bid="b2681">Hai kiểu dữ liệu này khác nhau.</p><p data-bid="b2682">Rust có thể tự suy luận các kiểu dữ liệu này vì chúng ta đã chỉ định giá trị bên trong biến thể <code>Some</code>.</p><p data-bid="b2683">Đối với <code>absent_number</code>, Rust yêu cầu chúng ta phải khai báo kiểu dữ liệu tổng thể của <code>Option</code>.</p><p data-bid="b2684">Lý do là trình biên dịch không thể suy luận kiểu dữ liệu mà biến thể <code>Some</code> tương ứng sẽ chứa chỉ dựa trên giá trị <code>None</code>.</p><p data-bid="b2685">Vì vậy, trong ví dụ trên, chúng ta thông báo rõ cho Rust rằng <code>absent_number</code> có kiểu dữ liệu:</p><pre data-bid="b2686"><code>Option&lt;i32&gt;
+</code></pre><p data-bid="b2687">Khi có một giá trị <code>Some</code>, chúng ta biết rằng một giá trị đang tồn tại và giá trị đó được lưu bên trong <code>Some</code>.</p><p data-bid="b2688">Khi có một giá trị <code>None</code>, về một khía cạnh nào đó, nó mang ý nghĩa tương tự như <code>null</code>: chúng ta không có một giá trị hợp lệ.</p><p data-bid="b2689">Vậy tại sao sử dụng <code>Option&lt;T&gt;</code> lại tốt hơn so với <code>null</code>?</p><h3 data-bid="b2690"><strong>Vì sao </strong><code>Option&lt;T&gt;</code><strong> an toàn hơn Null?</strong></h3><p data-bid="b2691">Câu trả lời ngắn gọn là:</p><p data-bid="b2692">Vì <code>Option&lt;T&gt;</code> và <code>T</code> (trong đó <code>T</code> có thể là bất kỳ kiểu dữ liệu nào) là hai kiểu dữ liệu khác nhau, trình biên dịch sẽ không cho phép chúng ta sử dụng một giá trị <code>Option&lt;T&gt;</code> như thể nó chắc chắn là một giá trị hợp lệ thuộc kiểu <code>T</code>.</p><p data-bid="b2693">Ví dụ, đoạn code sau sẽ không thể biên dịch vì nó đang cố gắng cộng một giá trị <code>i8</code> với một giá trị <code>Option&lt;i8&gt;</code>:</p><pre data-bid="b2694"><code>fn main() {
+    let x: i8 = 5;
+    let y: Option&lt;i8&gt; = Some(5);
+
+    let sum = x + y;
+}
+</code></pre><p data-bid="b2695">Nếu chạy chương trình, chúng ta sẽ nhận được thông báo lỗi tương tự như sau:</p><pre data-bid="b2696"><code>$ cargo run
+   Compiling enums v0.1.0 (file:///projects/enums)
+error[E0277]: cannot add `Option&lt;i8&gt;` to `i8`
+ --&gt; src/main.rs:5:17
+  |
+5 |     let sum = x + y;
+  |                 ^ no implementation for `i8 + Option&lt;i8&gt;`
+  |
+  = help: the trait `Add&lt;Option&lt;i8&gt;&gt;` is not implemented for `i8`
+help: the following other types implement trait `Add&lt;Rhs&gt;`
+  --&gt; ...
+  |
+  = note: `i8` implements `Add`
+  = note: this error originates in the macro `add_impl`
+error: could not compile `enums` (bin "enums") due to 1 previous error
+</code></pre><p data-bid="b2697">Khá nhiều thông tin phải không?</p><p data-bid="b2698">Về bản chất, thông báo lỗi này có nghĩa là Rust không hiểu cách cộng một giá trị <code>i8</code> với một giá trị <code>Option&lt;i8&gt;</code>, bởi vì chúng là hai kiểu dữ liệu khác nhau.</p><p data-bid="b2699">Khi chúng ta có một giá trị thuộc kiểu như <code>i8</code> trong Rust, trình biên dịch đảm bảo rằng chúng ta luôn có một giá trị hợp lệ.</p><p data-bid="b2700">Do đó, chúng ta có thể tự tin sử dụng giá trị này mà không cần kiểm tra xem nó có phải là <code>null</code> hay không.</p><p data-bid="b2701">Chỉ khi chúng ta có một giá trị thuộc kiểu <code>Option&lt;i8&gt;</code> (hoặc bất kỳ kiểu dữ liệu nào khác được bọc trong <code>Option</code>), chúng ta mới cần quan tâm đến khả năng giá trị đó không tồn tại.</p><p data-bid="b2702">Trình biên dịch sẽ đảm bảo rằng chúng ta xử lý trường hợp này trước khi sử dụng giá trị.</p><p data-bid="b2703">Nói cách khác, bạn phải chuyển đổi một giá trị <code>Option&lt;T&gt;</code> thành <code>T</code> trước khi có thể thực hiện các thao tác dành cho kiểu <code>T</code>.</p><p data-bid="b2704">Nhìn chung, cách thiết kế này giúp phát hiện một trong những vấn đề phổ biến nhất liên quan đến <code>null</code>: giả định rằng một giá trị không phải <code>null</code> trong khi thực tế nó lại là <code>null</code>.</p><p data-bid="b2705">Việc loại bỏ nguy cơ giả định sai rằng một giá trị chắc chắn tồn tại giúp bạn tự tin hơn vào code của mình.</p><p data-bid="b2706">Để một giá trị có khả năng không tồn tại, bạn phải chủ động khai báo kiểu dữ liệu của nó là <code>Option&lt;T&gt;</code>.</p><p data-bid="b2707">Sau đó, khi sử dụng giá trị đó, bạn bắt buộc phải xử lý rõ ràng trường hợp giá trị không tồn tại.</p><p data-bid="b2708">Ở mọi nơi mà một giá trị có kiểu dữ liệu không phải <code>Option&lt;T&gt;</code>, bạn có thể an tâm giả định rằng giá trị đó không phải <code>null</code>.</p><p data-bid="b2709">Đây là một quyết định thiết kế có chủ đích của Rust nhằm hạn chế sự xuất hiện tràn lan của <code>null</code> và tăng cường tính an toàn cho code Rust.</p><p data-bid="b2710">Vậy làm thế nào để lấy giá trị kiểu <code>T</code> bên trong biến thể <code>Some</code> khi chúng ta có một giá trị thuộc kiểu <code>Option&lt;T&gt;</code>, để có thể sử dụng giá trị đó?</p><p data-bid="b2711">Enum <code>Option&lt;T&gt;</code> có rất nhiều phương thức hữu ích cho nhiều tình huống khác nhau. Bạn có thể tham khảo chúng trong tài liệu chính thức về <code>Option</code>.</p><p data-bid="b2712">Việc làm quen với các phương thức của <code>Option&lt;T&gt;</code> sẽ rất hữu ích trong quá trình học Rust.</p><p data-bid="b2713">Nhìn chung, để sử dụng một giá trị <code>Option&lt;T&gt;</code>, bạn nên viết code xử lý từng biến thể của nó:</p><ul data-bid="b2714">
+<li>Khi có giá trị <code>Some(T)</code>, chương trình sẽ thực thi một đoạn code chỉ dành cho trường hợp này. Đoạn code đó được phép sử dụng giá trị <code>T</code> bên trong.</li>
+<li>Khi có giá trị <code>None</code>, chương trình sẽ thực thi một đoạn code khác. Trong trường hợp này, chúng ta không có giá trị <code>T</code> để sử dụng.</li>
+</ul><h2 data-bid="b2715"><strong>Kết thúc mục 6.1 – Chuyển sang biểu thức </strong><code>match</code></h2><p data-bid="b2716">Biểu thức <code>match</code> là một cấu trúc điều khiển luồng (control flow construct) thực hiện chính xác công việc mà chúng ta vừa mô tả khi sử dụng với enum:</p><ul data-bid="b2717">
+<li>Nó thực thi những đoạn code khác nhau tùy thuộc vào biến thể của enum.</li>
+<li>Đoạn code được thực thi có thể sử dụng dữ liệu được chứa bên trong biến thể tương ứng.</li>
+</ul><p data-bid="b2718">Đây là cơ sở để chúng ta tìm hiểu mục tiếp theo: <strong>6.2 – The </strong><code>match</code><strong> Control Flow Construct</strong>.</p><h2 data-bid="b2719"><strong>Tổng kết kiến thức mục 6.1</strong></h2><table data-bid="b2720">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Nội dung cần nhớ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enum</code></td>
+<td>Định nghĩa một kiểu dữ liệu có nhiều biến thể</td>
+</tr>
+<tr>
+<td><code>variant</code></td>
+<td>Một khả năng cụ thể của enum</td>
+</tr>
+<tr>
+<td><code>Enum::Variant</code></td>
+<td>Cách truy cập biến thể enum</td>
+</tr>
+<tr>
+<td>Enum chứa dữ liệu</td>
+<td>Mỗi biến thể có thể chứa kiểu và số lượng dữ liệu khác nhau</td>
+</tr>
+<tr>
+<td><code>impl Enum</code></td>
+<td>Có thể định nghĩa phương thức cho enum</td>
+</tr>
+<tr>
+<td><code>Option&lt;T&gt;</code></td>
+<td>Biểu diễn giá trị có thể tồn tại hoặc không</td>
+</tr>
+<tr>
+<td><code>Some(T)</code></td>
+<td>Có chứa một giá trị kiểu <code>T</code></td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>Không chứa giá trị</td>
+</tr>
+<tr>
+<td>Generic <code>&lt;T&gt;</code></td>
+<td>Cho phép <code>Option</code> chứa nhiều kiểu dữ liệu khác nhau</td>
+</tr>
+</tbody>
+</table><p data-bid="b2721"><strong>Điểm quan trọng nhất cần hiểu:</strong></p><p data-bid="b2722">Rust sử dụng <code>Option&lt;T&gt;</code> thay cho <code>null</code> để buộc lập trình viên xử lý rõ ràng khả năng một giá trị không tồn tại. Đây là một trong những cơ chế giúp Rust đảm bảo an toàn khi xử lý dữ liệu.</p><p data-bid="b2723">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch06-01-defining-an-enum.html?utm_source=chatgpt.com">6.1 – Defining an Enum (Rust Book)</a>.</p><p data-bid="b2724"><strong>Tiếp theo:</strong> 6.2 – The <code>match</code> Control Flow Construct (Cấu trúc điều khiển luồng <code>match</code>).</p><p data-bid="b2725">Mục này sẽ giúp bạn hiểu cách lấy dữ liệu từ <code>enum</code>, xử lý từng biến thể và đảm bảo không bỏ sót trường hợp nào.</p><h1 data-bid="b2726"><strong>6.2. Cấu trúc điều khiển luồng </strong><code>match</code><strong> (The </strong><code>match</code><strong> Control Flow Construct)</strong></h1><p data-bid="b2727">Rust có một cấu trúc điều khiển luồng cực kỳ mạnh mẽ được gọi là <code>match</code>. Cấu trúc này cho phép bạn so sánh một giá trị với một loạt mẫu (patterns), sau đó thực thi đoạn code tương ứng với mẫu khớp với giá trị đó.</p><p data-bid="b2728">Các mẫu có thể được tạo thành từ:</p><ul data-bid="b2729">
+<li>Các giá trị literal (giá trị cố định).</li>
+<li>Tên biến.</li>
+<li>Ký tự đại diện (wildcards).</li>
+<li>Và nhiều thành phần khác.</li>
+</ul><p data-bid="b2730">Chương 19 sẽ trình bày đầy đủ các loại mẫu khác nhau và chức năng của chúng.</p><p data-bid="b2731">Sức mạnh của <code>match</code> đến từ khả năng biểu đạt linh hoạt của các mẫu, đồng thời trình biên dịch có thể xác nhận rằng tất cả các trường hợp có thể xảy ra đều đã được xử lý.</p><p data-bid="b2732">Hãy hình dung biểu thức <code>match</code> giống như một chiếc máy phân loại tiền xu.</p><p data-bid="b2733">Các đồng xu trượt trên một đường ray có nhiều lỗ với kích thước khác nhau. Mỗi đồng xu sẽ rơi qua lỗ đầu tiên mà nó vừa với kích thước của lỗ đó.</p><p data-bid="b2734">Tương tự, các giá trị sẽ lần lượt được kiểm tra với từng mẫu trong <code>match</code>. Khi gặp mẫu đầu tiên phù hợp, giá trị đó sẽ được xử lý bởi đoạn code tương ứng với mẫu đó.</p><h3 data-bid="b2735"><strong>Sử dụng </strong><code>match</code><strong> để phân loại tiền xu</strong></h3><p data-bid="b2736">Nhân tiện đang nói về tiền xu, chúng ta hãy sử dụng chúng làm ví dụ cho <code>match</code>.</p><p data-bid="b2737">Chúng ta có thể viết một hàm nhận vào một đồng xu Mỹ chưa xác định, sau đó xác định đó là loại đồng xu nào và trả về giá trị của nó tính bằng cent, như trong Ví dụ 6-3.</p><p data-bid="b2738"><strong>Ví dụ 6-3: Enum và biểu thức </strong><code>match</code><strong> sử dụng các biến thể của enum làm mẫu</strong></p><pre data-bid="b2739"><code>enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter,
+}
+
+fn value_in_cents(coin: Coin) -&gt; u8 {
+    match coin {
+        Coin::Penny =&gt; 1,
+        Coin::Nickel =&gt; 5,
+        Coin::Dime =&gt; 10,
+        Coin::Quarter =&gt; 25,
+    }
+}
+
+fn main() {}
+</code></pre><p data-bid="b2740">Trong ví dụ này, chúng ta định nghĩa enum <code>Coin</code> với bốn biến thể:</p><ul data-bid="b2741">
+<li><code>Penny</code>: 1 cent.</li>
+<li><code>Nickel</code>: 5 cent.</li>
+<li><code>Dime</code>: 10 cent.</li>
+<li><code>Quarter</code>: 25 cent.</li>
+</ul><p data-bid="b2742">Hãy phân tích biểu thức <code>match</code> bên trong hàm <code>value_in_cents</code>.</p><p data-bid="b2743">Đầu tiên, chúng ta viết từ khóa <code>match</code>, theo sau là một biểu thức. Trong trường hợp này, biểu thức đó là giá trị <code>coin</code>.</p><p data-bid="b2744">Điều này có vẻ khá giống với một biểu thức điều kiện sử dụng <code>if</code>, nhưng có một điểm khác biệt lớn:</p><ul data-bid="b2745">
+<li>Với <code>if</code>, điều kiện phải trả về một giá trị Boolean (<code>true</code> hoặc <code>false</code>).</li>
+<li>Với <code>match</code>, biểu thức được kiểm tra có thể thuộc bất kỳ kiểu dữ liệu nào.</li>
+</ul><p data-bid="b2746">Trong ví dụ này, <code>coin</code> có kiểu dữ liệu là enum <code>Coin</code> mà chúng ta đã định nghĩa ở dòng đầu tiên.</p><p data-bid="b2747">Tiếp theo là các nhánh (arms) của <code>match</code>.</p><p data-bid="b2748">Mỗi nhánh có hai thành phần:</p><ol data-bid="b2749">
+<li>Một mẫu (pattern).</li>
+<li>Một đoạn code sẽ được thực thi khi mẫu khớp.</li>
+</ol><p data-bid="b2750">Nhánh đầu tiên có mẫu là giá trị <code>Coin::Penny</code>, tiếp theo là toán tử <code>=&gt;</code> dùng để phân tách mẫu và đoạn code cần thực thi.</p><p data-bid="b2751">Trong trường hợp này, đoạn code chỉ đơn giản là giá trị <code>1</code>.</p><p data-bid="b2752">Mỗi nhánh được phân tách với nhánh tiếp theo bằng dấu phẩy <code>,</code>.</p><p data-bid="b2753">Khi biểu thức <code>match</code> được thực thi, nó sẽ lần lượt so sánh giá trị đầu vào với mẫu của từng nhánh.</p><ul data-bid="b2754">
+<li>Nếu một mẫu khớp với giá trị, đoạn code tương ứng với mẫu đó sẽ được thực thi.</li>
+<li>Nếu mẫu không khớp, chương trình tiếp tục kiểm tra nhánh tiếp theo.</li>
+</ul><p data-bid="b2755">Quá trình này tương tự như cách hoạt động của máy phân loại tiền xu.</p><p data-bid="b2756">Chúng ta có thể định nghĩa bao nhiêu nhánh tùy ý. Trong Ví dụ 6-3, biểu thức <code>match</code> có bốn nhánh.</p><p data-bid="b2757">Đoạn code tương ứng với mỗi nhánh là một biểu thức (expression). Giá trị mà biểu thức của nhánh khớp trả về cũng chính là giá trị được trả về bởi toàn bộ biểu thức <code>match</code>.</p><p data-bid="b2758">Thông thường, chúng ta không cần sử dụng dấu ngoặc nhọn <code>{}</code> nếu đoạn code trong nhánh <code>match</code> ngắn, giống như Ví dụ 6-3, nơi mỗi nhánh chỉ trả về một giá trị.</p><p data-bid="b2759">Nếu muốn thực thi nhiều dòng code trong một nhánh <code>match</code>, bạn phải sử dụng dấu ngoặc nhọn <code>{}</code>. Khi đó, dấu phẩy ở cuối nhánh là không bắt buộc.</p><p data-bid="b2760">Ví dụ sau sẽ in ra <code>"Lucky penny!"</code> mỗi khi phương thức được gọi với giá trị <code>Coin::Penny</code>, nhưng vẫn trả về giá trị cuối cùng của khối code là <code>1</code>.</p><p data-bid="b2761"><strong>Ví dụ: Sử dụng nhiều câu lệnh trong một nhánh </strong><code>match</code></p><pre data-bid="b2762"><code>enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter,
+}
+
+fn value_in_cents(coin: Coin) -&gt; u8 {
+    match coin {
+        Coin::Penny =&gt; {
+            println!("Lucky penny!");
+            1
+        }
+        Coin::Nickel =&gt; 5,
+        Coin::Dime =&gt; 10,
+        Coin::Quarter =&gt; 25,
+    }
+}
+
+fn main() {}
+</code></pre><p data-bid="b2763">Hãy chú ý đoạn code:</p><pre data-bid="b2764"><code>Coin::Penny =&gt; {
+    println!("Lucky penny!");
+    1
+}
+</code></pre><p data-bid="b2765">Ở đây:</p><ul data-bid="b2766">
+<li><code>println!</code> thực hiện việc in thông báo.</li>
+<li><code>1</code> là biểu thức cuối cùng trong khối code.</li>
+<li>Vì không có dấu chấm phẩy sau <code>1</code>, nên giá trị của khối code là <code>1</code>.</li>
+</ul><p data-bid="b2767">Do đó, hàm <code>value_in_cents</code> vẫn trả về kiểu <code>u8</code> như đã khai báo.</p><h2 data-bid="b2768"><strong>6.2.1. Các mẫu liên kết với giá trị (Patterns That Bind to Values)</strong></h2><p data-bid="b2769">Một tính năng hữu ích khác của các nhánh <code>match</code> là chúng có thể liên kết với những thành phần bên trong giá trị khớp với mẫu.</p><p data-bid="b2770">Đây là cách chúng ta trích xuất (extract) dữ liệu từ các biến thể của enum.</p><p data-bid="b2771">Để minh họa, hãy thay đổi một biến thể enum để nó chứa dữ liệu bên trong.</p><p data-bid="b2772">Từ năm 1999 đến năm 2008, Hoa Kỳ đã phát hành các đồng xu Quarter với thiết kế khác nhau cho mỗi bang trong số 50 bang. Không có loại đồng xu nào khác có thiết kế theo bang, vì vậy chỉ riêng Quarter mới có thêm thông tin này.</p><p data-bid="b2773">Chúng ta có thể bổ sung thông tin đó vào enum bằng cách thay đổi biến thể <code>Quarter</code> để nó chứa một giá trị <code>UsState</code>, như trong Ví dụ 6-4.</p><p data-bid="b2774"><strong>Ví dụ 6-4: Enum </strong><code>Coin</code><strong> trong đó biến thể </strong><code>Quarter</code><strong> chứa thêm giá trị </strong><code>UsState</code></p><pre data-bid="b2775"><code>#[derive(Debug)] // để có thể kiểm tra thông tin bang ở phần sau
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn main() {}
+</code></pre><p data-bid="b2776">Giả sử một người bạn của chúng ta đang cố gắng sưu tập đủ 50 đồng Quarter đại diện cho 50 bang.</p><p data-bid="b2777">Trong khi phân loại những đồng tiền lẻ theo từng loại, chúng ta cũng sẽ thông báo tên bang tương ứng với mỗi đồng Quarter. Nhờ đó, nếu đó là đồng xu mà người bạn chưa có, họ có thể bổ sung nó vào bộ sưu tập.</p><p data-bid="b2778">Trong biểu thức <code>match</code> của chương trình này, chúng ta thêm một biến có tên <code>state</code> vào mẫu khớp với các giá trị thuộc biến thể <code>Coin::Quarter</code>.</p><p data-bid="b2779">Khi một giá trị <code>Coin::Quarter</code> khớp với mẫu, biến <code>state</code> sẽ liên kết với giá trị bang được lưu bên trong đồng Quarter đó.</p><p data-bid="b2780">Sau đó, chúng ta có thể sử dụng biến <code>state</code> trong đoạn code của nhánh tương ứng, như sau:</p><p data-bid="b2781"><strong>Ví dụ: Trích xuất dữ liệu từ biến thể enum bằng </strong><code>match</code></p><pre data-bid="b2782"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn value_in_cents(coin: Coin) -&gt; u8 {
+    match coin {
+        Coin::Penny =&gt; 1,
+        Coin::Nickel =&gt; 5,
+        Coin::Dime =&gt; 10,
+        Coin::Quarter(state) =&gt; {
+            println!("State quarter from {state:?}!");
+            25
+        }
+    }
+}
+
+fn main() {
+    value_in_cents(Coin::Quarter(UsState::Alaska));
+}
+</code></pre><p data-bid="b2783">Nếu chúng ta gọi:</p><pre data-bid="b2784"><code>value_in_cents(Coin::Quarter(UsState::Alaska));
+</code></pre><p data-bid="b2785">Thì biến <code>coin</code> bên trong hàm <code>value_in_cents</code> sẽ có giá trị:</p><pre data-bid="b2786"><code>Coin::Quarter(UsState::Alaska)
+</code></pre><p data-bid="b2787">Khi so sánh giá trị này với từng nhánh của <code>match</code>:</p><ul data-bid="b2788">
+<li>Nó không khớp với <code>Coin::Penny</code>.</li>
+<li>Nó không khớp với <code>Coin::Nickel</code>.</li>
+<li>Nó không khớp với <code>Coin::Dime</code>.</li>
+<li>Cuối cùng, nó khớp với <code>Coin::Quarter(state)</code>.</li>
+</ul><p data-bid="b2789">Tại thời điểm đó, biến <code>state</code> sẽ được liên kết với giá trị:</p><pre data-bid="b2790"><code>UsState::Alaska
+</code></pre><p data-bid="b2791">Sau đó, chúng ta có thể sử dụng biến <code>state</code> trong biểu thức <code>println!</code>.</p><p data-bid="b2792">Như vậy, chúng ta đã lấy được giá trị bang được lưu bên trong biến thể <code>Quarter</code> của enum <code>Coin</code>.</p><p data-bid="b2793">Điều này cho thấy <code>match</code> không chỉ giúp xác định biến thể enum mà còn cho phép trích xuất dữ liệu được chứa bên trong biến thể đó.</p><h2 data-bid="b2794"><strong>6.2.2. Mẫu </strong><code>match</code><strong> với </strong><code>Option&lt;T&gt;</code><strong> (The </strong><code>Option&lt;T&gt;</code><strong> </strong><code>match</code><strong> Pattern)</strong></h2><p data-bid="b2795">Trong phần trước, chúng ta đã tìm hiểu cách lấy giá trị <code>T</code> bên trong biến thể <code>Some</code> khi sử dụng <code>Option&lt;T&gt;</code>.</p><p data-bid="b2796">Chúng ta cũng có thể xử lý <code>Option&lt;T&gt;</code> bằng <code>match</code>, tương tự như cách đã thực hiện với enum <code>Coin</code>.</p><p data-bid="b2797">Thay vì so sánh các loại tiền xu, lần này chúng ta sẽ so sánh các biến thể của <code>Option&lt;T&gt;</code>. Cách hoạt động của biểu thức <code>match</code> vẫn hoàn toàn giống nhau.</p><p data-bid="b2798">Giả sử chúng ta muốn viết một hàm nhận vào một giá trị <code>Option&lt;i32&gt;</code> và thực hiện các công việc sau:</p><ul data-bid="b2799">
+<li>Nếu bên trong có giá trị, cộng thêm <code>1</code> vào giá trị đó.</li>
+<li>Nếu không có giá trị, trả về <code>None</code> và không thực hiện bất kỳ phép toán nào.</li>
+</ul><p data-bid="b2800">Nhờ <code>match</code>, chúng ta có thể viết hàm này khá dễ dàng, như trong Ví dụ 6-5.</p><p data-bid="b2801"><strong>Ví dụ 6-5: Hàm sử dụng biểu thức </strong><code>match</code><strong> với </strong><code>Option&lt;i32&gt;</code></p><pre data-bid="b2802"><code>fn main() {
+    fn plus_one(x: Option&lt;i32&gt;) -&gt; Option&lt;i32&gt; {
+        match x {
+            None =&gt; None,
+            Some(i) =&gt; Some(i + 1),
+        }
+    }
+
+    let five = Some(5);
+    let six = plus_one(five);
+    let none = plus_one(None);
+}
+</code></pre><p data-bid="b2803">Hãy phân tích lần thực thi đầu tiên của hàm <code>plus_one</code> một cách chi tiết hơn.</p><p data-bid="b2804">Khi chúng ta gọi:</p><pre data-bid="b2805"><code>plus_one(five)
+</code></pre><p data-bid="b2806">Biến <code>x</code> bên trong hàm <code>plus_one</code> sẽ nhận giá trị:</p><pre data-bid="b2807"><code>Some(5)
+</code></pre><p data-bid="b2808">Tiếp theo, chương trình so sánh giá trị này với từng nhánh của <code>match</code>.</p><pre data-bid="b2809"><code>match x {
+    None =&gt; None,
+    Some(i) =&gt; Some(i + 1),
+}
+</code></pre><p data-bid="b2810">Giá trị <code>Some(5)</code> không khớp với mẫu <code>None</code>, vì vậy chương trình tiếp tục kiểm tra nhánh tiếp theo.</p><p data-bid="b2811">Liệu <code>Some(5)</code> có khớp với mẫu <code>Some(i)</code> không?</p><p data-bid="b2812">Có!</p><p data-bid="b2813">Cả hai đều thuộc cùng một biến thể là <code>Some</code>.</p><p data-bid="b2814">Biến <code>i</code> sẽ được liên kết với giá trị nằm bên trong <code>Some</code>, do đó:</p><pre data-bid="b2815"><code>i = 5
+</code></pre><p data-bid="b2816">Sau đó, đoạn code tương ứng với nhánh này được thực thi:</p><pre data-bid="b2817"><code>Some(i + 1)
+</code></pre><p data-bid="b2818">Chương trình cộng thêm <code>1</code> vào giá trị của <code>i</code>, sau đó tạo một giá trị <code>Some</code> mới chứa kết quả là <code>6</code>.</p><p data-bid="b2819">Kết quả:</p><pre data-bid="b2820"><code>Some(6)
+</code></pre><p data-bid="b2821">Bây giờ, hãy xem xét lần gọi thứ hai của hàm <code>plus_one</code> trong Ví dụ 6-5, khi <code>x</code> có giá trị <code>None</code>.</p><pre data-bid="b2822"><code>let none = plus_one(None);
+</code></pre><p data-bid="b2823">Chúng ta đi vào biểu thức <code>match</code> và so sánh giá trị với nhánh đầu tiên:</p><pre data-bid="b2824"><code>None =&gt; None,
+</code></pre><p data-bid="b2825">Lần này, giá trị khớp ngay với mẫu <code>None</code>.</p><p data-bid="b2826">Vì không có giá trị nào để cộng thêm, chương trình trả về giá trị <code>None</code> ở bên phải toán tử <code>=&gt;</code>.</p><p data-bid="b2827">Do nhánh đầu tiên đã khớp nên không có nhánh nào khác được kiểm tra.</p><h3 data-bid="b2828"><strong>Ý nghĩa của việc kết hợp </strong><code>match</code><strong> và enum</strong></h3><p data-bid="b2829">Việc kết hợp <code>match</code> với enum rất hữu ích trong nhiều tình huống.</p><p data-bid="b2830">Bạn sẽ thường xuyên gặp cách viết này trong code Rust:</p><ol data-bid="b2831">
+<li>Sử dụng <code>match</code> để kiểm tra một enum.</li>
+<li>Liên kết biến với dữ liệu bên trong biến thể tương ứng.</li>
+<li>Thực thi đoạn code dựa trên biến thể và dữ liệu đã lấy được.</li>
+</ol><p data-bid="b2832">Ban đầu, cách viết này có thể hơi khó hiểu. Tuy nhiên, khi đã quen, bạn sẽ thấy nó rất hữu ích và có thể mong muốn những ngôn ngữ lập trình khác cũng hỗ trợ tính năng tương tự.</p><p data-bid="b2833">Đây cũng là một trong những tính năng được người dùng Rust yêu thích.</p><h2 data-bid="b2834"><strong>6.2.3. </strong><code>match</code><strong> phải xử lý đầy đủ mọi trường hợp (Matches Are Exhaustive)</strong></h2><p data-bid="b2835">Có một khía cạnh quan trọng khác của <code>match</code> mà chúng ta cần tìm hiểu:</p><p data-bid="b2836"><strong>Các mẫu trong những nhánh của </strong><code>match</code><strong> phải bao phủ tất cả những khả năng có thể xảy ra.</strong></p><p data-bid="b2837">Hãy xem phiên bản sau của hàm <code>plus_one</code>. Phiên bản này có lỗi và sẽ không thể biên dịch.</p><p data-bid="b2838"><strong>Ví dụ: Hàm </strong><code>plus_one</code><strong> không xử lý đầy đủ các trường hợp</strong></p><pre data-bid="b2839"><code>fn main() {
+    fn plus_one(x: Option&lt;i32&gt;) -&gt; Option&lt;i32&gt; {
+        match x {
+            Some(i) =&gt; Some(i + 1),
+        }
+    }
+
+    let five = Some(5);
+    let six = plus_one(five);
+    let none = plus_one(None);
+}
+</code></pre><p data-bid="b2840">Chúng ta đã không xử lý trường hợp <code>None</code>, vì vậy đoạn code này có thể gây ra lỗi.</p><p data-bid="b2841">May mắn là Rust có thể phát hiện được vấn đề này.</p><p data-bid="b2842">Nếu cố gắng biên dịch đoạn code trên, chúng ta sẽ nhận được thông báo lỗi tương tự như sau:</p><pre data-bid="b2843"><code>$ cargo run
+   Compiling enums v0.1.0 (file:///projects/enums)
+error[E0004]: non-exhaustive patterns: `None` not covered
+ --&gt; src/main.rs:3:15
+  |
+3 |         match x {
+  |               ^ pattern `None` not covered
+  |
+  = note: the matched value is of type `Option&lt;i32&gt;`
+help: ensure that all possible cases are being handled
+</code></pre><p data-bid="b2844">Thông báo lỗi cho biết:</p><pre data-bid="b2845"><code>non-exhaustive patterns: `None` not covered
+</code></pre><p data-bid="b2846">Có nghĩa là các mẫu chưa bao phủ đầy đủ các trường hợp có thể xảy ra: trường hợp <code>None</code> chưa được xử lý.</p><p data-bid="b2847">Rust không chỉ biết chúng ta chưa xử lý đầy đủ mọi trường hợp mà còn xác định được chính xác mẫu nào đã bị bỏ sót.</p><p data-bid="b2848">Các biểu thức <code>match</code> trong Rust phải có tính đầy đủ (exhaustive).</p><p data-bid="b2849">Điều này có nghĩa là chúng ta phải xử lý tất cả các khả năng có thể xảy ra thì code mới hợp lệ.</p><p data-bid="b2850">Đặc biệt, với <code>Option&lt;T&gt;</code>, việc Rust không cho phép chúng ta quên xử lý trường hợp <code>None</code> giúp bảo vệ chương trình khỏi giả định sai rằng một giá trị chắc chắn tồn tại trong khi thực tế nó có thể không tồn tại.</p><p data-bid="b2851">Nhờ đó, Rust giúp ngăn chặn loại lỗi nghiêm trọng liên quan đến <code>null</code> đã được đề cập trước đó.</p><p data-bid="b2852">Để sửa lỗi trên, chúng ta chỉ cần bổ sung nhánh xử lý <code>None</code>:</p><pre data-bid="b2853"><code>fn plus_one(x: Option&lt;i32&gt;) -&gt; Option&lt;i32&gt; {
+    match x {
+        Some(i) =&gt; Some(i + 1),
+        None =&gt; None,
+    }
+}
+</code></pre><p data-bid="b2854">Bây giờ, cả hai biến thể của <code>Option&lt;i32&gt;</code> đều đã được xử lý:</p><ul data-bid="b2855">
+<li><code>Some(i)</code>: Cộng thêm <code>1</code>.</li>
+<li><code>None</code>: Trả về <code>None</code>.</li>
+</ul><p data-bid="b2856">Do đó, biểu thức <code>match</code> đã đáp ứng yêu cầu xử lý đầy đủ các trường hợp.</p><h2 data-bid="b2857"><strong>6.2.4. Mẫu khớp tổng quát và ký tự đại diện </strong><code>_</code><strong> (Catch-All Patterns and the </strong><code>_</code><strong> Placeholder)</strong></h2><p data-bid="b2858">Khi sử dụng enum hoặc <code>match</code>, chúng ta có thể thực hiện những hành động riêng biệt đối với một số giá trị cụ thể, đồng thời thực hiện một hành động mặc định đối với tất cả những giá trị còn lại.</p><p data-bid="b2859">Hãy tưởng tượng chúng ta đang triển khai một trò chơi:</p><ul data-bid="b2860">
+<li>Nếu người chơi tung xúc xắc được <code>3</code>, người chơi không di chuyển mà nhận được một chiếc mũ đặc biệt.</li>
+<li>Nếu người chơi tung được <code>7</code>, người chơi mất chiếc mũ đặc biệt.</li>
+<li>Với tất cả các giá trị còn lại, người chơi di chuyển số ô tương ứng trên bàn cờ.</li>
+</ul><p data-bid="b2861">Chúng ta có thể triển khai logic này bằng <code>match</code>.</p><p data-bid="b2862">Trong ví dụ dưới đây, kết quả tung xúc xắc được cố định thay vì tạo ngẫu nhiên. Các hàm xử lý cũng chỉ được khai báo mà chưa triển khai phần thân, vì việc xây dựng đầy đủ trò chơi không nằm trong phạm vi ví dụ này.</p><p data-bid="b2863"><strong>Ví dụ: Sử dụng mẫu khớp tổng quát</strong></p><pre data-bid="b2864"><code>fn main() {
+    let dice_roll = 9;
+
+    match dice_roll {
+        3 =&gt; add_fancy_hat(),
+        7 =&gt; remove_fancy_hat(),
+        other =&gt; move_player(other),
+    }
+
+    fn add_fancy_hat() {}
+    fn remove_fancy_hat() {}
+    fn move_player(num_spaces: u8) {}
+}
+</code></pre><p data-bid="b2865">Đối với hai nhánh đầu tiên, các mẫu là những giá trị literal:</p><pre data-bid="b2866"><code>3 =&gt; add_fancy_hat(),
+7 =&gt; remove_fancy_hat(),
+</code></pre><p data-bid="b2867">Đối với nhánh cuối cùng, chúng ta sử dụng biến có tên <code>other</code> làm mẫu để xử lý tất cả những giá trị còn lại.</p><p data-bid="b2868">Đoạn code được thực thi trong nhánh <code>other</code> sử dụng biến này bằng cách truyền nó vào hàm <code>move_player</code>:</p><pre data-bid="b2869"><code>other =&gt; move_player(other),
+</code></pre><p data-bid="b2870">Đoạn code này vẫn có thể biên dịch mặc dù chúng ta chưa liệt kê tất cả các giá trị mà kiểu <code>u8</code> có thể nhận.</p><p data-bid="b2871">Lý do là mẫu cuối cùng sẽ khớp với mọi giá trị chưa được liệt kê cụ thể ở những nhánh trước đó.</p><p data-bid="b2872">Mẫu này được gọi là <strong>catch-all pattern (mẫu khớp tổng quát)</strong> và đáp ứng yêu cầu xử lý đầy đủ các trường hợp của <code>match</code>.</p><p data-bid="b2873">Lưu ý rằng chúng ta phải đặt nhánh catch-all ở cuối cùng, vì các mẫu được kiểm tra theo thứ tự.</p><p data-bid="b2874">Nếu đặt nhánh catch-all ở vị trí sớm hơn, những nhánh phía sau sẽ không bao giờ được thực thi, bởi vì tất cả các giá trị đều đã khớp với nhánh catch-all.</p><p data-bid="b2875">Rust sẽ đưa ra cảnh báo nếu chúng ta thêm các nhánh phía sau một nhánh catch-all như vậy.</p><h3 data-bid="b2876"><strong>Sử dụng </strong><code>_</code><strong> khi không cần giá trị</strong></h3><p data-bid="b2877">Rust cũng cung cấp một mẫu đặc biệt là <code>_</code>.</p><p data-bid="b2878">Đây là một mẫu có thể khớp với bất kỳ giá trị nào nhưng không liên kết giá trị đó với một biến.</p><p data-bid="b2879">Điều này rất hữu ích khi chúng ta muốn xử lý tất cả những trường hợp còn lại nhưng không cần sử dụng chính giá trị được khớp.</p><p data-bid="b2880">Việc sử dụng <code>_</code> cũng giúp Rust hiểu rằng chúng ta cố ý không sử dụng giá trị đó, do vậy trình biên dịch sẽ không cảnh báo về một biến không được sử dụng.</p><p data-bid="b2881">Hãy thay đổi luật chơi:</p><p data-bid="b2882">Bây giờ, nếu người chơi tung bất kỳ giá trị nào khác ngoài <code>3</code> hoặc <code>7</code>, họ phải tung xúc xắc lại.</p><p data-bid="b2883">Chúng ta không còn cần sử dụng giá trị của nhánh catch-all nữa. Vì vậy, có thể thay biến <code>other</code> bằng <code>_</code>.</p><p data-bid="b2884"><strong>Ví dụ: Sử dụng </strong><code>_</code><strong> để bỏ qua giá trị</strong></p><pre data-bid="b2885"><code>fn main() {
+    let dice_roll = 9;
+
+    match dice_roll {
+        3 =&gt; add_fancy_hat(),
+        7 =&gt; remove_fancy_hat(),
+        _ =&gt; reroll(),
+    }
+
+    fn add_fancy_hat() {}
+    fn remove_fancy_hat() {}
+    fn reroll() {}
+}
+</code></pre><p data-bid="b2886">Ví dụ này cũng đáp ứng yêu cầu xử lý đầy đủ của <code>match</code>, vì chúng ta đã chủ động xử lý tất cả các giá trị còn lại bằng cách bỏ qua chúng và thực hiện hành động tung xúc xắc lại.</p><h3 data-bid="b2887"><strong>Sử dụng </strong><code>()</code><strong> khi không cần thực hiện hành động nào</strong></h3><p data-bid="b2888">Cuối cùng, chúng ta sẽ thay đổi luật chơi thêm một lần nữa.</p><p data-bid="b2889">Nếu người chơi tung bất kỳ giá trị nào khác ngoài <code>3</code> hoặc <code>7</code>, sẽ không có hành động nào khác được thực hiện trong lượt chơi đó.</p><p data-bid="b2890">Chúng ta có thể biểu diễn điều này bằng cách sử dụng giá trị unit <code>()</code> làm đoạn code tương ứng với nhánh <code>_</code>.</p><p data-bid="b2891">Unit là kiểu dữ liệu tuple rỗng mà chúng ta đã đề cập trong mục <em>The Tuple Type</em>.</p><p data-bid="b2892"><strong>Ví dụ: Không thực hiện hành động nào với các giá trị còn lại</strong></p><pre data-bid="b2893"><code>fn main() {
+    let dice_roll = 9;
+
+    match dice_roll {
+        3 =&gt; add_fancy_hat(),
+        7 =&gt; remove_fancy_hat(),
+        _ =&gt; (),
+    }
+
+    fn add_fancy_hat() {}
+    fn remove_fancy_hat() {}
+}
+</code></pre><p data-bid="b2894">Ở đây, chúng ta đang thông báo rõ ràng cho Rust rằng:</p><ul data-bid="b2895">
+<li>Nếu giá trị khớp với <code>3</code>, thực hiện <code>add_fancy_hat()</code>.</li>
+<li>Nếu giá trị khớp với <code>7</code>, thực hiện <code>remove_fancy_hat()</code>.</li>
+<li>Nếu giá trị không khớp với bất kỳ mẫu nào trước đó, không sử dụng giá trị đó và cũng không thực hiện hành động nào.</li>
+</ul><p data-bid="b2896">Như vậy, tất cả các khả năng đều đã được xử lý.</p><h3 data-bid="b2897"><strong>Tìm hiểu thêm về Pattern Matching</strong></h3><p data-bid="b2898">Chúng ta sẽ tiếp tục tìm hiểu sâu hơn về các mẫu và cách đối sánh mẫu trong Chương 19.</p><p data-bid="b2899">Ở thời điểm hiện tại, chúng ta sẽ chuyển sang cú pháp <code>if let</code>, một cách viết hữu ích trong những tình huống mà biểu thức <code>match</code> có thể trở nên dài dòng.</p><h2 data-bid="b2900"><strong>Tổng kết mục 6.2</strong></h2><p data-bid="b2901">Mục 6.2 đã giới thiệu những kiến thức quan trọng sau:</p><table data-bid="b2902">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match</code></td>
+<td>So sánh giá trị với nhiều mẫu và thực thi nhánh phù hợp</td>
+</tr>
+<tr>
+<td><code>arm</code></td>
+<td>Một nhánh trong biểu thức <code>match</code></td>
+</tr>
+<tr>
+<td><code>pattern</code></td>
+<td>Mẫu dùng để đối sánh giá trị</td>
+</tr>
+<tr>
+<td><code>=&gt;</code></td>
+<td>Phân tách mẫu và đoạn code được thực thi</td>
+</tr>
+<tr>
+<td><code>Some(i)</code></td>
+<td>Đối sánh và lấy dữ liệu bên trong <code>Some</code></td>
+</tr>
+<tr>
+<td>Exhaustive matching</td>
+<td>Bắt buộc xử lý tất cả trường hợp có thể xảy ra</td>
+</tr>
+<tr>
+<td>Catch-all</td>
+<td>Mẫu xử lý tất cả trường hợp còn lại</td>
+</tr>
+<tr>
+<td><code>_</code></td>
+<td>Khớp mọi giá trị nhưng không lưu giá trị vào biến</td>
+</tr>
+<tr>
+<td><code>()</code></td>
+<td>Biểu thị không thực hiện hành động nào, trả về unit</td>
+</tr>
+</tbody>
+</table><p data-bid="b2903"><strong>Ba cách viết cần phân biệt:</strong></p><pre data-bid="b2904"><code>// 1. Sử dụng biến để nhận giá trị còn lại
+other =&gt; move_player(other),
+
+// 2. Bỏ qua giá trị còn lại
+_ =&gt; reroll(),
+
+// 3. Bỏ qua giá trị và không làm gì
+_ =&gt; (),
+</code></pre><h2 data-bid="b2905"><strong>Tiếp theo: 6.3 – Concise Control Flow with </strong><code>if let</code></h2><p data-bid="b2906">Mục tiếp theo sẽ giới thiệu cách sử dụng <code>if let</code> để xử lý một biến thể enum cụ thể mà không cần viết đầy đủ các nhánh <code>match</code>.</p><p data-bid="b2907">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch06-02-match.html?utm_source=chatgpt.com">6.2 – The match Control Flow Construct (Rust Book)</a>.</p><h1 data-bid="b2908"><strong>6.3. Điều khiển luồng ngắn gọn với </strong><code>if let</code><strong> (Concise Control Flow with </strong><code>if let</code><strong>)</strong></h1><p data-bid="b2909">Cú pháp <code>if let</code> cho phép kết hợp <code>if</code> và <code>let</code> thành một cách viết ngắn gọn hơn để xử lý những giá trị khớp với một mẫu cụ thể, đồng thời bỏ qua những giá trị còn lại.</p><p data-bid="b2910">Hãy xem xét chương trình trong Ví dụ 6-6. Chương trình sử dụng <code>match</code> để kiểm tra một giá trị <code>Option&lt;u8&gt;</code> được lưu trong biến <code>config_max</code>, nhưng chỉ muốn thực thi code khi giá trị đó thuộc biến thể <code>Some</code>.</p><p data-bid="b2911"><strong>Ví dụ 6-6: Sử dụng </strong><code>match</code><strong> khi chỉ quan tâm đến việc thực thi code với biến thể </strong><code>Some</code></p><pre data-bid="b2912"><code>fn main() {
+    let config_max = Some(3u8);
+
+    match config_max {
+        Some(max) =&gt; println!(
+            "The maximum is configured to be {max}"
+        ),
+        _ =&gt; (),
+    }
+}
+</code></pre><p data-bid="b2913">Nếu giá trị là <code>Some</code>, chúng ta sẽ in ra giá trị bên trong biến thể <code>Some</code> bằng cách liên kết giá trị đó với biến <code>max</code> trong mẫu.</p><p data-bid="b2914">Chúng ta không muốn thực hiện bất kỳ hành động nào đối với giá trị <code>None</code>.</p><p data-bid="b2915">Tuy nhiên, để đáp ứng yêu cầu xử lý đầy đủ các trường hợp của biểu thức <code>match</code>, chúng ta phải thêm nhánh:</p><pre data-bid="b2916"><code>_ =&gt; (),
+</code></pre><p data-bid="b2917">sau khi chỉ xử lý một biến thể duy nhất.</p><p data-bid="b2918">Đây là phần code dư thừa mà chúng ta phải viết thêm dù không thực sự cần thiết.</p><p data-bid="b2919">Thay vào đó, chúng ta có thể viết ngắn gọn hơn bằng cách sử dụng <code>if let</code>.</p><p data-bid="b2920">Đoạn code sau có hành vi tương đương với biểu thức <code>match</code> trong Ví dụ 6-6.</p><p data-bid="b2921"><strong>Ví dụ: Sử dụng </strong><code>if let</code><strong> thay cho </strong><code>match</code></p><pre data-bid="b2922"><code>fn main() {
+    let config_max = Some(3u8);
+
+    if let Some(max) = config_max {
+        println!(
+            "The maximum is configured to be {max}"
+        );
+    }
+}
+</code></pre><p data-bid="b2923">Cú pháp <code>if let</code> nhận một mẫu và một biểu thức, được phân tách bởi dấu bằng <code>=</code>.</p><p data-bid="b2924">Nó hoạt động tương tự như <code>match</code>: biểu thức được đưa vào để kiểm tra, còn mẫu được xem như nhánh đầu tiên của <code>match</code>.</p><p data-bid="b2925">Trong ví dụ này:</p><pre data-bid="b2926"><code>if let Some(max) = config_max
+</code></pre><ul data-bid="b2927">
+<li><code>config_max</code> là biểu thức cần kiểm tra.</li>
+<li><code>Some(max)</code> là mẫu cần đối sánh.</li>
+<li><code>max</code> được liên kết với giá trị nằm bên trong <code>Some</code>.</li>
+</ul><p data-bid="b2928">Sau đó, chúng ta có thể sử dụng <code>max</code> bên trong khối code của <code>if let</code>, tương tự như cách sử dụng biến <code>max</code> trong nhánh tương ứng của <code>match</code>.</p><p data-bid="b2929">Khối code bên trong <code>if let</code> chỉ được thực thi nếu giá trị khớp với mẫu.</p><p data-bid="b2930">Việc sử dụng <code>if let</code> mang lại những lợi ích:</p><ul data-bid="b2931">
+<li>Ít phải viết code hơn.</li>
+<li>Ít mức thụt lề hơn.</li>
+<li>Không cần những nhánh xử lý dư thừa.</li>
+</ul><p data-bid="b2932">Tuy nhiên, chúng ta cũng mất đi khả năng kiểm tra tính đầy đủ (exhaustive checking) mà <code>match</code> cung cấp, giúp đảm bảo rằng không có trường hợp nào bị bỏ sót.</p><p data-bid="b2933">Việc lựa chọn giữa <code>match</code> và <code>if let</code> phụ thuộc vào tình huống cụ thể và việc bạn có chấp nhận đánh đổi khả năng kiểm tra đầy đủ các trường hợp để có code ngắn gọn hơn hay không.</p><p data-bid="b2934">Nói cách khác, bạn có thể xem <code>if let</code> như một cú pháp viết tắt (syntax sugar) của <code>match</code>, trong đó chương trình chỉ thực thi code khi giá trị khớp với một mẫu cụ thể và bỏ qua tất cả các giá trị còn lại.</p><h2 data-bid="b2935"><strong>6.3.1. Kết hợp </strong><code>if let</code><strong> với </strong><code>else</code></h2><p data-bid="b2936">Chúng ta cũng có thể sử dụng <code>else</code> cùng với <code>if let</code>.</p><p data-bid="b2937">Khối code đi kèm với <code>else</code> có chức năng tương tự như nhánh <code>_</code> trong biểu thức <code>match</code> tương đương với <code>if let</code> và <code>else</code>.</p><p data-bid="b2938">Hãy nhớ lại định nghĩa enum <code>Coin</code> trong Ví dụ 6-4, trong đó biến thể <code>Quarter</code> chứa thêm một giá trị <code>UsState</code>.</p><p data-bid="b2939">Giả sử chúng ta muốn đếm tất cả những đồng xu không phải Quarter mà chúng ta nhìn thấy, đồng thời thông báo bang tương ứng đối với những đồng Quarter.</p><p data-bid="b2940">Chúng ta có thể thực hiện điều này bằng biểu thức <code>match</code> như sau.</p><p data-bid="b2941"><strong>Ví dụ: Sử dụng </strong><code>match</code><strong> để đếm những đồng xu không phải Quarter</strong></p><pre data-bid="b2942"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn main() {
+    let coin = Coin::Penny;
+    let mut count = 0;
+
+    match coin {
+        Coin::Quarter(state) =&gt; {
+            println!("State quarter from {state:?}!");
+        }
+        _ =&gt; count += 1,
+    }
+}
+</code></pre><p data-bid="b2943">Hoặc chúng ta có thể sử dụng biểu thức <code>if let</code> kết hợp với <code>else</code> như sau.</p><p data-bid="b2944"><strong>Ví dụ: Sử dụng </strong><code>if let</code><strong> và </strong><code>else</code><strong> thay cho </strong><code>match</code></p><pre data-bid="b2945"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn main() {
+    let coin = Coin::Penny;
+    let mut count = 0;
+
+    if let Coin::Quarter(state) = coin {
+        println!("State quarter from {state:?}!");
+    } else {
+        count += 1;
+    }
+}
+</code></pre><p data-bid="b2946">Hai đoạn code trên có cùng hành vi:</p><ul data-bid="b2947">
+<li>Nếu <code>coin</code> là <code>Coin::Quarter(state)</code>, chương trình sẽ in ra tên bang.</li>
+<li>Nếu <code>coin</code> thuộc bất kỳ biến thể nào khác, biến <code>count</code> sẽ tăng thêm <code>1</code>.</li>
+</ul><p data-bid="b2948">Như vậy, <code>else</code> trong <code>if let</code> đóng vai trò tương tự như mẫu <code>_</code> trong <code>match</code>.</p><h2 data-bid="b2949"><strong>6.3.2. Duy trì luồng xử lý chính với </strong><code>let...else</code><strong> (Staying on the “Happy Path” with </strong><code>let...else</code><strong>)</strong></h2><p data-bid="b2950">Một mẫu xử lý phổ biến trong lập trình là:</p><ul data-bid="b2951">
+<li>Thực hiện một số phép tính khi giá trị tồn tại.</li>
+<li>Trả về một giá trị mặc định hoặc kết thúc xử lý khi giá trị không tồn tại.</li>
+</ul><p data-bid="b2952">Tiếp tục với ví dụ về những đồng xu có chứa giá trị <code>UsState</code>, giả sử chúng ta muốn đưa ra một nhận xét hài hước tùy thuộc vào việc bang được in trên đồng Quarter đã tồn tại từ bao lâu.</p><p data-bid="b2953">Để thực hiện điều này, chúng ta có thể định nghĩa một phương thức cho <code>UsState</code> nhằm kiểm tra xem bang đó đã tồn tại vào một năm cụ thể hay chưa.</p><p data-bid="b2954"><strong>Ví dụ: Định nghĩa phương thức </strong><code>existed_in</code><strong> cho </strong><code>UsState</code></p><pre data-bid="b2955"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+impl UsState {
+    fn existed_in(&amp;self, year: u16) -&gt; bool {
+        match self {
+            UsState::Alabama =&gt; year &gt;= 1819,
+            UsState::Alaska =&gt; year &gt;= 1959,
+            // --snip--
+        }
+    }
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn describe_state_quarter(coin: Coin) -&gt; Option&lt;String&gt; {
+    if let Coin::Quarter(state) = coin {
+        if state.existed_in(1900) {
+            Some(format!(
+                "{state:?} is pretty old, for America!"
+            ))
+        } else {
+            Some(format!(
+                "{state:?} is relatively new."
+            ))
+        }
+    } else {
+        None
+    }
+}
+
+fn main() {
+    if let Some(desc) =
+        describe_state_quarter(Coin::Quarter(UsState::Alaska))
+    {
+        println!("{desc}");
+    }
+}
+</code></pre><p data-bid="b2956">Trong ví dụ này, chúng ta đã định nghĩa phương thức:</p><pre data-bid="b2957"><code>fn existed_in(&amp;self, year: u16) -&gt; bool
+</code></pre><p data-bid="b2958">Phương thức nhận vào một năm kiểu <code>u16</code> và trả về giá trị Boolean.</p><p data-bid="b2959">Bên trong phương thức, chúng ta sử dụng <code>match</code> để xác định bang đang được kiểm tra:</p><pre data-bid="b2960"><code>match self {
+    UsState::Alabama =&gt; year &gt;= 1819,
+    UsState::Alaska =&gt; year &gt;= 1959,
+}
+</code></pre><p data-bid="b2961">Ví dụ:</p><ul data-bid="b2962">
+<li>Alabama được thành lập vào năm 1819. Nếu năm kiểm tra lớn hơn hoặc bằng 1819, kết quả là <code>true</code>.</li>
+<li>Alaska được thành lập vào năm 1959. Nếu năm kiểm tra lớn hơn hoặc bằng 1959, kết quả là <code>true</code>.</li>
+</ul><p data-bid="b2963">Tiếp theo, hàm <code>describe_state_quarter</code> nhận một giá trị <code>Coin</code> và trả về <code>Option&lt;String&gt;</code>.</p><pre data-bid="b2964"><code>fn describe_state_quarter(coin: Coin) -&gt; Option&lt;String&gt;
+</code></pre><p data-bid="b2965">Hàm này sử dụng <code>if let</code> để kiểm tra xem đồng xu có thuộc biến thể <code>Quarter</code> hay không:</p><pre data-bid="b2966"><code>if let Coin::Quarter(state) = coin {
+</code></pre><p data-bid="b2967">Nếu đúng, biến <code>state</code> sẽ nhận giá trị bang được lưu bên trong biến thể <code>Quarter</code>.</p><p data-bid="b2968">Sau đó, chương trình kiểm tra xem bang đó đã tồn tại vào năm 1900 hay chưa:</p><pre data-bid="b2969"><code>if state.existed_in(1900) {
+    Some(format!(
+        "{state:?} is pretty old, for America!"
+    ))
+} else {
+    Some(format!(
+        "{state:?} is relatively new."
+    ))
+}
+</code></pre><ul data-bid="b2970">
+<li>Nếu bang đã tồn tại vào năm 1900, trả về thông báo rằng bang đó khá lâu đời đối với nước Mỹ.</li>
+<li>Nếu chưa tồn tại vào năm 1900, trả về thông báo rằng bang đó tương đối mới.</li>
+</ul><p data-bid="b2971">Nếu đồng xu không phải Quarter, chương trình trả về:</p><pre data-bid="b2972"><code>None
+</code></pre><p data-bid="b2973">Cuối cùng, trong hàm <code>main</code>, chúng ta gọi:</p><pre data-bid="b2974"><code>if let Some(desc) =
+    describe_state_quarter(Coin::Quarter(UsState::Alaska))
+{
+    println!("{desc}");
+}
+</code></pre><p data-bid="b2975">Nếu hàm trả về <code>Some(desc)</code>, chương trình sẽ lấy nội dung chuỗi bên trong và in ra màn hình.</p><h3 data-bid="b2976"><strong>Vấn đề của cách viết trên</strong></h3><p data-bid="b2977">Cách triển khai này hoạt động chính xác, nhưng nó đã đẩy phần lớn logic xử lý vào bên trong khối <code>if let</code>.</p><p data-bid="b2978">Nếu công việc cần thực hiện phức tạp hơn, chúng ta có thể gặp khó khăn khi theo dõi mối liên hệ giữa các nhánh xử lý ở cấp cao nhất.</p><p data-bid="b2979">Chúng ta cũng có thể tận dụng đặc điểm rằng các biểu thức trong Rust đều tạo ra một giá trị.</p><p data-bid="b2980">Nhờ đó, chúng ta có thể sử dụng <code>if let</code> để lấy giá trị <code>state</code>, hoặc kết thúc hàm ngay lập tức nếu không lấy được giá trị đó.</p><p data-bid="b2981">Chúng ta cũng có thể thực hiện cách tương tự bằng <code>match</code>.</p><p data-bid="b2982"><strong>Ví dụ 6-8: Sử dụng </strong><code>if let</code><strong> để lấy giá trị hoặc kết thúc hàm sớm</strong></p><pre data-bid="b2983"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+impl UsState {
+    fn existed_in(&amp;self, year: u16) -&gt; bool {
+        match self {
+            UsState::Alabama =&gt; year &gt;= 1819,
+            UsState::Alaska =&gt; year &gt;= 1959,
+            // --snip--
+        }
+    }
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn describe_state_quarter(coin: Coin) -&gt; Option&lt;String&gt; {
+    let state = if let Coin::Quarter(state) = coin {
+        state
+    } else {
+        return None;
+    };
+
+    if state.existed_in(1900) {
+        Some(format!(
+            "{state:?} is pretty old, for America!"
+        ))
+    } else {
+        Some(format!(
+            "{state:?} is relatively new."
+        ))
+    }
+}
+
+fn main() {
+    if let Some(desc) =
+        describe_state_quarter(Coin::Quarter(UsState::Alaska))
+    {
+        println!("{desc}");
+    }
+}
+</code></pre><p data-bid="b2984">Hãy chú ý đoạn code:</p><pre data-bid="b2985"><code>let state = if let Coin::Quarter(state) = coin {
+    state
+} else {
+    return None;
+};
+</code></pre><p data-bid="b2986">Logic hoạt động như sau:</p><p data-bid="b2987"><strong>Trường hợp 1: </strong><code>coin</code><strong> là Quarter</strong></p><pre data-bid="b2988"><code>if let Coin::Quarter(state) = coin {
+    state
+}
+</code></pre><p data-bid="b2989">Giá trị <code>state</code> bên trong biến thể <code>Quarter</code> được lấy ra và gán cho biến <code>state</code> ở bên ngoài.</p><p data-bid="b2990"><strong>Trường hợp 2: </strong><code>coin</code><strong> không phải Quarter</strong></p><pre data-bid="b2991"><code>else {
+    return None;
+}
+</code></pre><p data-bid="b2992">Hàm lập tức trả về <code>None</code> và kết thúc.</p><p data-bid="b2993">Nhờ cách viết này, sau khi lấy được <code>state</code>, chúng ta có thể tiếp tục xử lý ở bên ngoài khối <code>if let</code>:</p><pre data-bid="b2994"><code>if state.existed_in(1900) {
+    // ...
+}
+</code></pre><p data-bid="b2995">Cách triển khai này giúp tách biệt việc kiểm tra điều kiện với logic xử lý chính.</p><p data-bid="b2996">Tuy nhiên, cách viết này vẫn có một điểm hơi khó theo dõi:</p><ul data-bid="b2997">
+<li>Một nhánh của <code>if let</code> tạo ra một giá trị.</li>
+<li>Nhánh còn lại kết thúc toàn bộ hàm.</li>
+</ul><p data-bid="b2998">Để biểu đạt mẫu xử lý phổ biến này một cách rõ ràng hơn, Rust cung cấp cú pháp <code>let...else</code>.</p><h3 data-bid="b2999"><strong>Sử dụng </strong><code>let...else</code></h3><p data-bid="b3000">Cú pháp <code>let...else</code> nhận một mẫu ở bên trái và một biểu thức ở bên phải, tương tự như <code>if let</code>.</p><p data-bid="b3001">Tuy nhiên, nó không có nhánh <code>if</code>, mà chỉ có nhánh <code>else</code>.</p><p data-bid="b3002">Cách hoạt động:</p><ul data-bid="b3003">
+<li>Nếu giá trị khớp với mẫu, dữ liệu được liên kết với biến và biến đó có thể được sử dụng trong phạm vi bên ngoài.</li>
+<li>Nếu giá trị không khớp với mẫu, chương trình chuyển sang nhánh <code>else</code>.</li>
+<li>Nhánh <code>else</code> bắt buộc phải kết thúc luồng xử lý, chẳng hạn bằng cách trả về từ hàm (<code>return</code>).</li>
+</ul><p data-bid="b3004">Hãy xem Ví dụ 6-9 để thấy cách viết ở Ví dụ 6-8 được đơn giản hóa bằng <code>let...else</code>.</p><p data-bid="b3005"><strong>Ví dụ 6-9: Sử dụng </strong><code>let...else</code><strong> để làm rõ luồng xử lý trong hàm</strong></p><pre data-bid="b3006"><code>#[derive(Debug)]
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+impl UsState {
+    fn existed_in(&amp;self, year: u16) -&gt; bool {
+        match self {
+            UsState::Alabama =&gt; year &gt;= 1819,
+            UsState::Alaska =&gt; year &gt;= 1959,
+            // --snip--
+        }
+    }
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn describe_state_quarter(coin: Coin) -&gt; Option&lt;String&gt; {
+    let Coin::Quarter(state) = coin else {
+        return None;
+    };
+
+    if state.existed_in(1900) {
+        Some(format!(
+            "{state:?} is pretty old, for America!"
+        ))
+    } else {
+        Some(format!(
+            "{state:?} is relatively new."
+        ))
+    }
+}
+
+fn main() {
+    if let Some(desc) =
+        describe_state_quarter(Coin::Quarter(UsState::Alaska))
+    {
+        println!("{desc}");
+    }
+}
+</code></pre><p data-bid="b3007">Hãy chú ý phần quan trọng nhất:</p><pre data-bid="b3008"><code>let Coin::Quarter(state) = coin else {
+    return None;
+};
+</code></pre><p data-bid="b3009">Có thể hiểu đoạn code này như sau:</p><ol data-bid="b3010">
+<li>Kiểm tra xem <code>coin</code> có phải là <code>Coin::Quarter(state)</code> hay không.</li>
+<li>Nếu đúng, lấy giá trị bên trong và gán cho biến <code>state</code>.</li>
+<li>Nếu không đúng, thực hiện <code>return None</code> để kết thúc hàm.</li>
+</ol><p data-bid="b3011">Sau khi đoạn code này thực thi thành công, chúng ta có thể sử dụng biến <code>state</code> trực tiếp ở những dòng code phía dưới.</p><p data-bid="b3012">Ví dụ:</p><pre data-bid="b3013"><code>if state.existed_in(1900) {
+    // ...
+}
+</code></pre><p data-bid="b3014">Điều này khác với <code>if let</code> thông thường: biến được tạo ra từ mẫu của <code>let...else</code> có thể được sử dụng trong phạm vi bên ngoài câu lệnh đó.</p><p data-bid="b3015">Lưu ý rằng nhánh <code>else</code> phải có hành động chuyển luồng điều khiển ra khỏi phạm vi hiện tại. Ví dụ, <code>return</code>, <code>break</code> hoặc <code>continue</code> trong ngữ cảnh phù hợp.</p><p data-bid="b3016">Nhờ vậy, chúng ta không cần tạo thêm một khối <code>else</code> chỉ để xử lý trường hợp không khớp.</p><p data-bid="b3017">Cách viết này giúp phần thân chính của hàm luôn đi theo luồng xử lý thuận lợi (<em>happy path</em>), thay vì phải chia thành những nhánh điều khiển khác biệt đáng kể như cách viết <code>if let</code> trước đó.</p><p data-bid="b3018">Nếu chương trình của bạn có logic quá dài dòng khi sử dụng <code>match</code>, hãy nhớ rằng <code>if let</code> và <code>let...else</code> cũng là những công cụ hữu ích mà Rust cung cấp.</p><h2 data-bid="b3019"><strong>6.4. Tổng kết chương (Summary)</strong></h2><p data-bid="b3020">Chúng ta đã tìm hiểu cách sử dụng enum để tạo ra những kiểu dữ liệu tùy chỉnh (custom types), trong đó mỗi giá trị chỉ có thể thuộc một trong số những biến thể đã được liệt kê.</p><p data-bid="b3021">Chúng ta cũng đã tìm hiểu cách kiểu <code>Option&lt;T&gt;</code> trong thư viện chuẩn giúp tận dụng hệ thống kiểu dữ liệu của Rust để ngăn ngừa lỗi.</p><p data-bid="b3022">Khi các giá trị enum chứa dữ liệu bên trong, bạn có thể sử dụng <code>match</code> hoặc <code>if let</code> để trích xuất và sử dụng những giá trị đó, tùy thuộc vào số lượng trường hợp mà bạn cần xử lý.</p><p data-bid="b3023">Đến đây, các chương trình Rust của bạn đã có thể biểu diễn những khái niệm thuộc lĩnh vực cụ thể của ứng dụng bằng cách sử dụng <code>struct</code> và <code>enum</code>.</p><p data-bid="b3024">Việc tạo các kiểu dữ liệu tùy chỉnh để sử dụng trong API giúp đảm bảo an toàn kiểu dữ liệu (type safety): trình biên dịch sẽ đảm bảo rằng các hàm chỉ nhận những giá trị có kiểu dữ liệu mà chúng yêu cầu.</p><p data-bid="b3025">Để cung cấp một API được tổ chức tốt, dễ sử dụng và chỉ công khai chính xác những gì người dùng cần, tiếp theo chúng ta sẽ tìm hiểu về <strong>Modules (Module) trong Rust</strong>.</p><h2 data-bid="b3026"><strong>Tổng kết toàn bộ chương 6</strong></h2><p data-bid="b3027"><strong>Các kiến thức đã học</strong></p><p data-bid="b3028"><strong>6.1 – Defining an Enum</strong></p><p data-bid="b3029">Hoàn thành</p><ul data-bid="b3030">
+<li>Định nghĩa enum và các variant.</li>
+<li>Enum chứa dữ liệu.</li>
+<li>Phương thức cho enum.</li>
+<li><code>Option&lt;T&gt;</code>, <code>Some</code> và <code>None</code>.</li>
+</ul><p data-bid="b3031"><strong>6.2 – The </strong><code>match</code><strong> Control Flow Construct</strong></p><p data-bid="b3032">Hoàn thành
+- Đối sánh mẫu với <code>match</code>.
+- Trích xuất dữ liệu từ enum.
+- Exhaustive matching.
+- Catch-all và <code>_</code>.</p><p data-bid="b3033"><strong>6.3 – Concise Control Flow</strong></p><p data-bid="b3034">Hoàn thành
+- <code>if let</code>.
+- <code>if let</code> kết hợp <code>else</code>.
+- <code>let...else</code>.</p><p data-bid="b3035"><strong>6.4 – Summary</strong></p><p data-bid="b3036">Hoàn thành</p><h3 data-bid="b3037"><strong>So sánh các cấu trúc điều khiển</strong></h3><table data-bid="b3038">
+<thead>
+<tr>
+<th>Cấu trúc</th>
+<th>Công dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>match</code></td>
+<td>Xử lý nhiều trường hợp, kiểm tra đầy đủ</td>
+</tr>
+<tr>
+<td><code>if let</code></td>
+<td>Chỉ quan tâm một mẫu cụ thể</td>
+</tr>
+<tr>
+<td><code>if let ... else</code></td>
+<td>Xử lý mẫu cụ thể và trường hợp còn lại</td>
+</tr>
+<tr>
+<td><code>let...else</code></td>
+<td>Lấy giá trị hoặc thoát sớm khỏi luồng xử lý</td>
+</tr>
+</tbody>
+</table><p data-bid="b3039"><strong>Lưu ý kỹ thuật:</strong> <code>let...else</code> là cú pháp Rust hiện đại, được giới thiệu từ Rust 1.65. Nó khác với <code>if let</code> và có quy tắc riêng về phạm vi biến cũng như nhánh <code>else</code>.</p><p data-bid="b3040">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch06-03-if-let.html?utm_source=chatgpt.com">Chapter 6.3 – Concise Control Flow with if let and let...else (Rust Book)</a>.</p><p data-bid="b3041"><strong>Chương tiếp theo: Chapter 7 – Managing Growing Projects with Packages, Crates, and Modules.</strong></p><h2 data-bid="b3042">Chương 7 sẽ giải thích cách tổ chức một dự án Rust khi số lượng file, module và thành phần trong ứng dụng ngày càng tăng.</h2>
+</main>
+<nav class="ch-nav"><a href="05-struct.html">← Chương 5: Struct</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="07-package-crate-module.html">Chương 7: Package, Crate và Module →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>
