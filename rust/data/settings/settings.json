@@ -1,8 +1,8 @@
 {
   "open": false,
-  "tab": "notes",
-  "theme": "light",
+  "tab": "toc",
+  "theme": "dark",
   "fs": 15,
-  "w": "38rem",
+  "w": "54rem",
   "font": "sans"
 }

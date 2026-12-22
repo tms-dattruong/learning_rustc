@@ -216,5 +216,43 @@
         "bid": "b3413"
       }
     ]
+  },
+  {
+    "id": "hmxyswkioxf3k",
+    "bid": "b3566",
+    "start": 0,
+    "end": 44,
+    "quote": "Mặc định, khi xảy ra panic!, Rust thực hiện:\nHiển thị thông báo lỗi.\nQuay ngược lại các lời gọi hàm (stack unwinding).\nDọn dẹp dữ liệu và tài nguyên của các hàm liên quan.\nKết thúc chương trình.",
+    "ts": 1797949826016,
+    "parts": [
+      {
+        "start": 0,
+        "end": 44,
+        "quote": "Mặc định, khi xảy ra panic!, Rust thực hiện:",
+        "bid": "b3566"
+      },
+      {
+        "start": 1,
+        "end": 150,
+        "quote": "Hiển thị thông báo lỗi.\nQuay ngược lại các lời gọi hàm (stack unwinding).\nDọn dẹp dữ liệu và tài nguyên của các hàm liên quan.\nKết thúc chương trình.",
+        "bid": "b3567"
+      }
+    ]
+  },
+  {
+    "id": "hmxytdypfx8uv",
+    "bid": "b3617",
+    "start": 1,
+    "end": 170,
+    "quote": "error.kind() xác định loại lỗi.\nErrorKind::NotFound biểu thị file không tồn tại.\nFile::create() tạo file mới.\nunwrap_or_else() cho phép chỉ định cách xử lý khi thất bại.",
+    "ts": 1797950637555
+  },
+  {
+    "id": "hmxytikmqtpj5",
+    "bid": "b3625",
+    "start": 0,
+    "end": 66,
+    "quote": "Hoạt động tương tự unwrap(), nhưng cho phép tự viết thông báo lỗi.",
+    "ts": 1797950852594
   }
 ]
