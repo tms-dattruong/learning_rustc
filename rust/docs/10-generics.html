@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 10 – Generic Types, Traits và Lifetimes – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="09-error-handling.html">← Chương 9: Xử lý lỗi</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<main data-chapter="c10">
+<h1 data-bid="b3755"><strong>Chương 10 – Generic Types, Traits và Lifetimes</strong></h1><p data-bid="b3756"><em>Kiểu tổng quát, Trait và vòng đời tham chiếu</em></p><p data-bid="b3757">Chương 10 giải thích 3 cơ chế quan trọng giúp Rust viết code linh hoạt, tái sử dụng và an toàn hơn.</p><ol data-bid="b3758">
+<li><strong>Generics:</strong> Viết code dùng được với nhiều kiểu dữ liệu.</li>
+<li><strong>Traits:</strong> Định nghĩa hành vi chung mà nhiều kiểu dữ liệu có thể triển khai.</li>
+<li><strong>Lifetimes:</strong> Đảm bảo reference không tồn tại lâu hơn dữ liệu mà nó tham chiếu.</li>
+</ol><p data-bid="b3759">Đây là nền tảng quan trọng để đọc và thiết kế thư viện Rust, cũng như hiểu các kiểu dữ liệu phức tạp trong Rust.</p><h1 data-bid="b3760"><strong>10.0. Generics – Kiểu tổng quát</strong></h1><h2 data-bid="b3761"><strong>1. Generics là gì?</strong></h2><p data-bid="b3762">Thông thường, một hàm được viết cho một kiểu dữ liệu cụ thể.</p><p data-bid="b3763">Ví dụ:</p><pre data-bid="b3764"><code>fn largest_i32(list: &amp;[i32]) -&gt; &amp;i32 {
+    // Tìm phần tử lớn nhất
+}
+</code></pre><p data-bid="b3765">Nếu muốn xử lý <code>char</code>, chúng ta phải viết thêm một hàm tương tự:</p><pre data-bid="b3766"><code>fn largest_char(list: &amp;[char]) -&gt; &amp;char {
+    // Tìm phần tử lớn nhất
+}
+</code></pre><p data-bid="b3767">Hai hàm có logic giống nhau, chỉ khác kiểu dữ liệu.</p><p data-bid="b3768">Generics giải quyết vấn đề này bằng cách thay kiểu dữ liệu cụ thể bằng một kiểu đại diện.</p><p data-bid="b3769">Ví dụ:</p><pre data-bid="b3770"><code>fn largest&lt;T&gt;(list: &amp;[T]) -&gt; &amp;T {
+    // Tìm phần tử lớn nhất
+}
+</code></pre><p data-bid="b3771">Trong đó:</p><ul data-bid="b3772">
+<li><code>T</code> là kiểu dữ liệu tổng quát.</li>
+<li><code>list: &amp;[T]</code> là danh sách các phần tử kiểu <code>T</code>.</li>
+<li><code>-&gt; &amp;T</code> trả về reference đến phần tử kiểu <code>T</code>.</li>
+</ul><p data-bid="b3773">Lưu ý: Code trên chưa biên dịch được vì phép so sánh <code>&gt;</code> yêu cầu kiểu <code>T</code> có khả năng so sánh. Chúng ta sẽ giải quyết bằng Trait ở phần sau.</p><h2 data-bid="b3774"><strong>2. Tại sao cần Generics?</strong></h2><p data-bid="b3775">Giả sử cần xử lý nhiều kiểu dữ liệu:</p><ul data-bid="b3776">
+<li><code>i32</code></li>
+<li><code>f64</code></li>
+<li><code>char</code></li>
+<li><code>String</code></li>
+</ul><p data-bid="b3777">Không cần viết một hàm riêng cho mỗi kiểu. Có thể sử dụng Generics để tái sử dụng logic.</p><p data-bid="b3778">Generics cũng được sử dụng trong thư viện chuẩn Rust:</p><table data-bid="b3779">
+<thead>
+<tr>
+<th>Kiểu dữ liệu</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Option&lt;T&gt;</code></td>
+<td>Có hoặc không có giá trị kiểu <code>T</code></td>
+</tr>
+<tr>
+<td><code>Vec&lt;T&gt;</code></td>
+<td>Danh sách các phần tử kiểu <code>T</code></td>
+</tr>
+<tr>
+<td><code>HashMap&lt;K, V&gt;</code></td>
+<td>Cặp key và value với kiểu tổng quát</td>
+</tr>
+<tr>
+<td><code>Result&lt;T, E&gt;</code></td>
+<td>Kết quả thành công kiểu <code>T</code> hoặc lỗi kiểu <code>E</code></td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3780"><strong>3. Mục đích của Generics</strong></h2><ul data-bid="b3781">
+<li>Giảm code trùng lặp.</li>
+<li>Tăng khả năng tái sử dụng.</li>
+<li>Tăng tính linh hoạt khi thiết kế hàm, struct và enum.</li>
+<li>Vẫn đảm bảo kiểm tra kiểu dữ liệu tại thời điểm biên dịch.</li>
+</ul><p data-bid="b3782"><strong>Cần nhớ:</strong> Generics không có nghĩa là bỏ qua kiểu dữ liệu. Compiler vẫn kiểm tra kiểu thực tế được sử dụng.</p><p data-bid="b3783">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch10-00-generics.html?utm_source=chatgpt.com">Rust Book – Chapter 10.0</a>.</p><h1 data-bid="b3784"><strong>10.1. Generic Data Types – Cú pháp Generics</strong></h1><p data-bid="b3785">Phần này hướng dẫn sử dụng Generics trong:</p><ul data-bid="b3786">
+<li>Function (hàm).</li>
+<li>Struct.</li>
+<li>Enum.</li>
+<li>Method (phương thức).</li>
+</ul><h2 data-bid="b3787"><strong>1. Generics trong Function</strong></h2><p data-bid="b3788">Ví dụ có hai hàm tìm giá trị lớn nhất:</p><pre data-bid="b3789"><code>fn largest_i32(list: &amp;[i32]) -&gt; &amp;i32 {
+    // ...
+}
+
+fn largest_char(list: &amp;[char]) -&gt; &amp;char {
+    // ...
+}
+</code></pre><p data-bid="b3790">Hai hàm có cùng logic nhưng khác kiểu dữ liệu.</p><p data-bid="b3791">Có thể gộp thành một hàm:</p><pre data-bid="b3792"><code>fn largest&lt;T: std::cmp::PartialOrd&gt;(list: &amp;[T]) -&gt; &amp;T {
+    let mut largest = &amp;list[0];
+
+    for item in list {
+        if item &gt; largest {
+            largest = item;
+        }
+    }
+
+    largest
+}
+</code></pre><p data-bid="b3793">Giải thích:</p><ul data-bid="b3794">
+<li><code>&lt;T&gt;</code> khai báo kiểu tổng quát.</li>
+<li><code>T</code> có thể là <code>i32</code>, <code>char</code> hoặc kiểu khác.</li>
+<li><code>PartialOrd</code> yêu cầu kiểu <code>T</code> hỗ trợ so sánh thứ tự.</li>
+<li><code>&amp;T</code> trả về reference đến phần tử lớn nhất.</li>
+</ul><p data-bid="b3795">Sử dụng:</p><pre data-bid="b3796"><code>fn main() {
+    let numbers = vec![34, 50, 25, 100, 65];
+    let result = largest(&amp;numbers);
+
+    println!("{result}");
+
+    let chars = vec!['y', 'm', 'a', 'q'];
+    let result = largest(&amp;chars);
+
+    println!("{result}");
+}
+</code></pre><p data-bid="b3797"><strong>Điểm cần nhớ:</strong> Khai báo <code>T</code> không có nghĩa là mọi kiểu dữ liệu đều được phép sử dụng. Nếu logic bên trong cần khả năng so sánh, phải giới hạn kiểu <code>T</code> bằng Trait phù hợp.</p><h2 data-bid="b3798"><strong>2. Generics trong Struct</strong></h2><p data-bid="b3799">Có thể sử dụng Generics để tạo Struct chứa nhiều kiểu dữ liệu khác nhau.</p><p data-bid="b3800">Ví dụ:</p><pre data-bid="b3801"><code>struct Point&lt;T&gt; {
+    x: T,
+    y: T,
+}
+</code></pre><p data-bid="b3802">Sử dụng:</p><pre data-bid="b3803"><code>fn main() {
+    let integer = Point { x: 5, y: 10 };
+
+    let float = Point {
+        x: 1.0,
+        y: 4.0,
+    };
+}
+</code></pre><p data-bid="b3804">Ở đây, <code>x</code> và <code>y</code> phải cùng kiểu vì cả hai đều sử dụng <code>T</code>.</p><p data-bid="b3805">Đoạn code sau không hợp lệ:</p><pre data-bid="b3806"><code>let point = Point {
+    x: 5,
+    y: 4.0,
+};
+</code></pre><p data-bid="b3807">Vì <code>x</code> là <code>i32</code>, còn <code>y</code> là <code>f64</code>.</p><h3 data-bid="b3808"><strong>Struct sử dụng nhiều kiểu Generics</strong></h3><p data-bid="b3809">Nếu muốn <code>x</code> và <code>y</code> có kiểu khác nhau, khai báo hai tham số:</p><pre data-bid="b3810"><code>struct Point&lt;T, U&gt; {
+    x: T,
+    y: U,
+}
+</code></pre><p data-bid="b3811">Sử dụng:</p><pre data-bid="b3812"><code>fn main() {
+    let point = Point {
+        x: 5,
+        y: 4.0,
+    };
+}
+</code></pre><p data-bid="b3813">Trong đó:</p><ul data-bid="b3814">
+<li><code>T</code> là kiểu của <code>x</code>.</li>
+<li><code>U</code> là kiểu của <code>y</code>.</li>
+</ul><h2 data-bid="b3815"><strong>3. Generics trong Enum</strong></h2><p data-bid="b3816">Chúng ta đã sử dụng Generics trong các Enum từ những chương trước.</p><p data-bid="b3817">Ví dụ <code>Option&lt;T&gt;</code>:</p><pre data-bid="b3818"><code>enum Option&lt;T&gt; {
+    Some(T),
+    None,
+}
+</code></pre><p data-bid="b3819">Ý nghĩa:</p><ul data-bid="b3820">
+<li><code>Some(T)</code>: Có giá trị kiểu <code>T</code>.</li>
+<li><code>None</code>: Không có giá trị.</li>
+</ul><p data-bid="b3821">Ví dụ <code>Result&lt;T, E&gt;</code>:</p><pre data-bid="b3822"><code>enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}
+</code></pre><p data-bid="b3823">Ý nghĩa:</p><ul data-bid="b3824">
+<li><code>T</code>: Kiểu dữ liệu khi thành công.</li>
+<li><code>E</code>: Kiểu dữ liệu khi thất bại.</li>
+</ul><p data-bid="b3825">Điểm quan trọng: Generics cho phép một Enum biểu diễn nhiều kiểu dữ liệu mà không cần tạo nhiều Enum riêng biệt.</p><h2 data-bid="b3826"><strong>4. Generics trong Method</strong></h2><p data-bid="b3827">Có thể triển khai method cho Struct sử dụng Generics.</p><p data-bid="b3828">Ví dụ:</p><pre data-bid="b3829"><code>struct Point&lt;T&gt; {
+    x: T,
+    y: T,
+}
+
+impl&lt;T&gt; Point&lt;T&gt; {
+    fn x(&amp;self) -&gt; &amp;T {
+        &amp;self.x
+    }
+}
+</code></pre><p data-bid="b3830">Giải thích:</p><ul data-bid="b3831">
+<li><code>impl&lt;T&gt;</code> khai báo rằng phần triển khai áp dụng cho <code>Point&lt;T&gt;</code>.</li>
+<li><code>fn x(&amp;self) -&gt; &amp;T</code> trả về reference đến trường <code>x</code>.</li>
+</ul><p data-bid="b3832">Sử dụng:</p><pre data-bid="b3833"><code>fn main() {
+    let point = Point { x: 5, y: 10 };
+
+    println!("{}", point.x());
+}
+</code></pre><h3 data-bid="b3834"><strong>Method chỉ dành cho một kiểu cụ thể</strong></h3><p data-bid="b3835">Không phải method nào cũng cần áp dụng cho tất cả kiểu dữ liệu.</p><p data-bid="b3836">Ví dụ:</p><pre data-bid="b3837"><code>impl Point&lt;f32&gt; {
+    fn distance_from_origin(&amp;self) -&gt; f32 {
+        (self.x.powi(2) + self.y.powi(2)).sqrt()
+    }
+}
+</code></pre><p data-bid="b3838">Method <code>distance_from_origin()</code> chỉ tồn tại với <code>Point&lt;f32&gt;</code>.</p><p data-bid="b3839">Các kiểu như <code>Point&lt;i32&gt;</code> không sử dụng được method này.</p><p data-bid="b3840">Lý do: Phép tính <code>powi()</code> và <code>sqrt()</code> trong ví dụ được sử dụng cho kiểu số thực <code>f32</code>.</p><h2 data-bid="b3841"><strong>5. Generics riêng cho Method</strong></h2><p data-bid="b3842">Kiểu Generics của Struct và Method có thể khác nhau.</p><p data-bid="b3843">Ví dụ:</p><pre data-bid="b3844"><code>struct Point&lt;X1, Y1&gt; {
+    x: X1,
+    y: Y1,
+}
+
+impl&lt;X1, Y1&gt; Point&lt;X1, Y1&gt; {
+    fn mixup&lt;X2, Y2&gt;(
+        self,
+        other: Point&lt;X2, Y2&gt;,
+    ) -&gt; Point&lt;X1, Y2&gt; {
+        Point {
+            x: self.x,
+            y: other.y,
+        }
+    }
+}
+</code></pre><p data-bid="b3845">Sử dụng:</p><pre data-bid="b3846"><code>fn main() {
+    let p1 = Point { x: 5, y: 10.4 };
+    let p2 = Point { x: "Hello", y: 'c' };
+
+    let p3 = p1.mixup(p2);
+
+    println!("x = {}, y = {}", p3.x, p3.y);
+}
+</code></pre><p data-bid="b3847">Kết quả:</p><pre data-bid="b3848"><code>x = 5, y = c
+</code></pre><p data-bid="b3849">Giải thích:</p><ul data-bid="b3850">
+<li><code>p1.x</code> có kiểu <code>i32</code>.</li>
+<li><code>p2.y</code> có kiểu <code>char</code>.</li>
+<li><code>mixup()</code> lấy <code>x</code> từ <code>p1</code> và <code>y</code> từ <code>p2</code>.</li>
+<li>Kết quả là <code>Point&lt;i32, char&gt;</code>.</li>
+</ul><h2 data-bid="b3851"><strong>6. Hiệu năng của Generics</strong></h2><p data-bid="b3852">Sử dụng Generics không làm chương trình chạy chậm hơn so với việc viết code cho từng kiểu dữ liệu cụ thể.</p><p data-bid="b3853">Rust sử dụng kỹ thuật <strong>Monomorphization</strong> tại thời điểm biên dịch.</p><p data-bid="b3854">Quá trình:</p><ol data-bid="b3855">
+<li>Compiler xác định các kiểu dữ liệu thực tế được sử dụng.</li>
+<li>Tạo phiên bản code tương ứng với từng kiểu.</li>
+<li>Biên dịch thành code cụ thể.</li>
+</ol><p data-bid="b3856">Ví dụ:</p><pre data-bid="b3857"><code>let integer = Some(5);
+let float = Some(5.0);
+</code></pre><p data-bid="b3858">Compiler có thể tạo ra hai phiên bản tương ứng:</p><pre data-bid="b3859"><code>enum Option_i32 {
+    Some(i32),
+    None,
+}
+
+enum Option_f64 {
+    Some(f64),
+    None,
+}
+</code></pre><p data-bid="b3860">Nhờ đó, Generics vẫn đảm bảo hiệu năng tốt khi chạy.</p><p data-bid="b3861"><strong>Kết luận 10.1:</strong></p><ul data-bid="b3862">
+<li>Generics dùng được trong Function, Struct, Enum và Method.</li>
+<li>Có thể khai báo một hoặc nhiều kiểu tổng quát.</li>
+<li>Có thể giới hạn method chỉ dành cho một kiểu cụ thể.</li>
+<li>Rust sử dụng Monomorphization để tối ưu hiệu năng khi biên dịch.</li>
+</ul><p data-bid="b3863">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch10-01-syntax.html?utm_source=chatgpt.com">Rust Book – Generic Data Types</a>.</p><h1 data-bid="b3864"><strong>10.2. Traits – Định nghĩa hành vi chung</strong></h1><h2 data-bid="b3865"><strong>1. Trait là gì?</strong></h2><p data-bid="b3866">Trait dùng để định nghĩa những hành vi (Behavior) mà một kiểu dữ liệu cần có.</p><p data-bid="b3867">Có thể hiểu Trait tương tự Interface trong một số ngôn ngữ như Java hoặc TypeScript.</p><p data-bid="b3868">Ví dụ:</p><p data-bid="b3869">Giả sử hệ thống có hai loại dữ liệu:</p><ul data-bid="b3870">
+<li><code>NewsArticle</code>: Bài báo.</li>
+<li><code>SocialPost</code>: Bài đăng mạng xã hội.</li>
+</ul><p data-bid="b3871">Cả hai đều cần có khả năng tạo nội dung tóm tắt.</p><p data-bid="b3872">Thay vì định nghĩa hai cách sử dụng khác nhau, chúng ta tạo một Trait chung tên <code>Summary</code>.</p><h2 data-bid="b3873"><strong>2. Định nghĩa Trait</strong></h2><pre data-bid="b3874"><code>pub trait Summary {
+    fn summarize(&amp;self) -&gt; String;
+}
+</code></pre><p data-bid="b3875">Giải thích:</p><ul data-bid="b3876">
+<li><code>trait</code>: Từ khóa khai báo Trait.</li>
+<li><code>Summary</code>: Tên Trait.</li>
+<li><code>summarize()</code>: Hành vi mà kiểu dữ liệu triển khai Trait phải cung cấp.</li>
+<li><code>&amp;self</code>: Nhận reference đến đối tượng hiện tại.</li>
+</ul><p data-bid="b3877">Ở đây, Trait chỉ định nghĩa chữ ký của method, chưa có phần xử lý cụ thể.</p><h2 data-bid="b3878"><strong>3. Implement Trait cho Struct</strong></h2><p data-bid="b3879">Ví dụ:</p><pre data-bid="b3880"><code>pub struct NewsArticle {
+    pub headline: String,
+    pub location: String,
+    pub author: String,
+    pub content: String,
+}
+
+pub struct SocialPost {
+    pub username: String,
+    pub content: String,
+}
+</code></pre><p data-bid="b3881">Triển khai Trait:</p><pre data-bid="b3882"><code>impl Summary for NewsArticle {
+    fn summarize(&amp;self) -&gt; String {
+        format!(
+            "{}, by {} ({})",
+            self.headline,
+            self.author,
+            self.location
+        )
+    }
+}
+
+impl Summary for SocialPost {
+    fn summarize(&amp;self) -&gt; String {
+        format!("{}: {}", self.username, self.content)
+    }
+}
+</code></pre><p data-bid="b3883">Ý nghĩa:</p><ul data-bid="b3884">
+<li>Cả <code>NewsArticle</code> và <code>SocialPost</code> đều triển khai <code>Summary</code>.</li>
+<li>Cùng có method <code>summarize()</code>.</li>
+<li>Nhưng mỗi Struct có cách xử lý riêng.</li>
+</ul><p data-bid="b3885"><strong>Minh họa quan hệ Trait</strong></p><p data-bid="b3886"><strong>Trait: Summary</strong></p><p data-bid="b3887">Yêu cầu có method summarize()</p><p data-bid="b3888"><strong>NewsArticle</strong></p><p data-bid="b3889">Tóm tắt bài báo</p><p data-bid="b3890"><strong>SocialPost</strong></p><p data-bid="b3891">Tóm tắt bài đăng</p><p data-bid="b3892">Sử dụng:</p><pre data-bid="b3893"><code>let post = SocialPost {
+    username: String::from("dat"),
+    content: String::from("Learning Rust"),
+};
+
+println!("{}", post.summarize());
+</code></pre><p data-bid="b3894">Trait giúp chúng ta sử dụng các kiểu dữ liệu khác nhau thông qua cùng một hành vi.</p><h2 data-bid="b3895"><strong>4. Orphan Rule – Quy tắc triển khai Trait</strong></h2><p data-bid="b3896">Rust có một quy tắc quan trọng:</p><p data-bid="b3897">Chỉ được triển khai Trait cho một kiểu dữ liệu khi ít nhất một trong hai thuộc về crate hiện tại:</p><ul data-bid="b3898">
+<li>Trait được định nghĩa trong crate hiện tại.</li>
+<li>Kiểu dữ liệu được định nghĩa trong crate hiện tại.</li>
+</ul><p data-bid="b3899">Ví dụ hợp lệ:</p><pre data-bid="b3900"><code>impl Summary for NewsArticle {
+    // ...
+}
+</code></pre><p data-bid="b3901">Vì <code>Summary</code> và <code>NewsArticle</code> do chúng ta định nghĩa.</p><p data-bid="b3902">Ví dụ không hợp lệ:</p><pre data-bid="b3903"><code>impl Display for Vec&lt;T&gt; {
+    // ...
+}
+</code></pre><p data-bid="b3904">Vì cả <code>Display</code> và <code>Vec</code> đều thuộc thư viện chuẩn Rust.</p><p data-bid="b3905">Quy tắc này gọi là <strong>Orphan Rule</strong>, giúp tránh xung đột khi nhiều crate cùng triển khai một Trait cho cùng một kiểu dữ liệu.</p><h2 data-bid="b3906"><strong>5. Default Implementation – Triển khai mặc định</strong></h2><p data-bid="b3907">Trait có thể cung cấp sẵn phần xử lý mặc định cho method.</p><p data-bid="b3908">Ví dụ:</p><pre data-bid="b3909"><code>pub trait Summary {
+    fn summarize(&amp;self) -&gt; String {
+        String::from("(Read more...)")
+    }
+}
+</code></pre><p data-bid="b3910">Khi triển khai:</p><pre data-bid="b3911"><code>impl Summary for NewsArticle {}
+</code></pre><p data-bid="b3912"><code>NewsArticle</code> tự động sử dụng method <code>summarize()</code> mặc định.</p><p data-bid="b3913">Nếu muốn thay đổi hành vi, có thể ghi đè (Override):</p><pre data-bid="b3914"><code>impl Summary for SocialPost {
+    fn summarize(&amp;self) -&gt; String {
+        format!("{}: {}", self.username, self.content)
+    }
+}
+</code></pre><p data-bid="b3915">Một method mặc định cũng có thể gọi method khác được khai báo trong Trait.</p><p data-bid="b3916">Ví dụ:</p><pre data-bid="b3917"><code>pub trait Summary {
+    fn summarize_author(&amp;self) -&gt; String;
+
+    fn summarize(&amp;self) -&gt; String {
+        format!(
+            "(Read more from {}...)",
+            self.summarize_author()
+        )
+    }
+}
+</code></pre><p data-bid="b3918">Khi triển khai:</p><pre data-bid="b3919"><code>impl Summary for SocialPost {
+    fn summarize_author(&amp;self) -&gt; String {
+        format!("@{}", self.username)
+    }
+}
+</code></pre><p data-bid="b3920"><code>SocialPost</code> chỉ cần triển khai <code>summarize_author()</code>, còn <code>summarize()</code> sử dụng phần xử lý mặc định.</p><p data-bid="b3921">Lưu ý: Không thể gọi trực tiếp phần triển khai mặc định của chính method đang bị Override từ bên trong method Override đó.</p><h2 data-bid="b3922"><strong>6. Trait làm tham số cho Function</strong></h2><p data-bid="b3923">Một Function có thể nhận bất kỳ kiểu dữ liệu nào triển khai một Trait.</p><p data-bid="b3924">Ví dụ:</p><pre data-bid="b3925"><code>pub fn notify(item: &amp;impl Summary) {
+    println!("Breaking news! {}", item.summarize());
+}
+</code></pre><p data-bid="b3926">Giải thích:</p><ul data-bid="b3927">
+<li><code>&amp;impl Summary</code>: Nhận reference đến một đối tượng triển khai Trait <code>Summary</code>.</li>
+<li>Có thể truyền <code>NewsArticle</code> hoặc <code>SocialPost</code>.</li>
+<li>Không thể truyền <code>String</code> nếu <code>String</code> chưa triển khai <code>Summary</code>.</li>
+</ul><p data-bid="b3928">Đây là cách viết ngắn gọn.</p><h3 data-bid="b3929"><strong>Trait Bound</strong></h3><p data-bid="b3930">Có thể viết tương đương bằng cú pháp Generic:</p><pre data-bid="b3931"><code>pub fn notify&lt;T: Summary&gt;(item: &amp;T) {
+    println!("Breaking news! {}", item.summarize());
+}
+</code></pre><p data-bid="b3932">Hai cách trên tương đương khi chỉ có một tham số.</p><h3 data-bid="b3933"><strong>Khi có hai tham số</strong></h3><p data-bid="b3934">Điểm khác biệt quan trọng:</p><pre data-bid="b3935"><code>pub fn notify(
+    item1: &amp;impl Summary,
+    item2: &amp;impl Summary,
+) {
+}
+</code></pre><p data-bid="b3936">Hai tham số có thể là hai kiểu khác nhau, miễn là cả hai triển khai <code>Summary</code>.</p><p data-bid="b3937">Trong khi đó:</p><pre data-bid="b3938"><code>pub fn notify&lt;T: Summary&gt;(
+    item1: &amp;T,
+    item2: &amp;T,
+) {
+}
+</code></pre><p data-bid="b3939">Cả hai tham số bắt buộc phải có cùng kiểu dữ liệu.</p><h2 data-bid="b3940"><strong>7. Multiple Trait Bounds</strong></h2><p data-bid="b3941">Một kiểu dữ liệu có thể phải triển khai nhiều Trait cùng lúc.</p><p data-bid="b3942">Ví dụ:</p><pre data-bid="b3943"><code>use std::fmt::Display;
+
+fn notify(item: &amp;(impl Summary + Display)) {
+    println!("{}", item.summarize());
+    println!("{}", item);
+}
+</code></pre><p data-bid="b3944">Ở đây, kiểu dữ liệu phải triển khai cả:</p><ul data-bid="b3945">
+<li><code>Summary</code>: Có method <code>summarize()</code>.</li>
+<li><code>Display</code>: Có khả năng định dạng để hiển thị bằng <code>{}</code>.</li>
+</ul><p data-bid="b3946">Có thể viết bằng Generic:</p><pre data-bid="b3947"><code>fn notify&lt;T: Summary + Display&gt;(item: &amp;T) {
+    println!("{}", item.summarize());
+}
+</code></pre><h2 data-bid="b3948"><strong>8. Where Clause</strong></h2><p data-bid="b3949">Khi có nhiều Generic và nhiều Trait Bound, khai báo có thể trở nên khó đọc.</p><p data-bid="b3950">Ví dụ:</p><pre data-bid="b3951"><code>fn some_function&lt;T: Display + Clone, U: Clone + Debug&gt;(
+    t: &amp;T,
+    u: &amp;U,
+) {
+}
+</code></pre><p data-bid="b3952">Có thể viết bằng <code>where</code>:</p><pre data-bid="b3953"><code>fn some_function&lt;T, U&gt;(
+    t: &amp;T,
+    u: &amp;U,
+)
+where
+    T: Display + Clone,
+    U: Clone + Debug,
+{
+}
+</code></pre><p data-bid="b3954">Hai cách có ý nghĩa tương đương.</p><p data-bid="b3955"><code>where</code> giúp tách điều kiện của Generic khỏi phần khai báo tham số, khiến code dễ đọc hơn.</p><h2 data-bid="b3956"><strong>9. Trả về kiểu dữ liệu triển khai Trait</strong></h2><p data-bid="b3957">Có thể sử dụng <code>impl Trait</code> cho kiểu trả về của Function.</p><p data-bid="b3958">Ví dụ:</p><pre data-bid="b3959"><code>fn returns_summarizable() -&gt; impl Summary {
+    SocialPost {
+        username: String::from("dat"),
+        content: String::from("Learning Rust"),
+    }
+}
+</code></pre><p data-bid="b3960">Ý nghĩa:</p><ul data-bid="b3961">
+<li>Hàm trả về một kiểu dữ liệu triển khai <code>Summary</code>.</li>
+<li>Người gọi không cần biết kiểu dữ liệu cụ thể.</li>
+<li>Trong ví dụ này, kiểu trả về thực tế là <code>SocialPost</code>.</li>
+</ul><p data-bid="b3962"><strong>Lưu ý:</strong> <code>impl Trait</code> ở vị trí trả về yêu cầu một kiểu cụ thể duy nhất. Không thể lúc trả về <code>NewsArticle</code>, lúc trả về <code>SocialPost</code> chỉ bằng cách khai báo <code>-&gt; impl Summary</code>.</p><h2 data-bid="b3963"><strong>10. Conditional Implementation – Triển khai có điều kiện</strong></h2><p data-bid="b3964">Có thể chỉ cung cấp một số method khi kiểu dữ liệu đáp ứng các Trait Bound nhất định.</p><p data-bid="b3965">Ví dụ:</p><pre data-bid="b3966"><code>use std::fmt::Display;
+
+struct Pair&lt;T&gt; {
+    x: T,
+    y: T,
+}
+
+impl&lt;T&gt; Pair&lt;T&gt; {
+    fn new(x: T, y: T) -&gt; Self {
+        Self { x, y }
+    }
+}
+
+impl&lt;T: Display + PartialOrd&gt; Pair&lt;T&gt; {
+    fn cmp_display(&amp;self) {
+        if self.x &gt;= self.y {
+            println!("Largest: {}", self.x);
+        } else {
+            println!("Largest: {}", self.y);
+        }
+    }
+}
+</code></pre><p data-bid="b3967">Giải thích:</p><ul data-bid="b3968">
+<li><code>new()</code> sử dụng được với mọi kiểu <code>T</code>.</li>
+<li><code>cmp_display()</code> chỉ sử dụng khi <code>T</code> triển khai cả <code>Display</code> và <code>PartialOrd</code>.</li>
+</ul><p data-bid="b3969">Ngoài ra, Rust còn có thể tự động triển khai một số Trait phổ biến bằng <code>derive</code>, ví dụ:</p><pre data-bid="b3970"><code>#[derive(Debug, Clone, PartialEq)]
+struct User {
+    id: u32,
+    name: String,
+}
+</code></pre><p data-bid="b3971"><strong>Kết luận 10.2:</strong></p><ul data-bid="b3972">
+<li>Trait định nghĩa hành vi chung.</li>
+<li><code>impl Trait for Type</code> triển khai hành vi cho một kiểu.</li>
+<li>Default Implementation cung cấp hành vi mặc định.</li>
+<li>Trait Bound giới hạn kiểu dữ liệu Generic.</li>
+<li><code>impl Trait</code> giúp viết tham số và kiểu trả về linh hoạt.</li>
+<li><code>where</code> giúp khai báo điều kiện Generic dễ đọc hơn.</li>
+<li>Orphan Rule ngăn xung đột khi triển khai Trait.</li>
+</ul><p data-bid="b3973">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch10-02-traits.html?utm_source=chatgpt.com">Rust Book – Traits</a>.</p><h1 data-bid="b3974"><strong>10.3. Lifetimes – Vòng đời của Reference</strong></h1><p data-bid="b3975">Đây là phần quan trọng nhất và cũng dễ gây nhầm lẫn trong chương 10.</p><h2 data-bid="b3976"><strong>1. Lifetime là gì?</strong></h2><p data-bid="b3977">Trong Rust, mỗi Reference đều có một Lifetime (vòng đời).</p><p data-bid="b3978">Lifetime xác định khoảng thời gian mà một Reference còn hợp lệ để sử dụng.</p><p data-bid="b3979">Ví dụ:</p><pre data-bid="b3980"><code>fn main() {
+    let x = 5;
+    let r = &amp;x;
+
+    println!("{r}");
+}
+</code></pre><p data-bid="b3981">Ở đây:</p><ul data-bid="b3982">
+<li><code>x</code> là dữ liệu gốc.</li>
+<li><code>r</code> là Reference đến <code>x</code>.</li>
+<li><code>r</code> chỉ được sử dụng khi <code>x</code> còn tồn tại.</li>
+</ul><p data-bid="b3983">Rust sử dụng Borrow Checker để kiểm tra điều này.</p><p data-bid="b3984"><strong>Mục đích chính của Lifetime:</strong> Ngăn chặn Dangling Reference (Reference trỏ đến dữ liệu đã bị giải phóng).</p><h2 data-bid="b3985"><strong>2. Dangling Reference – Reference không hợp lệ</strong></h2><p data-bid="b3986">Ví dụ:</p><pre data-bid="b3987"><code>fn main() {
+    let r;
+
+    {
+        let x = 5;
+        r = &amp;x;
+    }
+
+    println!("{r}");
+}
+</code></pre><p data-bid="b3988">Code này không biên dịch được.</p><p data-bid="b3989">Tại sao?</p><ol data-bid="b3990">
+<li><code>x</code> được tạo bên trong scope.</li>
+<li><code>r</code> giữ Reference đến <code>x</code>.</li>
+<li>Scope kết thúc, <code>x</code> bị hủy.</li>
+<li>Chương trình vẫn cố sử dụng <code>r</code>.</li>
+</ol><p data-bid="b3991">Lúc này <code>r</code> sẽ tham chiếu đến dữ liệu không còn tồn tại.</p><p data-bid="b3992">Rust ngăn chặn lỗi này ngay khi biên dịch.</p><h3 data-bid="b3993"><strong>Cách hiểu bằng sơ đồ</strong></h3><p data-bid="b3994"><strong>Trường hợp không hợp lệ</strong></p><p data-bid="b3995"><strong>Scope bên ngoài</strong></p><p data-bid="b3996">Lifetime dài</p><p data-bid="b3997"><code>r</code></p><p data-bid="b3998"><strong>Scope bên trong</strong></p><p data-bid="b3999">Lifetime ngắn</p><p data-bid="b4000"><code>x = 5</code></p><p data-bid="b4001">x bị hủy khi scope kết thúc</p><p data-bid="b4002">r vẫn tồn tại nhưng x đã bị hủy → Không hợp lệ</p><p data-bid="b4003"><strong>Trường hợp hợp lệ</strong></p><p data-bid="b4004"><strong>Scope bên ngoài</strong>\
+<code>x = 5</code>\
+<code>r = &amp;x</code></p><p data-bid="b4005">x tồn tại lâu hơn r → Hợp lệ</p><h2 data-bid="b4006"><strong>3. Borrow Checker kiểm tra Lifetime</strong></h2><p data-bid="b4007">Borrow Checker so sánh vòng đời của Reference và dữ liệu mà nó tham chiếu.</p><p data-bid="b4008">Ví dụ:</p><pre data-bid="b4009"><code>fn main() {
+    let x = 5;
+    let r = &amp;x;
+
+    println!("{r}");
+}
+</code></pre><p data-bid="b4010">Có thể hình dung:</p><ul data-bid="b4011">
+<li><code>'a</code>: Lifetime của <code>r</code>.</li>
+<li><code>'b</code>: Lifetime của <code>x</code>.</li>
+</ul><p data-bid="b4012">Điều kiện cần đảm bảo:</p><pre data-bid="b4013"><code>'a ⊆ 'b
+</code></pre><p data-bid="b4014">Nghĩa là Reference <code>r</code> chỉ được sử dụng trong khoảng thời gian mà <code>x</code> còn hợp lệ.</p><p data-bid="b4015">Không được để Reference tồn tại lâu hơn dữ liệu gốc mà nó tham chiếu.</p><h2 data-bid="b4016"><strong>4. Lifetime trong Function</strong></h2><p data-bid="b4017">Giả sử muốn viết hàm trả về chuỗi dài hơn trong hai chuỗi:</p><pre data-bid="b4018"><code>fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str {
+    if x.len() &gt; y.len() {
+        x
+    } else {
+        y
+    }
+}
+</code></pre><p data-bid="b4019">Code này không biên dịch được.</p><p data-bid="b4020">Tại sao?</p><p data-bid="b4021">Hàm có thể trả về:</p><ul data-bid="b4022">
+<li>Reference đến <code>x</code>.</li>
+<li>Hoặc Reference đến <code>y</code>.</li>
+</ul><p data-bid="b4023">Compiler không biết Reference trả về phụ thuộc vào vòng đời của tham số nào.</p><p data-bid="b4024">Vì vậy, chúng ta cần khai báo Lifetime.</p><h2 data-bid="b4025"><strong>5. Lifetime Annotation – Khai báo Lifetime</strong></h2><p data-bid="b4026">Rust sử dụng cú pháp dấu nháy đơn <code>'</code> để khai báo Lifetime.</p><p data-bid="b4027">Ví dụ:</p><pre data-bid="b4028"><code>'a
+'b
+'c
+</code></pre><p data-bid="b4029">Sửa hàm <code>longest()</code>:</p><pre data-bid="b4030"><code>fn longest&lt;'a&gt;(
+    x: &amp;'a str,
+    y: &amp;'a str,
+) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() {
+        x
+    } else {
+        y
+    }
+}
+</code></pre><p data-bid="b4031">Giải thích:</p><table data-bid="b4032">
+<thead>
+<tr>
+<th>Cú pháp</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;'a&gt;</code></td>
+<td>Khai báo Lifetime tổng quát <code>'a</code></td>
+</tr>
+<tr>
+<td><code>x: &amp;'a str</code></td>
+<td>Reference <code>x</code> có Lifetime <code>'a</code></td>
+</tr>
+<tr>
+<td><code>y: &amp;'a str</code></td>
+<td>Reference <code>y</code> có Lifetime <code>'a</code></td>
+</tr>
+<tr>
+<td><code>-&gt; &amp;'a str</code></td>
+<td>Reference trả về có Lifetime <code>'a</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b4033">Điều này cho compiler biết:</p><blockquote data-bid="b4034">
+<p>Reference trả về phải hợp lệ trong khoảng thời gian mà cả hai Reference đầu vào đều hợp lệ.</p>
+</blockquote><p data-bid="b4035">Lưu ý: <code>'a</code> không làm cho dữ liệu sống lâu hơn. Nó chỉ mô tả mối quan hệ giữa các Lifetime.</p><h2 data-bid="b4036"><strong>6. Ví dụ thực tế về Lifetime</strong></h2><pre data-bid="b4037"><code>fn main() {
+    let string1 = String::from("long string");
+
+    {
+        let string2 = String::from("xyz");
+
+        let result = longest(
+            string1.as_str(),
+            string2.as_str(),
+        );
+
+        println!("{result}");
+    }
+}
+</code></pre><p data-bid="b4038">Code hợp lệ vì <code>result</code> chỉ được sử dụng bên trong scope mà <code>string2</code> còn tồn tại.</p><p data-bid="b4039">Nhưng nếu viết:</p><pre data-bid="b4040"><code>fn main() {
+    let string1 = String::from("long string");
+    let result;
+
+    {
+        let string2 = String::from("xyz");
+
+        result = longest(
+            string1.as_str(),
+            string2.as_str(),
+        );
+    }
+
+    println!("{result}");
+}
+</code></pre><p data-bid="b4041">Code không hợp lệ.</p><p data-bid="b4042">Lý do:</p><ul data-bid="b4043">
+<li><code>string2</code> bị hủy khi scope kết thúc.</li>
+<li><code>result</code> có thể đang tham chiếu đến <code>string2</code>.</li>
+<li>Sử dụng <code>result</code> bên ngoài scope có nguy cơ tạo Dangling Reference.</li>
+</ul><p data-bid="b4044"><strong>Điểm quan trọng:</strong> Lifetime <code>'a</code> của hàm <code>longest()</code> được xác định theo khoảng thời gian giao nhau của hai Reference đầu vào, không phải kéo dài cả hai Reference.</p><h2 data-bid="b4045"><strong>7. Lifetime không thể giải quyết mọi vấn đề</strong></h2><p data-bid="b4046">Lifetime chỉ mô tả mối quan hệ giữa các Reference.</p><p data-bid="b4047">Nó không thể làm cho dữ liệu đã bị hủy tiếp tục tồn tại.</p><p data-bid="b4048">Ví dụ:</p><pre data-bid="b4049"><code>fn longest&lt;'a&gt;(
+    x: &amp;'a str,
+    y: &amp;'a str,
+) -&gt; &amp;'a str {
+    let result = String::from("Hello");
+
+    result.as_str()
+}
+</code></pre><p data-bid="b4050">Code không hợp lệ vì:</p><ul data-bid="b4051">
+<li><code>result</code> được tạo bên trong hàm.</li>
+<li>Khi hàm kết thúc, <code>result</code> bị hủy.</li>
+<li>Không thể trả về Reference đến dữ liệu đã bị hủy.</li>
+</ul><p data-bid="b4052">Cách giải quyết phù hợp là trả về dữ liệu sở hữu (Owned Data) thay vì Reference.</p><p data-bid="b4053">Ví dụ:</p><pre data-bid="b4054"><code>fn longest(
+    x: &amp;str,
+    y: &amp;str,
+) -&gt; String {
+    if x.len() &gt; y.len() {
+        x.to_string()
+    } else {
+        y.to_string()
+    }
+}
+</code></pre><p data-bid="b4055">Hàm trả về <code>String</code>, nên dữ liệu được sở hữu độc lập với hai Reference đầu vào.</p><h2 data-bid="b4056"><strong>8. Lifetime trong Struct</strong></h2><p data-bid="b4057">Struct có thể lưu Reference thay vì sở hữu dữ liệu.</p><p data-bid="b4058">Khi đó, cần khai báo Lifetime cho Reference.</p><p data-bid="b4059">Ví dụ:</p><pre data-bid="b4060"><code>struct ImportantExcerpt&lt;'a&gt; {
+    part: &amp;'a str,
+}
+</code></pre><p data-bid="b4061">Giải thích:</p><ul data-bid="b4062">
+<li><code>&lt;'a&gt;</code> khai báo Lifetime cho Struct.</li>
+<li><code>part: &amp;'a str</code> lưu Reference có Lifetime <code>'a</code>.</li>
+</ul><p data-bid="b4063">Ví dụ sử dụng:</p><pre data-bid="b4064"><code>fn main() {
+    let novel = String::from(
+        "Call me Ishmael. Some years ago..."
+    );
+
+    let first_sentence = novel
+        .split('.')
+        .next()
+        .unwrap();
+
+    let excerpt = ImportantExcerpt {
+        part: first_sentence,
+    };
+}
+</code></pre><p data-bid="b4065">Struct <code>ImportantExcerpt</code> không thể tồn tại lâu hơn dữ liệu mà <code>part</code> tham chiếu.</p><p data-bid="b4066">Đây là cách Rust đảm bảo Struct không chứa Reference không hợp lệ.</p><h2 data-bid="b4067"><strong>9. Lifetime Elision – Tự động suy luận Lifetime</strong></h2><p data-bid="b4068">Thông thường, Rust có thể tự suy luận Lifetime mà không cần khai báo tường minh.</p><p data-bid="b4069">Ví dụ:</p><pre data-bid="b4070"><code>fn first_word(s: &amp;str) -&gt; &amp;str {
+    // ...
+}
+</code></pre><p data-bid="b4071">Thực chất, compiler có thể hiểu tương đương:</p><pre data-bid="b4072"><code>fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str {
+    // ...
+}
+</code></pre><p data-bid="b4073">Rust áp dụng 3 quy tắc Lifetime Elision:</p><p data-bid="b4074"><strong>Quy tắc 1: Mỗi tham số Reference có Lifetime riêng.</strong></p><p data-bid="b4075">Ví dụ:</p><pre data-bid="b4076"><code>fn example(x: &amp;str, y: &amp;str)
+</code></pre><p data-bid="b4077">Tương đương:</p><pre data-bid="b4078"><code>fn example&lt;'a, 'b&gt;(
+    x: &amp;'a str,
+    y: &amp;'b str,
+)
+</code></pre><p data-bid="b4079"><strong>Quy tắc 2: Nếu chỉ có một Lifetime đầu vào, Lifetime đó được áp dụng cho Reference đầu ra.</strong></p><p data-bid="b4080">Ví dụ:</p><pre data-bid="b4081"><code>fn first_word(s: &amp;str) -&gt; &amp;str
+</code></pre><p data-bid="b4082">Tương đương:</p><pre data-bid="b4083"><code>fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str
+</code></pre><p data-bid="b4084"><strong>Quy tắc 3: Với method có </strong><code>&amp;self</code><strong> hoặc </strong><code>&amp;mut self</code><strong>, Lifetime của Reference đầu ra được gán theo Lifetime của </strong><code>self</code><strong> nếu chưa xác định được bằng các quy tắc trước.</strong></p><p data-bid="b4085">Ví dụ:</p><pre data-bid="b4086"><code>struct ImportantExcerpt&lt;'a&gt; {
+    part: &amp;'a str,
+}
+
+impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+    fn get_part(&amp;self) -&gt; &amp;str {
+        self.part
+    }
+}
+</code></pre><p data-bid="b4087">Compiler tự suy luận Lifetime cho giá trị trả về.</p><p data-bid="b4088"><strong>Lưu ý:</strong> Nếu áp dụng cả 3 quy tắc mà compiler vẫn không xác định được mối quan hệ Lifetime, bạn phải khai báo tường minh.</p><p data-bid="b4089">Đó là lý do hàm <code>longest(x: &amp;str, y: &amp;str) -&gt; &amp;str</code> cần khai báo Lifetime.</p><h2 data-bid="b4090"><strong>10. Lifetime trong Method</strong></h2><p data-bid="b4091">Khi triển khai method cho Struct có Lifetime:</p><pre data-bid="b4092"><code>struct ImportantExcerpt&lt;'a&gt; {
+    part: &amp;'a str,
+}
+
+impl&lt;'a&gt; ImportantExcerpt&lt;'a&gt; {
+    fn get_part(&amp;self) -&gt; &amp;str {
+        self.part
+    }
+}
+</code></pre><p data-bid="b4093">Cần hiểu:</p><ul data-bid="b4094">
+<li><code>impl&lt;'a&gt;</code> khai báo Lifetime sử dụng trong phần triển khai.</li>
+<li><code>ImportantExcerpt&lt;'a&gt;</code> liên kết Struct với Lifetime đó.</li>
+<li><code>&amp;self</code> tham chiếu đến đối tượng hiện tại.</li>
+<li><code>-&gt; &amp;str</code> được suy luận có Lifetime gắn với <code>self</code>.</li>
+</ul><p data-bid="b4095">Không phải lúc nào cũng cần khai báo Lifetime cho từng method. Rust có thể tự suy luận theo các quy tắc Elision.</p><h2 data-bid="b4096"><strong>11. Static Lifetime – </strong><code>'static</code></h2><p data-bid="b4097">Rust có một Lifetime đặc biệt là <code>'static</code>.</p><p data-bid="b4098">Nó biểu thị Reference có thể tồn tại trong toàn bộ thời gian chạy của chương trình.</p><p data-bid="b4099">Ví dụ:</p><pre data-bid="b4100"><code>let s: &amp;'static str = "Hello Rust";
+</code></pre><p data-bid="b4101">String Literal có Lifetime <code>'static</code> vì nội dung của nó được lưu trực tiếp trong file thực thi của chương trình.</p><p data-bid="b4102"><strong>Lưu ý:</strong> Không nên tùy tiện thêm <code>'static</code> chỉ để sửa lỗi Lifetime. Nó không phải cách kéo dài vòng đời của dữ liệu thông thường.</p><p data-bid="b4103">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch10-03-lifetime-syntax.html?utm_source=chatgpt.com">Rust Book – Validating References with Lifetimes</a>.</p><h1 data-bid="b4104"><strong>Tổng kết toàn bộ chương 10</strong></h1><p data-bid="b4105">Đây là phần quan trọng nhất nên ghi nhớ sau khi học xong chương.</p><h2 data-bid="b4106"><strong>1. Phân biệt Generics, Traits và Lifetimes</strong></h2><table data-bid="b4107">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Giải quyết vấn đề gì?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generics</td>
+<td>Làm sao để code sử dụng được với nhiều kiểu dữ liệu?</td>
+</tr>
+<tr>
+<td>Traits</td>
+<td>Làm sao để các kiểu dữ liệu khác nhau có cùng hành vi?</td>
+</tr>
+<tr>
+<td>Lifetimes</td>
+<td>Làm sao đảm bảo Reference luôn hợp lệ?</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4108"><strong>2. Các cú pháp cần nhớ</strong></h2><table data-bid="b4109">
+<thead>
+<tr>
+<th>Cú pháp</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn example&lt;T&gt;()</code></td>
+<td>Hàm sử dụng Generic</td>
+</tr>
+<tr>
+<td><code>struct Point&lt;T&gt;</code></td>
+<td>Struct sử dụng Generic</td>
+</tr>
+<tr>
+<td><code>enum Option&lt;T&gt;</code></td>
+<td>Enum sử dụng Generic</td>
+</tr>
+<tr>
+<td><code>impl&lt;T&gt; Point&lt;T&gt;</code></td>
+<td>Triển khai method cho Generic Struct</td>
+</tr>
+<tr>
+<td><code>trait Summary</code></td>
+<td>Khai báo Trait</td>
+</tr>
+<tr>
+<td><code>impl Summary for User</code></td>
+<td>Triển khai Trait</td>
+</tr>
+<tr>
+<td><code>T: Display</code></td>
+<td>Giới hạn Generic bằng Trait</td>
+</tr>
+<tr>
+<td><code>impl Display</code></td>
+<td>Nhận kiểu triển khai Display</td>
+</tr>
+<tr>
+<td><code>T: Clone + Debug</code></td>
+<td>Yêu cầu nhiều Trait</td>
+</tr>
+<tr>
+<td><code>where</code></td>
+<td>Khai báo điều kiện Generic</td>
+</tr>
+<tr>
+<td><code>&lt;'a&gt;</code></td>
+<td>Khai báo Lifetime</td>
+</tr>
+<tr>
+<td><code>&amp;'a str</code></td>
+<td>Reference có Lifetime <code>'a</code></td>
+</tr>
+<tr>
+<td><code>&amp;'static str</code></td>
+<td>Reference có Lifetime <code>'static</code></td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4110"><strong>3. Ví dụ kết hợp cả 3 kiến thức</strong></h2><pre data-bid="b4111"><code>use std::fmt::Display;
+
+struct Article&lt;'a, T&gt; {
+    title: &amp;'a str,
+    content: T,
+}
+
+trait Summary {
+    fn summarize(&amp;self) -&gt; String;
+}
+
+impl&lt;'a, T: Display&gt; Summary for Article&lt;'a, T&gt; {
+    fn summarize(&amp;self) -&gt; String {
+        format!("{}: {}", self.title, self.content)
+    }
+}
+
+fn print_summary&lt;T: Summary&gt;(item: &amp;T) {
+    println!("{}", item.summarize());
+}
+</code></pre><p data-bid="b4112">Trong ví dụ này:</p><ul data-bid="b4113">
+<li><code>T</code>: Generic, cho phép <code>content</code> có nhiều kiểu dữ liệu.</li>
+<li><code>Summary</code>: Trait định nghĩa hành vi tóm tắt.</li>
+<li><code>T: Display</code>: Yêu cầu <code>content</code> có thể hiển thị.</li>
+<li><code>'a</code>: Lifetime của Reference <code>title</code>.</li>
+<li><code>impl Summary for Article</code>: Triển khai hành vi cho Struct.</li>
+<li><code>print_summary&lt;T: Summary&gt;</code>: Nhận bất kỳ kiểu nào triển khai <code>Summary</code>.</li>
+</ul><p data-bid="b4114">Đây là cách các tính năng của Rust kết hợp với nhau trong code thực tế.</p><h2 data-bid="b4115"><strong>4. Những kiến thức nên ưu tiên hiểu sâu</strong></h2><p data-bid="b4116"><strong>Generics</strong></p><p data-bid="b4117">Nền tảng</p><ul data-bid="b4118">
+<li>Hiểu <code>T</code>, <code>K</code>, <code>V</code>.</li>
+<li>Generic Function và Struct.</li>
+<li>Monomorphization.</li>
+</ul><p data-bid="b4119"><strong>Traits</strong></p><p data-bid="b4120">Rất quan trọng</p><ul data-bid="b4121">
+<li><code>trait</code> và <code>impl</code>.</li>
+<li>Trait Bound.</li>
+<li><code>impl Trait</code> và <code>where</code>.</li>
+<li>Default Implementation.</li>
+</ul><p data-bid="b4122"><strong>Lifetimes</strong></p><p data-bid="b4123">Cần hiểu sâu</p><ul data-bid="b4124">
+<li>Borrow Checker.</li>
+<li>Dangling Reference.</li>
+<li>Lifetime Annotation <code>'a</code>.</li>
+<li>Lifetime trong Function và Struct.</li>
+<li>Lifetime Elision.</li>
+</ul><p data-bid="b4125"><strong>Thông điệp quan trọng nhất của chương 10:</strong></p><p data-bid="b4126">Generics giúp tái sử dụng code, Traits giúp chia sẻ hành vi và Lifetimes giúp đảm bảo an toàn bộ nhớ khi sử dụng Reference.</p><p data-bid="b4127">Ba kiến thức này thường xuất hiện cùng nhau khi đọc các thư viện và code Rust thực tế.</p><h2 data-bid="b4128"><strong>Tài liệu gốc</strong></h2><ul data-bid="b4129">
+<li><a href="https://doc.rust-lang.org/stable/book/ch10-00-generics.html?utm_source=chatgpt.com">10.0 – Generic Types, Traits, and Lifetimes</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch10-01-syntax.html?utm_source=chatgpt.com">10.1 – Generic Data Types</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch10-02-traits.html?utm_source=chatgpt.com">10.2 – Traits</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch10-03-lifetime-syntax.html?utm_source=chatgpt.com">10.3 – Lifetimes</a></li>
+</ul>
+</main>
+<nav class="ch-nav"><a href="09-error-handling.html">← Chương 9: Xử lý lỗi</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

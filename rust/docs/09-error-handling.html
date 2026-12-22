@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 9 – Xử lý lỗi trong Rust (Error Handling) – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="08-collection.html">← Chương 8: Collection phổ biến</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="10-generics.html">Chương 10: Generic, Trait và Lifetime →</a></nav>
+<main data-chapter="c9">
+<h1 data-bid="b3552"><strong>Chương 9 – Xử lý lỗi trong Rust (Error Handling)</strong></h1><p data-bid="b3553">Chương này gồm 3 phần, tập trung vào cách Rust xử lý lỗi và quyết định khi nào nên dừng chương trình, khi nào nên cho phép chương trình tiếp tục.</p><p data-bid="b3554"><strong>Mục tiêu cần nắm:</strong></p><ul data-bid="b3555">
+<li><code>panic!</code>: Xử lý lỗi không thể phục hồi.</li>
+<li><code>Result&lt;T, E&gt;</code>: Xử lý lỗi có thể phục hồi.</li>
+<li>Cách lựa chọn giữa <code>panic!</code> và <code>Result</code>.</li>
+<li>Cách thiết kế hàm và kiểu dữ liệu để hạn chế lỗi.</li>
+</ul><h1 data-bid="b3556"><strong>9.1. Unrecoverable Errors with </strong><code>panic!</code></h1><p data-bid="b3557"><em>Lỗi không thể phục hồi</em></p><h2 data-bid="b3558"><strong>1. </strong><code>panic!</code><strong> là gì?</strong></h2><p data-bid="b3559">Khi chương trình gặp lỗi nghiêm trọng và không thể tiếp tục một cách an toàn, Rust sử dụng macro <code>panic!</code> để dừng chương trình.</p><p data-bid="b3560">Có hai cách xảy ra <code>panic!</code>:</p><ol data-bid="b3561">
+<li>Chủ động gọi macro <code>panic!</code>.</li>
+<li>Thực hiện thao tác không hợp lệ, ví dụ truy cập phần tử vượt quá giới hạn của mảng hoặc vector.</li>
+</ol><p data-bid="b3562">Ví dụ:</p><pre data-bid="b3563"><code>fn main() {
+    panic!("Something went wrong!");
+}
+</code></pre><p data-bid="b3564">Kết quả: chương trình dừng và hiển thị thông báo lỗi.</p><h2 data-bid="b3565"><strong>2. Điều gì xảy ra khi </strong><code>panic!</code><strong>?</strong></h2><p data-bid="b3566">Mặc định, khi xảy ra <code>panic!</code>, Rust thực hiện:</p><ol data-bid="b3567">
+<li>Hiển thị thông báo lỗi.</li>
+<li>Quay ngược lại các lời gọi hàm (stack unwinding).</li>
+<li>Dọn dẹp dữ liệu và tài nguyên của các hàm liên quan.</li>
+<li>Kết thúc chương trình.</li>
+</ol><p data-bid="b3568">Có hai cơ chế:</p><table data-bid="b3569">
+<thead>
+<tr>
+<th>Cơ chế</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unwinding</td>
+<td>Quay ngược stack và dọn dẹp dữ liệu trước khi dừng.</td>
+</tr>
+<tr>
+<td>Aborting</td>
+<td>Dừng chương trình ngay, không thực hiện quá trình dọn dẹp của Rust.</td>
+</tr>
+</tbody>
+</table><p data-bid="b3570">Nếu muốn sử dụng <code>abort</code> thay cho <code>unwinding</code>, cấu hình trong <code>Cargo.toml</code>:</p><pre data-bid="b3571"><code>[profile.release]
+panic = 'abort'
+</code></pre><p data-bid="b3572">Cách này có thể giúp giảm kích thước file thực thi.</p><h2 data-bid="b3573"><strong>3. Ví dụ: Truy cập phần tử không tồn tại</strong></h2><pre data-bid="b3574"><code>fn main() {
+    let v = vec![1, 2, 3];
+
+    v[99];
+}
+</code></pre><p data-bid="b3575">Vector chỉ có 3 phần tử, nhưng chương trình truy cập index <code>99</code>.</p><p data-bid="b3576">Rust sẽ phát sinh <code>panic!</code>:</p><pre data-bid="b3577"><code>index out of bounds: the len is 3 but the index is 99
+</code></pre><p data-bid="b3578"><strong>Tại sao Rust lại dừng chương trình?</strong></p><p data-bid="b3579">Vì không tồn tại phần tử tương ứng để trả về. Nếu tiếp tục truy cập vùng nhớ không hợp lệ, chương trình có thể gặp lỗi nghiêm trọng hoặc vấn đề bảo mật.</p><p data-bid="b3580">Rust chủ động dừng thay vì cho phép truy cập vùng nhớ không hợp lệ.</p><h2 data-bid="b3581"><strong>4. Debug lỗi bằng Backtrace</strong></h2><p data-bid="b3582">Khi xảy ra <code>panic!</code>, Rust cho phép xem Backtrace để xác định nguyên nhân.</p><p data-bid="b3583">Chạy chương trình:</p><pre data-bid="b3584"><code>RUST_BACKTRACE=1 cargo run
+</code></pre><p data-bid="b3585">Backtrace hiển thị danh sách các hàm đã được gọi trước khi xảy ra lỗi.</p><p data-bid="b3586">Cách đọc:</p><ul data-bid="b3587">
+<li>Bắt đầu từ đầu danh sách.</li>
+<li>Tìm vị trí đầu tiên thuộc code do mình viết.</li>
+<li>Kiểm tra vị trí đó để tìm nguyên nhân gây lỗi.</li>
+</ul><p data-bid="b3588"><strong>Lưu ý:</strong> Backtrace giúp tìm vị trí lỗi, nhưng vẫn cần kiểm tra dữ liệu và logic dẫn đến lỗi đó.</p><p data-bid="b3589"><strong>Kết luận 9.1:</strong> Dùng <code>panic!</code> khi chương trình rơi vào trạng thái không thể tiếp tục một cách an toàn. Rust cung cấp cơ chế này để tránh tiếp tục thực thi với dữ liệu hoặc trạng thái không hợp lệ.</p><h1 data-bid="b3590"><strong>9.2. Recoverable Errors with </strong><code>Result</code></h1><p data-bid="b3591"><em>Lỗi có thể phục hồi</em></p><h2 data-bid="b3592"><strong>1. </strong><code>Result</code><strong> là gì?</strong></h2><p data-bid="b3593">Không phải lỗi nào cũng nghiêm trọng đến mức phải dừng chương trình.</p><p data-bid="b3594">Ví dụ:</p><ul data-bid="b3595">
+<li>Mở file nhưng file không tồn tại.</li>
+<li>Không có quyền truy cập file.</li>
+<li>Đọc file thất bại.</li>
+</ul><p data-bid="b3596">Trong những trường hợp này, chương trình có thể xử lý lỗi và tiếp tục hoạt động.</p><p data-bid="b3597">Rust sử dụng enum <code>Result&lt;T, E&gt;</code>:</p><pre data-bid="b3598"><code>enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}
+</code></pre><p data-bid="b3599">Ý nghĩa:</p><table data-bid="b3600">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ok(T)</code></td>
+<td>Thực hiện thành công, chứa dữ liệu trả về.</td>
+</tr>
+<tr>
+<td><code>Err(E)</code></td>
+<td>Thực hiện thất bại, chứa thông tin lỗi.</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>Kiểu dữ liệu khi thành công.</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>Kiểu dữ liệu khi thất bại.</td>
+</tr>
+</tbody>
+</table><p data-bid="b3601">Ví dụ:</p><pre data-bid="b3602"><code>use std::fs::File;
+
+fn main() {
+    let result = File::open("hello.txt");
+}
+</code></pre><p data-bid="b3603"><code>File::open()</code> trả về <code>Result</code>:</p><ul data-bid="b3604">
+<li>Nếu mở file thành công: <code>Ok(file)</code>.</li>
+<li>Nếu mở thất bại: <code>Err(error)</code>.</li>
+</ul><h2 data-bid="b3605"><strong>2. Xử lý </strong><code>Result</code><strong> bằng </strong><code>match</code></h2><p data-bid="b3606">Ta có thể sử dụng <code>match</code> để xử lý hai trường hợp:</p><pre data-bid="b3607"><code>use std::fs::File;
+
+fn main() {
+    let result = File::open("hello.txt");
+
+    let file = match result {
+        Ok(file) =&gt; file,
+        Err(error) =&gt; panic!("Cannot open file: {error:?}"),
+    };
+}
+</code></pre><p data-bid="b3608">Giải thích:</p><ul data-bid="b3609">
+<li><code>Ok(file)</code>: Lấy file handle và tiếp tục chương trình.</li>
+<li><code>Err(error)</code>: Xảy ra lỗi và gọi <code>panic!</code>.</li>
+</ul><p data-bid="b3610">Ở ví dụ này, chúng ta vẫn dùng <code>panic!</code> khi gặp lỗi. Tuy nhiên, <code>Result</code> cho phép xử lý lỗi linh hoạt hơn.</p><h2 data-bid="b3611"><strong>3. Xử lý từng loại lỗi khác nhau</strong></h2><p data-bid="b3612">Không phải lỗi nào cũng cần xử lý giống nhau.</p><p data-bid="b3613">Ví dụ:</p><ul data-bid="b3614">
+<li>File không tồn tại: Tạo file mới.</li>
+<li>Không có quyền truy cập: Báo lỗi và dừng.</li>
+</ul><pre data-bid="b3615"><code>use std::fs::File;
+use std::io::ErrorKind;
+
+fn main() {
+    let file = match File::open("hello.txt") {
+        Ok(file) =&gt; file,
+
+        Err(error) =&gt; match error.kind() {
+            ErrorKind::NotFound =&gt; {
+                File::create("hello.txt")
+                    .unwrap_or_else(|error| {
+                        panic!("Cannot create file: {error:?}");
+                    })
+            }
+
+            _ =&gt; {
+                panic!("Cannot open file: {error:?}");
+            }
+        },
+    };
+}
+</code></pre><p data-bid="b3616">Điểm cần nhớ:</p><ul data-bid="b3617">
+<li><code>error.kind()</code> xác định loại lỗi.</li>
+<li><code>ErrorKind::NotFound</code> biểu thị file không tồn tại.</li>
+<li><code>File::create()</code> tạo file mới.</li>
+<li><code>unwrap_or_else()</code> cho phép chỉ định cách xử lý khi thất bại.</li>
+</ul><p data-bid="b3618">Như vậy, chương trình có thể phục hồi khi gặp một số loại lỗi thay vì dừng ngay lập tức.</p><h2 data-bid="b3619"><strong>4. Các phương thức </strong><code>unwrap()</code><strong> và </strong><code>expect()</code></h2><p data-bid="b3620">Rust cung cấp hai phương thức giúp xử lý <code>Result</code> nhanh hơn.</p><p data-bid="b3621"><code>unwrap()</code></p><ul data-bid="b3622">
+<li>Nếu là <code>Ok</code>: Lấy giá trị bên trong.</li>
+<li>Nếu là <code>Err</code>: Tự động gọi <code>panic!</code>.</li>
+</ul><pre data-bid="b3623"><code>let file = File::open("hello.txt").unwrap();
+</code></pre><p data-bid="b3624"><code>expect()</code></p><p data-bid="b3625">Hoạt động tương tự <code>unwrap()</code>, nhưng cho phép tự viết thông báo lỗi.</p><pre data-bid="b3626"><code>let file = File::open("hello.txt")
+    .expect("hello.txt must exist");
+</code></pre><p data-bid="b3627">Khi lỗi xảy ra, thông báo sẽ chứa nội dung đã truyền vào <code>expect()</code> cùng thông tin lỗi.</p><table data-bid="b3628">
+<thead>
+<tr>
+<th>Phương thức</th>
+<th>Thành công</th>
+<th>Thất bại</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unwrap()</code></td>
+<td>Trả về giá trị <code>Ok</code></td>
+<td><code>panic!</code></td>
+</tr>
+<tr>
+<td><code>expect()</code></td>
+<td>Trả về giá trị <code>Ok</code></td>
+<td><code>panic!</code> với thông báo tùy chỉnh</td>
+</tr>
+</tbody>
+</table><p data-bid="b3629"><strong>Lưu ý:</strong> Trong code thực tế, nên ưu tiên <code>expect()</code> hơn <code>unwrap()</code> khi có lý do rõ ràng để tin rằng thao tác sẽ thành công. Thông báo cụ thể giúp debug dễ hơn.</p><h2 data-bid="b3630"><strong>5. Propagating Errors – Chuyển lỗi cho hàm gọi</strong></h2><p data-bid="b3631">Thay vì xử lý lỗi ngay bên trong hàm, ta có thể trả lỗi về cho hàm gọi để nó tự quyết định cách xử lý.</p><p data-bid="b3632">Ví dụ: Hàm đọc username từ file.</p><pre data-bid="b3633"><code>use std::fs::File;
+use std::io::{self, Read};
+
+fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
+    let mut file = match File::open("hello.txt") {
+        Ok(file) =&gt; file,
+        Err(error) =&gt; return Err(error),
+    };
+
+    let mut username = String::new();
+
+    match file.read_to_string(&amp;mut username) {
+        Ok(_) =&gt; Ok(username),
+        Err(error) =&gt; Err(error),
+    }
+}
+</code></pre><p data-bid="b3634">Giải thích:</p><ul data-bid="b3635">
+<li>Nếu mở file thất bại: Trả <code>Err</code> về hàm gọi.</li>
+<li>Nếu đọc file thất bại: Trả <code>Err</code> về hàm gọi.</li>
+<li>Nếu thành công: Trả <code>Ok(username)</code>.</li>
+</ul><p data-bid="b3636">Điểm quan trọng: Hàm không tự quyết định phải làm gì khi có lỗi. Quyền quyết định thuộc về hàm gọi.</p><p data-bid="b3637">Ví dụ, hàm gọi có thể:</p><ul data-bid="b3638">
+<li>Gọi <code>panic!</code>.</li>
+<li>Sử dụng username mặc định.</li>
+<li>Lấy username từ nguồn dữ liệu khác.</li>
+</ul><p data-bid="b3639">Đây là kỹ thuật <strong>Error Propagation</strong> (lan truyền lỗi).</p><h2 data-bid="b3640"><strong>6. Toán tử </strong><code>?</code><strong> – Cách viết ngắn gọn hơn</strong></h2><p data-bid="b3641">Rust cung cấp toán tử <code>?</code> để thay thế nhiều đoạn <code>match</code> dùng cho việc chuyển lỗi lên hàm gọi.</p><p data-bid="b3642">Code phía trên có thể viết lại:</p><pre data-bid="b3643"><code>use std::fs::File;
+use std::io::{self, Read};
+
+fn read_username_from_file() -&gt; Result&lt;String, io::Error&gt; {
+    let mut file = File::open("hello.txt")?;
+
+    let mut username = String::new();
+
+    file.read_to_string(&amp;mut username)?;
+
+    Ok(username)
+}
+</code></pre><p data-bid="b3644">Cách hoạt động của <code>?</code>:</p><p data-bid="b3645"><strong>Khi gặp </strong><code>Result</code></p><p data-bid="b3646">Ok(value)</p><p data-bid="b3647">Lấy giá trị bên trong <code>Ok</code> và tiếp tục chạy.</p><p data-bid="b3648">Err(error)</p><p data-bid="b3649">Trả lỗi về hàm gọi ngay lập tức, không chạy các câu lệnh phía sau.</p><p data-bid="b3650">Có thể hiểu đơn giản:</p><pre data-bid="b3651"><code>let file = File::open("hello.txt")?;
+</code></pre><p data-bid="b3652">Tương đương với logic:</p><pre data-bid="b3653"><code>let file = match File::open("hello.txt") {
+    Ok(file) =&gt; file,
+    Err(error) =&gt; return Err(error),
+};
+</code></pre><p data-bid="b3654">Ngoài ra, <code>?</code> còn sử dụng trait <code>From</code> để chuyển đổi kiểu lỗi khi cần thiết.</p><p data-bid="b3655">Ví dụ: Hàm trả về một kiểu lỗi chung nhưng thao tác bên trong phát sinh nhiều kiểu lỗi khác nhau. Nếu có triển khai <code>From</code> phù hợp, <code>?</code> sẽ tự chuyển đổi lỗi.</p><h2 data-bid="b3656"><strong>7. Rút gọn code bằng cách kết hợp </strong><code>?</code></h2><p data-bid="b3657">Có thể kết hợp các lời gọi hàm:</p><pre data-bid="b3658"><code>fn read_username_from_file() -&gt; Result&lt;String, std::io::Error&gt; {
+    let mut username = String::new();
+
+    File::open("hello.txt")?
+        .read_to_string(&amp;mut username)?;
+
+    Ok(username)
+}
+</code></pre><p data-bid="b3659">Hoặc sử dụng hàm có sẵn của thư viện chuẩn:</p><pre data-bid="b3660"><code>fn read_username_from_file() -&gt; Result&lt;String, std::io::Error&gt; {
+    std::fs::read_to_string("hello.txt")
+}
+</code></pre><p data-bid="b3661">Cách cuối cùng ngắn gọn hơn vì <code>read_to_string()</code> đã thực hiện toàn bộ quá trình mở và đọc file.</p><h2 data-bid="b3662"><strong>8. Những điều kiện khi sử dụng </strong><code>?</code></h2><p data-bid="b3663">Toán tử <code>?</code> chỉ sử dụng được trong hàm có kiểu trả về tương thích với giá trị đang xử lý.</p><p data-bid="b3664">Ví dụ, đoạn code sau không hợp lệ:</p><pre data-bid="b3665"><code>fn main() {
+    let file = File::open("hello.txt")?;
+}
+</code></pre><p data-bid="b3666">Vì <code>main()</code> mặc định trả về <code>()</code> chứ không phải <code>Result</code>.</p><p data-bid="b3667">Có thể sửa:</p><pre data-bid="b3668"><code>use std::error::Error;
+use std::fs::File;
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let file = File::open("hello.txt")?;
+
+    Ok(())
+}
+</code></pre><p data-bid="b3669">Trong đó:</p><ul data-bid="b3670">
+<li><code>Box&lt;dyn Error&gt;</code> có thể chứa nhiều loại lỗi khác nhau.</li>
+<li><code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code> cho phép <code>main()</code> trả về lỗi.</li>
+<li><code>Ok(())</code> biểu thị chương trình kết thúc thành công.</li>
+</ul><p data-bid="b3671">Khi <code>main()</code> trả về <code>Ok(())</code>, chương trình có mã thoát <code>0</code>. Nếu trả về <code>Err</code>, chương trình có mã thoát khác <code>0</code>.</p><h2 data-bid="b3672"><strong>9. </strong><code>?</code><strong> cũng sử dụng được với </strong><code>Option</code></h2><p data-bid="b3673">Ngoài <code>Result</code>, toán tử <code>?</code> còn hoạt động với <code>Option</code>.</p><p data-bid="b3674">Ví dụ:</p><pre data-bid="b3675"><code>fn last_char_of_first_line(text: &amp;str) -&gt; Option&lt;char&gt; {
+    text.lines().next()?.chars().last()
+}
+</code></pre><p data-bid="b3676">Cách hoạt động:</p><ul data-bid="b3677">
+<li><code>Some(value)</code>: Lấy giá trị và tiếp tục.</li>
+<li><code>None</code>: Trả <code>None</code> khỏi hàm ngay lập tức.</li>
+</ul><p data-bid="b3678"><strong>Lưu ý quan trọng:</strong></p><table data-bid="b3679">
+<thead>
+<tr>
+<th>Giá trị</th>
+<th>Kiểu trả về của hàm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Result</code></td>
+<td>Phải tương thích với <code>Result</code></td>
+</tr>
+<tr>
+<td><code>Option</code></td>
+<td>Phải tương thích với <code>Option</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b3680">Không thể trực tiếp dùng <code>?</code> để chuyển <code>Result</code> thành <code>Option</code> hoặc ngược lại. Cần chuyển đổi tường minh bằng các phương thức như <code>ok()</code> hoặc <code>ok_or()</code>.</p><p data-bid="b3681"><strong>Kết luận 9.2:</strong></p><ul data-bid="b3682">
+<li><code>Result&lt;T, E&gt;</code> biểu diễn kết quả thành công hoặc thất bại.</li>
+<li><code>match</code> giúp xử lý từng loại lỗi.</li>
+<li><code>unwrap()</code> và <code>expect()</code> là cách nhanh để lấy giá trị nhưng sẽ <code>panic!</code> nếu gặp lỗi.</li>
+<li><code>?</code> giúp chuyển lỗi về hàm gọi một cách ngắn gọn.</li>
+<li>Nên để hàm gọi quyết định cách xử lý lỗi khi có thể.</li>
+</ul><h1 data-bid="b3683"><strong>9.3. To </strong><code>panic!</code><strong> or Not to </strong><code>panic!</code></h1><p data-bid="b3684"><em>Khi nào nên sử dụng <code>panic!</code>?</em></p><p data-bid="b3685">Đây là phần hướng dẫn cách lựa chọn giữa <code>panic!</code> và <code>Result</code> khi thiết kế chương trình.</p><h2 data-bid="b3686"><strong>1. Nguyên tắc lựa chọn</strong></h2><p data-bid="b3687">Khi xảy ra <code>panic!</code>, chương trình không thể tiếp tục xử lý theo luồng thông thường.</p><p data-bid="b3688">Ngược lại, khi trả về <code>Result</code>, hàm gọi có thể tự quyết định cách xử lý lỗi.</p><p data-bid="b3689"><strong>Nguyên tắc mặc định:</strong></p><blockquote data-bid="b3690">
+<p>Khi viết một hàm có khả năng thất bại, nên ưu tiên trả về <code>Result</code> thay vì gọi <code>panic!</code>.</p>
+</blockquote><p data-bid="b3691">Vì <code>Result</code> mang lại sự linh hoạt cho code sử dụng hàm đó.</p><h2 data-bid="b3692"><strong>2. Khi nào có thể sử dụng </strong><code>panic!</code><strong>?</strong></h2><p data-bid="b3693">Có một số trường hợp sử dụng <code>panic!</code> là hợp lý.</p><h3 data-bid="b3694"><strong>Trường hợp 1: Code ví dụ, prototype và test</strong></h3><ul data-bid="b3695">
+<li><strong>Code ví dụ:</strong> Không cần viết quá nhiều xử lý lỗi làm mất trọng tâm minh họa.</li>
+<li><strong>Prototype:</strong> Chưa cần quyết định cách xử lý lỗi cuối cùng.</li>
+<li><strong>Test:</strong> Khi một thao tác thất bại, muốn toàn bộ test thất bại.</li>
+</ul><p data-bid="b3696">Trong các trường hợp này, có thể dùng <code>unwrap()</code> hoặc <code>expect()</code>.</p><h3 data-bid="b3697"><strong>Trường hợp 2: Khi lập trình viên biết chắc thao tác sẽ thành công</strong></h3><p data-bid="b3698">Ví dụ:</p><pre data-bid="b3699"><code>fn main() {
+    use std::net::IpAddr;
+
+    let home: IpAddr = "127.0.0.1"
+        .parse()
+        .expect("Hardcoded IP address should be valid");
+}
+</code></pre><p data-bid="b3700">Ở đây, chuỗi IP được viết cố định trong code và chắc chắn hợp lệ.</p><p data-bid="b3701">Vì vậy, dùng <code>expect()</code> là hợp lý.</p><p data-bid="b3702">Tuy nhiên, nếu IP được nhập từ người dùng thì phải xử lý <code>Result</code> cẩn thận vì dữ liệu có thể không hợp lệ.</p><h2 data-bid="b3703"><strong>3. Khi nào nên sử dụng </strong><code>panic!</code><strong>?</strong></h2><p data-bid="b3704">Rust khuyến nghị sử dụng <code>panic!</code> khi chương trình có nguy cơ rơi vào trạng thái không hợp lệ (Bad State).</p><p data-bid="b3705">Một trạng thái được xem là không hợp lệ khi các giả định, cam kết hoặc điều kiện bất biến (Invariant) của chương trình bị phá vỡ.</p><p data-bid="b3706">Ví dụ:</p><ul data-bid="b3707">
+<li>Nhận dữ liệu không hợp lệ.</li>
+<li>Nhận các giá trị mâu thuẫn nhau.</li>
+<li>Thiếu dữ liệu bắt buộc.</li>
+</ul><p data-bid="b3708">Đặc biệt, nên cân nhắc <code>panic!</code> khi có các điều kiện sau:</p><ol data-bid="b3709">
+<li>Lỗi xảy ra bất ngờ, không phải tình huống thường xuyên.</li>
+<li>Code phía sau phụ thuộc vào việc trạng thái hiện tại phải hợp lệ.</li>
+<li>Không có cách biểu diễn hoặc kiểm soát trạng thái lỗi phù hợp bằng hệ thống kiểu dữ liệu.</li>
+</ol><h3 data-bid="b3710"><strong>Ví dụ: Vi phạm điều kiện của hàm</strong></h3><p data-bid="b3711">Giả sử một hàm yêu cầu giá trị đầu vào phải nằm trong khoảng 1–100.</p><p data-bid="b3712">Nếu nhận giá trị ngoài phạm vi, chương trình có thể gọi <code>panic!</code> để báo rằng bên gọi đã vi phạm điều kiện của hàm.</p><p data-bid="b3713">Tuy nhiên, nếu dữ liệu không hợp lệ là tình huống có thể xảy ra bình thường, chẳng hạn người dùng nhập sai, nên trả về <code>Result</code> để bên gọi xử lý.</p><h3 data-bid="b3714"><strong>Lỗi có thể ảnh hưởng đến bảo mật</strong></h3><p data-bid="b3715">Nếu tiếp tục xử lý dữ liệu không hợp lệ có thể gây ra vấn đề bảo mật hoặc hành vi nguy hiểm, cần kiểm tra và ngăn chương trình tiếp tục trong trạng thái đó.</p><p data-bid="b3716">Đây cũng là lý do Rust gọi <code>panic!</code> khi truy cập index vượt quá giới hạn của vector.</p><h2 data-bid="b3717"><strong>4. Sử dụng hệ thống kiểu dữ liệu để hạn chế lỗi</strong></h2><p data-bid="b3718">Thay vì kiểm tra dữ liệu lặp đi lặp lại trong mọi hàm, Rust khuyến khích sử dụng Type System để đảm bảo dữ liệu hợp lệ ngay từ đầu.</p><p data-bid="b3719">Ví dụ:</p><ul data-bid="b3720">
+<li>Dùng <code>String</code> thay vì <code>Option&lt;String&gt;</code> khi giá trị bắt buộc phải tồn tại.</li>
+<li>Dùng <code>u32</code> thay vì <code>i32</code> khi giá trị không được âm.</li>
+</ul><p data-bid="b3721">Nhờ vậy, compiler có thể phát hiện một số lỗi ngay khi biên dịch, thay vì phải kiểm tra lúc chương trình chạy.</p><h2 data-bid="b3722"><strong>5. Custom Types for Validation – Tạo kiểu dữ liệu riêng để kiểm tra</strong></h2><p data-bid="b3723">Đây là cách quan trọng để đảm bảo dữ liệu luôn hợp lệ.</p><p data-bid="b3724">Ví dụ: Một trò chơi yêu cầu người dùng nhập số từ 1 đến 100.</p><p data-bid="b3725">Thay vì kiểm tra phạm vi ở mọi nơi, ta tạo một kiểu dữ liệu riêng tên <code>Guess</code>.</p><pre data-bid="b3726"><code>pub struct Guess {
+    value: i32,
+}
+
+impl Guess {
+    pub fn new(value: i32) -&gt; Guess {
+        if value &lt; 1 || value &gt; 100 {
+            panic!("Guess value must be between 1 and 100");
+        }
+
+        Guess { value }
+    }
+
+    pub fn value(&amp;self) -&gt; i32 {
+        self.value
+    }
+}
+</code></pre><p data-bid="b3727">Giải thích:</p><ul data-bid="b3728">
+<li><code>Guess</code> là kiểu dữ liệu riêng.</li>
+<li><code>value</code> lưu giá trị số.</li>
+<li><code>new()</code> kiểm tra giá trị trước khi tạo đối tượng.</li>
+<li>Nếu giá trị ngoài khoảng 1–100, gọi <code>panic!</code>.</li>
+<li><code>value()</code> cho phép lấy giá trị đã được kiểm tra.</li>
+</ul><p data-bid="b3729"><strong>Tại sao </strong><code>value</code><strong> phải là private?</strong></p><p data-bid="b3730">Nếu cho phép bên ngoài truy cập và sửa trực tiếp <code>value</code>, người dùng có thể tạo ra một <code>Guess</code> không hợp lệ.</p><p data-bid="b3731">Bằng cách giữ <code>value</code> private, bên ngoài bắt buộc phải sử dụng <code>Guess::new()</code> để tạo đối tượng.</p><p data-bid="b3732">Nhờ vậy, mọi đối tượng <code>Guess</code> được tạo thành công đều đảm bảo giá trị nằm trong khoảng 1–100.</p><p data-bid="b3733">Các hàm sử dụng <code>Guess</code> không cần kiểm tra lại điều kiện này.</p><h2 data-bid="b3734"><strong>6. Tổng kết chương 9.3</strong></h2><ul data-bid="b3735">
+<li>Ưu tiên <code>Result</code> khi lỗi có thể xảy ra trong hoạt động bình thường.</li>
+<li>Dùng <code>panic!</code> khi chương trình vi phạm điều kiện quan trọng và không thể tiếp tục an toàn.</li>
+<li>Có thể dùng <code>unwrap()</code> hoặc <code>expect()</code> trong test, prototype hoặc khi chắc chắn thao tác sẽ thành công.</li>
+<li>Tận dụng Type System và Custom Types để đảm bảo dữ liệu hợp lệ ngay từ đầu.</li>
+<li>Tài liệu API cần mô tả những trường hợp hàm có thể <code>panic!</code>.</li>
+</ul><h1 data-bid="b3736"><strong>Tổng kết toàn bộ chương 9</strong></h1><p data-bid="b3737">Đây là những kiến thức quan trọng nhất cần nhớ:</p><h2 data-bid="b3738"><strong>1. So sánh </strong><code>panic!</code><strong> và </strong><code>Result</code></h2><table data-bid="b3739">
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th><code>panic!</code></th>
+<th><code>Result</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mục đích</td>
+<td>Báo lỗi nghiêm trọng</td>
+<td>Biểu diễn thành công/thất bại</td>
+</tr>
+<tr>
+<td>Khi lỗi</td>
+<td>Dừng luồng thực thi thông thường</td>
+<td>Trả lỗi cho bên gọi</td>
+</tr>
+<tr>
+<td>Phục hồi</td>
+<td>Không phục hồi trực tiếp</td>
+<td>Có thể phục hồi</td>
+</tr>
+<tr>
+<td>Cách sử dụng</td>
+<td><code>panic!("error")</code></td>
+<td><code>Result&lt;T, E&gt;</code></td>
+</tr>
+<tr>
+<td>Trường hợp phù hợp</td>
+<td>Trạng thái không an toàn</td>
+<td>Lỗi có thể dự kiến và xử lý</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3740"><strong>2. Các cú pháp cần thuộc</strong></h2><table data-bid="b3741">
+<thead>
+<tr>
+<th>Cú pháp</th>
+<th>Công dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>panic!()</code></td>
+<td>Dừng chương trình do lỗi nghiêm trọng</td>
+</tr>
+<tr>
+<td><code>Result&lt;T, E&gt;</code></td>
+<td>Biểu diễn kết quả thành công hoặc thất bại</td>
+</tr>
+<tr>
+<td><code>Ok(value)</code></td>
+<td>Trường hợp thành công</td>
+</tr>
+<tr>
+<td><code>Err(error)</code></td>
+<td>Trường hợp thất bại</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>Xử lý từng trường hợp</td>
+</tr>
+<tr>
+<td><code>unwrap()</code></td>
+<td>Lấy giá trị hoặc <code>panic!</code></td>
+</tr>
+<tr>
+<td><code>expect()</code></td>
+<td>Giống <code>unwrap()</code> nhưng có thông báo riêng</td>
+</tr>
+<tr>
+<td><code>unwrap_or_else()</code></td>
+<td>Tự định nghĩa cách xử lý khi lỗi</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Lấy giá trị thành công hoặc chuyển lỗi về hàm gọi</td>
+</tr>
+<tr>
+<td><code>RUST_BACKTRACE=1</code></td>
+<td>Hiển thị Backtrace khi <code>panic!</code></td>
+</tr>
+</tbody>
+</table><h2 data-bid="b3742"><strong>3. Sơ đồ tư duy xử lý lỗi</strong></h2><p data-bid="b3743"><strong>Một thao tác có thể xảy ra lỗi</strong></p><p data-bid="b3744"><strong>Lỗi có thể phục hồi hoặc là tình huống dự kiến?</strong></p><p data-bid="b3745">Có</p><p data-bid="b3746"><code>Result&lt;T, E&gt;</code></p><p data-bid="b3747">Xử lý bằng match hoặc ?</p><p data-bid="b3748">Không</p><p data-bid="b3749"><code>panic!</code></p><p data-bid="b3750">Dừng khi trạng thái không an toàn</p><p data-bid="b3751"><strong>Điều quan trọng nhất cần hiểu:</strong></p><p data-bid="b3752">Rust không chỉ cung cấp cách thông báo lỗi mà còn khuyến khích thiết kế chương trình sao cho lỗi được xử lý rõ ràng, dữ liệu hợp lệ và các hàm có trách nhiệm phù hợp.</p><p data-bid="b3753">Tài liệu gốc:</p><ul data-bid="b3754">
+<li><a href="https://doc.rust-lang.org/stable/book/ch09-01-unrecoverable-errors-with-panic.html?utm_source=chatgpt.com">9.1 – Unrecoverable Errors with panic!</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch09-02-recoverable-errors-with-result.html?utm_source=chatgpt.com">9.2 – Recoverable Errors with Result</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch09-03-to-panic-or-not-to-panic.html?utm_source=chatgpt.com">9.3 – To panic! or Not to panic!</a></li>
+</ul>
+</main>
+<nav class="ch-nav"><a href="08-collection.html">← Chương 8: Collection phổ biến</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="10-generics.html">Chương 10: Generic, Trait và Lifetime →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>
