@@ -254,5 +254,211 @@
     "end": 66,
     "quote": "Hoạt động tương tự unwrap(), nhưng cho phép tự viết thông báo lỗi.",
     "ts": 1797950852594
+  },
+  {
+    "id": "hmy04fnjcp0xs",
+    "bid": "b3644",
+    "start": 0,
+    "end": 21,
+    "quote": "Cách hoạt động của ?:\nKhi gặp Result\nOk(value)\nLấy giá trị bên trong Ok và tiếp tục chạy.\nErr(error)\nTrả lỗi về hàm gọi ngay lập tức, không chạy các câu lệnh phía sau.",
+    "ts": 1798029658344,
+    "parts": [
+      {
+        "start": 0,
+        "end": 21,
+        "quote": "Cách hoạt động của ?:",
+        "bid": "b3644"
+      },
+      {
+        "start": 0,
+        "end": 14,
+        "quote": "Khi gặp Result",
+        "bid": "b3645"
+      },
+      {
+        "start": 0,
+        "end": 9,
+        "quote": "Ok(value)",
+        "bid": "b3646"
+      },
+      {
+        "start": 0,
+        "end": 42,
+        "quote": "Lấy giá trị bên trong Ok và tiếp tục chạy.",
+        "bid": "b3647"
+      },
+      {
+        "start": 0,
+        "end": 10,
+        "quote": "Err(error)",
+        "bid": "b3648"
+      },
+      {
+        "start": 0,
+        "end": 66,
+        "quote": "Trả lỗi về hàm gọi ngay lập tức, không chạy các câu lệnh phía sau.",
+        "bid": "b3649"
+      }
+    ]
+  },
+  {
+    "id": "hmy04rz5vm34s",
+    "bid": "b3738",
+    "start": 0,
+    "end": 27,
+    "quote": "1. So sánh panic! và Result",
+    "ts": 1798030233283
+  },
+  {
+    "id": "hmy057w6s3ga4",
+    "bid": "b3758",
+    "start": 1,
+    "end": 205,
+    "quote": "Generics: Viết code dùng được với nhiều kiểu dữ liệu.\nTraits: Định nghĩa hành vi chung mà nhiều kiểu dữ liệu có thể triển khai.\nLifetimes: Đảm bảo reference không tồn tại lâu hơn dữ liệu mà nó tham chiếu.",
+    "ts": 1798030975924
+  },
+  {
+    "id": "hmy058izqaemt",
+    "bid": "b3768",
+    "start": 0,
+    "end": 89,
+    "quote": "Generics giải quyết vấn đề này bằng cách thay kiểu dữ liệu cụ thể bằng một kiểu đại diện.",
+    "ts": 1798031005478
+  },
+  {
+    "id": "hmy05c55mvzxb",
+    "bid": "b3778",
+    "start": 0,
+    "end": 53,
+    "quote": "Generics cũng được sử dụng trong thư viện chuẩn Rust:\nKiểu dữ liệu\nÝ nghĩa\n\n\n\n\nOption<T>\nCó hoặc không có giá trị kiểu T\n\n\nVec<T>\nDanh sách các phần tử kiểu T\n\n\nHashMap<K, V>\nCặp key và value với kiểu tổng quát\n\n\nResult<T, E>\nKết quả thành công kiểu T hoặc lỗi kiểu E",
+    "ts": 1798031174170,
+    "parts": [
+      {
+        "start": 0,
+        "end": 53,
+        "quote": "Generics cũng được sử dụng trong thư viện chuẩn Rust:",
+        "bid": "b3778"
+      },
+      {
+        "start": 3,
+        "end": 216,
+        "quote": "Kiểu dữ liệu\nÝ nghĩa\n\n\n\n\nOption<T>\nCó hoặc không có giá trị kiểu T\n\n\nVec<T>\nDanh sách các phần tử kiểu T\n\n\nHashMap<K, V>\nCặp key và value với kiểu tổng quát\n\n\nResult<T, E>\nKết quả thành công kiểu T hoặc lỗi kiểu E",
+        "bid": "b3779"
+      }
+    ]
+  },
+  {
+    "id": "hmy05fnwan5ty",
+    "bid": "b3782",
+    "start": 0,
+    "end": 105,
+    "quote": "Cần nhớ: Generics không có nghĩa là bỏ qua kiểu dữ liệu. Compiler vẫn kiểm tra kiểu thực tế được sử dụng.",
+    "ts": 1798031338426
+  },
+  {
+    "id": "hmy05rw73zivh",
+    "bid": "b3799",
+    "start": 0,
+    "end": 72,
+    "quote": "Có thể sử dụng Generics để tạo Struct chứa nhiều kiểu dữ liệu khác nhau.",
+    "ts": 1798031909055
+  },
+  {
+    "id": "hmy06wncj1ym1",
+    "bid": "b3861",
+    "start": 0,
+    "end": 14,
+    "quote": "Kết luận 10.1:\nGenerics dùng được trong Function, Struct, Enum và Method.\nCó thể khai báo một hoặc nhiều kiểu tổng quát.\nCó thể giới hạn method chỉ dành cho một kiểu cụ thể.\nRust sử dụng Monomorphization để tối ưu hiệu năng khi biên dịch.",
+    "ts": 1798033810483,
+    "parts": [
+      {
+        "start": 0,
+        "end": 14,
+        "quote": "Kết luận 10.1:",
+        "bid": "b3861"
+      },
+      {
+        "start": 1,
+        "end": 224,
+        "quote": "Generics dùng được trong Function, Struct, Enum và Method.\nCó thể khai báo một hoặc nhiều kiểu tổng quát.\nCó thể giới hạn method chỉ dành cho một kiểu cụ thể.\nRust sử dụng Monomorphization để tối ưu hiệu năng khi biên dịch.",
+        "bid": "b3862"
+      }
+    ]
+  },
+  {
+    "id": "hmy06zivgxi8s",
+    "bid": "b3865",
+    "start": 0,
+    "end": 15,
+    "quote": "1. Trait là gì?\nTrait dùng để định nghĩa những hành vi (Behavior) mà một kiểu dữ liệu cần có.\nCó thể hiểu Trait tương tự Interface trong một số ngôn ngữ như Java hoặc TypeScript.",
+    "ts": 1798033944652,
+    "parts": [
+      {
+        "start": 0,
+        "end": 15,
+        "quote": "1. Trait là gì?",
+        "bid": "b3865"
+      },
+      {
+        "start": 0,
+        "end": 77,
+        "quote": "Trait dùng để định nghĩa những hành vi (Behavior) mà một kiểu dữ liệu cần có.",
+        "bid": "b3866"
+      },
+      {
+        "start": 0,
+        "end": 84,
+        "quote": "Có thể hiểu Trait tương tự Interface trong một số ngôn ngữ như Java hoặc TypeScript.",
+        "bid": "b3867"
+      }
+    ]
+  },
+  {
+    "id": "hmy074gw3kwo8",
+    "bid": "b3877",
+    "start": 0,
+    "end": 73,
+    "quote": "Ở đây, Trait chỉ định nghĩa chữ ký của method, chưa có phần xử lý cụ thể.",
+    "ts": 1798034175364
+  },
+  {
+    "id": "hmy07g4cw8whx",
+    "bid": "b3894",
+    "start": 0,
+    "end": 82,
+    "quote": "Trait giúp chúng ta sử dụng các kiểu dữ liệu khác nhau thông qua cùng một hành vi.",
+    "ts": 1798034718992
+  },
+  {
+    "id": "hmy07qa59rqql",
+    "bid": "b3897",
+    "start": 0,
+    "end": 97,
+    "quote": "Chỉ được triển khai Trait cho một kiểu dữ liệu khi ít nhất một trong hai thuộc về crate hiện tại:",
+    "ts": 1798035193053
+  },
+  {
+    "id": "hmy083g19xi5i",
+    "bid": "b3940",
+    "start": 0,
+    "end": 24,
+    "quote": "7. Multiple Trait Bounds",
+    "ts": 1798035807213
+  },
+  {
+    "id": "hmy083ij7msu2",
+    "bid": "b3929",
+    "start": 0,
+    "end": 11,
+    "quote": "Trait Bound",
+    "ts": 1798035810451
+  },
+  {
+    "id": "hmy083jmteoax",
+    "bid": "b3930",
+    "start": 0,
+    "end": 45,
+    "quote": "Có thể viết tương đương bằng cú pháp Generic:",
+    "ts": 1798035811877
   }
 ]
