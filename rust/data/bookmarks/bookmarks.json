@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": "mmy4eyfp0zs6o",
+    "bid": "b4426",
+    "label": "1. Quy trình TDD",
+    "ts": 1798289195508
+  },
+  {
+    "id": "mmy4f9wt3mv6j",
+    "bid": "b4523",
+    "label": "1. Phân biệt stdout và stderr",
+    "ts": 1798289730903
+  },
+  {
+    "id": "mmy4fhslnicu0",
+    "bid": "b4536",
+    "label": "3. Sử dụng eprintln!() để ghi lỗi",
+    "ts": 1798290098699
+  },
+  {
+    "id": "mmy4g7drr55al",
+    "bid": "b4584",
+    "label": "Chương 13 – Các tính năng Functional Programming",
+    "ts": 1798291292535
+  },
+  {
+    "id": "mmy4gqaud2k4a",
+    "bid": "b4629",
+    "label": "1.5. Ba trait của Closure: Fn, FnMut, FnOnce",
+    "ts": 1798292175205
+  },
+  {
+    "id": "mmy4h4xx3o2bk",
+    "bid": "b4665",
+    "label": "2.3. Phân biệt iter(), into_iter(), iter_mut()",
+    "ts": 1798292858295
+  },
+  {
+    "id": "mmy4h5ob2qhj9",
+    "bid": "b4671",
+    "label": "2.4. Consuming adaptors – Phương thức tiêu thụ Iterator",
+    "ts": 1798292892494
+  },
+  {
+    "id": "mmy4h8asqqh2b",
+    "bid": "b4680",
+    "label": "2.5. Iterator adaptors – Phương thức tạo Iterator mới",
+    "ts": 1798293014954
+  },
+  {
+    "id": "mmy5f2hd0loq8",
+    "bid": "b4838",
+    "label": "14.2.2. Tạo Public API thuận tiện bằng pub use",
+    "ts": 1798349850468
+  }
+]

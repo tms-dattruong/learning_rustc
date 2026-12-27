@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 11: Kiểm thử tự động – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="10-generics.html">← Chương 10: Generic, Trait và Lifetime</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="12-io-project.html">Chương 12: Dự án dòng lệnh I/O →</a></nav>
+<main data-chapter="c11">
+<h1 data-bid="b4130"><strong>Rust – Chương 11: Kiểm thử tự động (Writing Automated Tests)</strong></h1><p data-bid="b4131"><strong>Bản rút gọn:</strong> Giữ lại khoảng 80–90% kiến thức quan trọng, lược bỏ các đoạn giải thích lặp lại và ví dụ phụ. Vẫn giữ các khái niệm, cú pháp, code mẫu và những điểm cần hiểu khi sử dụng Rust thực tế.</p><h1 data-bid="b4132"><strong>11.00 – Giới thiệu về kiểm thử tự động</strong></h1><p data-bid="b4133"><a href="https://doc.rust-lang.org/stable/book/ch11-00-testing.html?utm_source=chatgpt.com">Nguyên tác</a></p><p data-bid="b4134">Kiểm thử (Testing) giúp xác nhận chương trình hoạt động đúng như mong đợi.</p><p data-bid="b4135">Rust có hệ thống kiểu (Type System) và cơ chế Ownership giúp ngăn chặn nhiều lỗi, nhưng không thể đảm bảo logic chương trình luôn chính xác.</p><p data-bid="b4136">Ví dụ, hàm <code>add_two()</code> có thể biên dịch thành công nhưng lại trả về <code>a + 10</code> thay vì <code>a + 2</code>. Đây là lỗi logic mà trình biên dịch không thể phát hiện.</p><p data-bid="b4137">Vì vậy, chúng ta cần viết test để xác nhận hành vi thực tế.</p><p data-bid="b4138"><strong>Mục tiêu của kiểm thử:</strong></p><ul data-bid="b4139">
+<li>Xác nhận kết quả của hàm đúng như mong đợi.</li>
+<li>Phát hiện lỗi khi thay đổi code.</li>
+<li>Đảm bảo các chức năng không bị ảnh hưởng ngoài ý muốn.</li>
+<li>Kiểm tra cả trường hợp thành công và thất bại.</li>
+</ul><h1 data-bid="b4140"><strong>11.01 – Cách viết các bài kiểm thử (How to Write Tests)</strong></h1><p data-bid="b4141"><a href="https://doc.rust-lang.org/stable/book/ch11-01-writing-tests.html?utm_source=chatgpt.com">Nguyên tác</a></p><h2 data-bid="b4142"><strong>1. Cấu trúc của một bài kiểm thử</strong></h2><p data-bid="b4143">Một test thường gồm ba bước:</p><ol data-bid="b4144">
+<li><strong>Setup:</strong> Chuẩn bị dữ liệu.</li>
+<li><strong>Execute:</strong> Thực thi chức năng cần kiểm thử.</li>
+<li><strong>Assert:</strong> So sánh kết quả thực tế với kết quả mong đợi.</li>
+</ol><p data-bid="b4145">Rust cung cấp các thành phần chính:</p><table data-bid="b4146">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#[test]</code></td>
+<td>Đánh dấu một hàm là test</td>
+</tr>
+<tr>
+<td><code>assert!</code></td>
+<td>Kiểm tra điều kiện đúng</td>
+</tr>
+<tr>
+<td><code>assert_eq!</code></td>
+<td>Kiểm tra hai giá trị bằng nhau</td>
+</tr>
+<tr>
+<td><code>assert_ne!</code></td>
+<td>Kiểm tra hai giá trị khác nhau</td>
+</tr>
+<tr>
+<td><code>#[should_panic]</code></td>
+<td>Kiểm tra trường hợp phải panic</td>
+</tr>
+<tr>
+<td><code>#[cfg(test)]</code></td>
+<td>Chỉ biên dịch module test khi chạy kiểm thử</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4147"><strong>2. Tạo test function</strong></h2><p data-bid="b4148">Khi tạo Library Crate bằng Cargo:</p><pre data-bid="b4149"><code class="language-bash">cargo new adder --lib
+</code></pre><p data-bid="b4150">Cargo tạo sẵn cấu trúc test trong <code>src/lib.rs</code>.</p><pre data-bid="b4151"><code class="language-rust">pub fn add(left: u64, right: u64) -&gt; u64 {
+    left + right
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        let result = add(2, 2);
+        assert_eq!(result, 4);
+    }
+}
+</code></pre><p data-bid="b4152">Giải thích:</p><ul data-bid="b4153">
+<li><code>#[cfg(test)]</code>: Chỉ biên dịch module khi chạy test.</li>
+<li><code>mod tests</code>: Module chứa các bài kiểm thử.</li>
+<li><code>use super::*</code>: Import các thành phần từ module cha.</li>
+<li><code>#[test]</code>: Đánh dấu hàm là một test.</li>
+<li><code>assert_eq!(result, 4)</code>: Xác nhận kết quả bằng <code>4</code>.</li>
+</ul><p data-bid="b4154">Chạy test:</p><pre data-bid="b4155"><code class="language-bash">cargo test
+</code></pre><p data-bid="b4156">Kết quả:</p><pre data-bid="b4157"><code class="language-plaintext">running 1 test
+test tests::it_works ... ok
+
+test result: ok. 1 passed; 0 failed
+</code></pre><h2 data-bid="b4158"><strong>3. Kiểm tra điều kiện với </strong><code>assert!</code></h2><p data-bid="b4159"><code>assert!</code> xác nhận một biểu thức trả về <code>true</code>.</p><p data-bid="b4160">Nếu kết quả là <code>false</code>, test sẽ panic và thất bại.</p><p data-bid="b4161">Ví dụ:</p><pre data-bid="b4162"><code class="language-rust">struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn can_hold(&amp;self, other: &amp;Rectangle) -&gt; bool {
+        self.width &gt; other.width
+            &amp;&amp; self.height &gt; other.height
+    }
+}
+</code></pre><p data-bid="b4163">Test:</p><pre data-bid="b4164"><code class="language-rust">#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn larger_can_hold_smaller() {
+        let larger = Rectangle {
+            width: 8,
+            height: 7,
+        };
+
+        let smaller = Rectangle {
+            width: 5,
+            height: 1,
+        };
+
+        assert!(larger.can_hold(&amp;smaller));
+        assert!(!smaller.can_hold(&amp;larger));
+    }
+}
+</code></pre><p data-bid="b4165">Lưu ý:</p><ul data-bid="b4166">
+<li><code>assert!(condition)</code>: Thành công khi condition là <code>true</code>.</li>
+<li><code>assert!(!condition)</code>: Thành công khi condition là <code>false</code>.</li>
+</ul><h2 data-bid="b4167"><strong>4. So sánh bằng </strong><code>assert_eq!</code><strong> và </strong><code>assert_ne!</code></h2><p data-bid="b4168">Hai macro này dùng để so sánh giá trị.</p><pre data-bid="b4169"><code class="language-rust">assert_eq!(result, 4);
+assert_ne!(result, 5);
+</code></pre><table data-bid="b4170">
+<thead>
+<tr>
+<th>Macro</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assert_eq!(a, b)</code></td>
+<td>Xác nhận <code>a == b</code></td>
+</tr>
+<tr>
+<td><code>assert_ne!(a, b)</code></td>
+<td>Xác nhận <code>a != b</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b4171">Ưu điểm: Khi test thất bại, Rust hiển thị giá trị thực tế và giá trị mong đợi, giúp debug dễ dàng hơn.</p><p data-bid="b4172">Các kiểu dữ liệu được sử dụng phải hỗ trợ <code>PartialEq</code> và <code>Debug</code>.</p><h2 data-bid="b4173"><strong>5. Thêm thông báo lỗi tùy chỉnh</strong></h2><p data-bid="b4174">Các macro <code>assert!</code>, <code>assert_eq!</code>, <code>assert_ne!</code> hỗ trợ thêm thông báo lỗi.</p><pre data-bid="b4175"><code class="language-rust">pub fn greeting(name: &amp;str) -&gt; String {
+    format!("Hello, {name}!")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greeting_contains_name() {
+        let result = greeting("Carol");
+
+        assert!(
+            result.contains("Carol"),
+            "Greeting did not contain name: {result}"
+        );
+    }
+}
+</code></pre><p data-bid="b4176">Nếu điều kiện sai, thông báo tùy chỉnh sẽ được hiển thị.</p><p data-bid="b4177">Điều này giúp xác định nguyên nhân lỗi dễ dàng hơn.</p><h2 data-bid="b4178"><strong>6. Kiểm thử trường hợp </strong><code>panic</code><strong> với </strong><code>#[should_panic]</code></h2><p data-bid="b4179">Sử dụng khi muốn xác nhận một hàm phải panic với dữ liệu không hợp lệ.</p><p data-bid="b4180">Ví dụ:</p><pre data-bid="b4181"><code class="language-rust">pub struct Guess {
+    value: i32,
+}
+
+impl Guess {
+    pub fn new(value: i32) -&gt; Guess {
+        if value &lt; 1 || value &gt; 100 {
+            panic!("Guess value must be between 1 and 100");
+        }
+
+        Guess { value }
+    }
+}
+</code></pre><p data-bid="b4182">Test:</p><pre data-bid="b4183"><code class="language-rust">#[test]
+#[should_panic]
+fn greater_than_100() {
+    Guess::new(200);
+}
+</code></pre><p data-bid="b4184">Test thành công nếu hàm <code>Guess::new(200)</code> xảy ra panic.</p><p data-bid="b4185"><strong>Kiểm tra nội dung panic:</strong></p><pre data-bid="b4186"><code class="language-rust">#[test]
+#[should_panic(expected = "between 1 and 100")]
+fn greater_than_100() {
+    Guess::new(200);
+}
+</code></pre><p data-bid="b4187"><code>expected</code> giúp xác nhận thông báo panic chứa nội dung mong đợi, tránh trường hợp chương trình panic vì một nguyên nhân khác.</p><h2 data-bid="b4188"><strong>7. Sử dụng </strong><code>Result&lt;T, E&gt;</code><strong> trong test</strong></h2><p data-bid="b4189">Ngoài cách sử dụng panic, test có thể trả về <code>Result</code>.</p><pre data-bid="b4190"><code class="language-rust">#[test]
+fn it_works() -&gt; Result&lt;(), String&gt; {
+    let result = 2 + 2;
+
+    if result == 4 {
+        Ok(())
+    } else {
+        Err(String::from("Result is incorrect"))
+    }
+}
+</code></pre><p data-bid="b4191">Ý nghĩa:</p><ul data-bid="b4192">
+<li><code>Ok(())</code>: Test thành công.</li>
+<li><code>Err(...)</code>: Test thất bại.</li>
+</ul><p data-bid="b4193">Ưu điểm: Có thể sử dụng toán tử <code>?</code> để xử lý lỗi trong test.</p><p data-bid="b4194">Lưu ý: Không sử dụng <code>#[should_panic]</code> với test trả về <code>Result</code>.</p><h1 data-bid="b4195"><strong>11.02 – Điều khiển cách chạy kiểm thử (Controlling How Tests Are Run)</strong></h1><p data-bid="b4196"><a href="https://doc.rust-lang.org/stable/book/ch11-02-running-tests.html?utm_source=chatgpt.com">Nguyên tác</a></p><h2 data-bid="b4197"><strong>1. Cách hoạt động của </strong><code>cargo test</code></h2><p data-bid="b4198">Lệnh:</p><pre data-bid="b4199"><code class="language-bash">cargo test
+</code></pre><p data-bid="b4200">Thực hiện:</p><ol data-bid="b4201">
+<li>Biên dịch code ở chế độ test.</li>
+<li>Tạo test binary.</li>
+<li>Chạy các bài kiểm thử.</li>
+<li>Hiển thị kết quả.</li>
+</ol><p data-bid="b4202">Mặc định:</p><ul data-bid="b4203">
+<li>Các test được chạy song song.</li>
+<li>Output từ <code>println!</code> của test thành công không hiển thị trực tiếp.</li>
+</ul><p data-bid="b4204">Phân biệt tham số Cargo và test runner:</p><pre data-bid="b4205"><code class="language-bash">cargo test [OPTIONS] -- [TEST OPTIONS]
+</code></pre><p data-bid="b4206">Ví dụ:</p><pre data-bid="b4207"><code class="language-bash">cargo test --help
+</code></pre><p data-bid="b4208">Hiển thị các tùy chọn của Cargo.</p><pre data-bid="b4209"><code class="language-bash">cargo test -- --help
+</code></pre><p data-bid="b4210">Hiển thị các tùy chọn của test runner.</p><h2 data-bid="b4211"><strong>2. Chạy test song song hoặc tuần tự</strong></h2><p data-bid="b4212">Mặc định, Rust chạy nhiều test đồng thời để tiết kiệm thời gian.</p><p data-bid="b4213">Tuy nhiên, nếu các test sử dụng chung tài nguyên như file, database hoặc trạng thái toàn cục, chúng có thể gây xung đột.</p><p data-bid="b4214">Để chạy tuần tự:</p><pre data-bid="b4215"><code class="language-bash">cargo test -- --test-threads=1
+</code></pre><p data-bid="b4216"><code>--test-threads=1</code> giới hạn số thread chạy test là một.</p><p data-bid="b4217">Lưu ý: Chạy tuần tự giúp tránh một số xung đột nhưng không thay thế việc thiết kế test độc lập với nhau.</p><h2 data-bid="b4218"><strong>3. Hiển thị output của test</strong></h2><p data-bid="b4219">Ví dụ:</p><pre data-bid="b4220"><code class="language-rust">#[test]
+fn test_print() {
+    println!("Testing Rust");
+    assert_eq!(2 + 2, 4);
+}
+</code></pre><p data-bid="b4221">Mặc định, nếu test thành công, nội dung <code>println!</code> sẽ bị ẩn.</p><p data-bid="b4222">Muốn hiển thị output:</p><pre data-bid="b4223"><code class="language-bash">cargo test -- --show-output
+</code></pre><p data-bid="b4224">Tham số này hiển thị output của cả những test thành công.</p><h2 data-bid="b4225"><strong>4. Chạy test theo tên</strong></h2><p data-bid="b4226">Khi project có nhiều test, có thể chạy riêng test cần thiết.</p><p data-bid="b4227"><strong>Chạy một test cụ thể:</strong></p><pre data-bid="b4228"><code class="language-bash">cargo test one_hundred
+</code></pre><p data-bid="b4229"><strong>Chạy các test có tên chứa </strong><code>add</code><strong>:</strong></p><pre data-bid="b4230"><code class="language-bash">cargo test add
+</code></pre><p data-bid="b4231">Cargo sẽ lọc theo tên test và chỉ chạy những test phù hợp.</p><h2 data-bid="b4232"><strong>5. Bỏ qua test với </strong><code>#[ignore]</code></h2><p data-bid="b4233">Một số test có thể tốn nhiều thời gian, ví dụ test tải dữ liệu lớn hoặc kiểm tra hiệu năng.</p><p data-bid="b4234">Có thể đánh dấu bằng <code>#[ignore]</code>:</p><pre data-bid="b4235"><code class="language-rust">#[test]
+fn normal_test() {
+    assert_eq!(2 + 2, 4);
+}
+
+#[test]
+#[ignore]
+fn expensive_test() {
+    // Test tốn nhiều thời gian
+}
+</code></pre><p data-bid="b4236">Các lệnh:</p><table data-bid="b4237">
+<thead>
+<tr>
+<th>Lệnh</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo test</code></td>
+<td>Chạy test thông thường, bỏ qua test có <code>#[ignore]</code></td>
+</tr>
+<tr>
+<td><code>cargo test -- --ignored</code></td>
+<td>Chỉ chạy test bị ignore</td>
+</tr>
+<tr>
+<td><code>cargo test -- --include-ignored</code></td>
+<td>Chạy tất cả test, bao gồm test bị ignore</td>
+</tr>
+</tbody>
+</table><h1 data-bid="b4238"><strong>11.03 – Tổ chức kiểm thử (Test Organization)</strong></h1><p data-bid="b4239"><a href="https://doc.rust-lang.org/stable/book/ch11-03-test-organization.html?utm_source=chatgpt.com">Nguyên tác</a></p><p data-bid="b4240">Rust chia kiểm thử thành hai loại chính:</p><ol data-bid="b4241">
+<li>Unit Tests.</li>
+<li>Integration Tests.</li>
+</ol><h2 data-bid="b4242"><strong>1. So sánh Unit Tests và Integration Tests</strong></h2><table data-bid="b4243">
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>Unit Tests</th>
+<th>Integration Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mục đích</td>
+<td>Kiểm tra từng đơn vị code</td>
+<td>Kiểm tra sự kết hợp giữa các thành phần</td>
+</tr>
+<tr>
+<td>Vị trí</td>
+<td>Trong <code>src</code></td>
+<td>Trong <code>tests</code></td>
+</tr>
+<tr>
+<td>Phạm vi</td>
+<td>Một module</td>
+<td>Toàn bộ thư viện thông qua Public API</td>
+</tr>
+<tr>
+<td>Private function</td>
+<td>Có thể kiểm thử</td>
+<td>Không thể truy cập trực tiếp</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4244"><strong>2. Unit Tests</strong></h2><p data-bid="b4245">Unit Tests dùng để kiểm tra từng đơn vị code độc lập.</p><p data-bid="b4246">Theo convention của Rust, đặt test trong module <code>tests</code> ngay trong file chứa code cần kiểm thử.</p><p data-bid="b4247">Ví dụ <code>src/lib.rs</code>:</p><pre data-bid="b4248"><code class="language-rust">pub fn add_two(a: u64) -&gt; u64 {
+    internal_adder(a, 2)
+}
+
+fn internal_adder(left: u64, right: u64) -&gt; u64 {
+    left + right
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn internal() {
+        let result = internal_adder(2, 2);
+        assert_eq!(result, 4);
+    }
+}
+</code></pre><p data-bid="b4249">Điểm quan trọng:</p><ul data-bid="b4250">
+<li><code>#[cfg(test)]</code>: Chỉ biên dịch module test khi chạy test.</li>
+<li><code>use super::*</code>: Import thành phần từ module cha.</li>
+<li>Unit Tests có thể truy cập cả private function.</li>
+</ul><h3 data-bid="b4251"><strong>Tại sao Unit Tests có thể kiểm thử private function?</strong></h3><p data-bid="b4252">Trong Rust, module con có thể truy cập các thành phần private của module cha.</p><p data-bid="b4253">Vì <code>tests</code> là module con nên có thể kiểm thử trực tiếp <code>internal_adder</code>, dù hàm này không có <code>pub</code>.</p><p data-bid="b4254">Ngoài ra, khi chạy:</p><pre data-bid="b4255"><code class="language-bash">cargo build
+</code></pre><p data-bid="b4256">Code test sẽ không được đưa vào bản build thông thường.</p><h2 data-bid="b4257"><strong>3. Integration Tests</strong></h2><p data-bid="b4258">Integration Tests nằm bên ngoài thư viện và kiểm tra thư viện thông qua Public API.</p><p data-bid="b4259">Tạo thư mục <code>tests</code> ở cấp cao nhất của project:</p><pre data-bid="b4260"><code class="language-plaintext">adder/
+├── Cargo.toml
+├── src/
+│   └── lib.rs
+└── tests/
+    └── integration_test.rs
+</code></pre><p data-bid="b4261">Nội dung <code>tests/integration_test.rs</code>:</p><pre data-bid="b4262"><code class="language-rust">use adder::add_two;
+
+#[test]
+fn it_adds_two() {
+    let result = add_two(2);
+    assert_eq!(result, 4);
+}
+</code></pre><p data-bid="b4263">Giải thích:</p><ul data-bid="b4264">
+<li><code>use adder::add_two</code>: Import hàm public từ thư viện.</li>
+<li><code>#[test]</code>: Đánh dấu test function.</li>
+<li><code>assert_eq!</code>: Xác nhận kết quả.</li>
+</ul><p data-bid="b4265">Khác với Unit Tests, Integration Tests sử dụng thư viện như một ứng dụng bên ngoài.</p><p data-bid="b4266">Vì vậy, chúng chỉ có thể truy cập các thành phần public.</p><p data-bid="b4267"><strong>Lưu ý:</strong></p><ul data-bid="b4268">
+<li>Mỗi file trực tiếp trong <code>tests/</code> được biên dịch thành một crate Integration Test riêng.</li>
+<li>Không cần <code>#[cfg(test)]</code> trong các file này.</li>
+<li>Cargo tự động phát hiện và chạy các file test.</li>
+</ul><h2 data-bid="b4269"><strong>4. Chạy Integration Tests</strong></h2><p data-bid="b4270">Chạy tất cả test:</p><pre data-bid="b4271"><code class="language-bash">cargo test
+</code></pre><p data-bid="b4272">Chạy riêng một file Integration Test:</p><pre data-bid="b4273"><code class="language-bash">cargo test --test integration_test
+</code></pre><p data-bid="b4274">Trong đó <code>integration_test</code> là tên file không bao gồm phần mở rộng <code>.rs</code>.</p><h2 data-bid="b4275"><strong>5. Chia sẻ code giữa các Integration Tests</strong></h2><p data-bid="b4276">Khi có nhiều Integration Tests, chúng ta thường cần sử dụng chung các hàm hỗ trợ như:</p><ul data-bid="b4277">
+<li>Khởi tạo dữ liệu.</li>
+<li>Chuẩn bị môi trường.</li>
+<li>Tạo dữ liệu test.</li>
+</ul><p data-bid="b4278">Không nên đặt trực tiếp file <code>common.rs</code> trong thư mục <code>tests</code>, vì Cargo sẽ xem đây là một Integration Test riêng.</p><p data-bid="b4279">Thay vào đó, sử dụng cấu trúc:</p><pre data-bid="b4280"><code class="language-plaintext">tests/
+├── common/
+│   └── mod.rs
+└── integration_test.rs
+</code></pre><p data-bid="b4281">Nội dung <code>tests/common/mod.rs</code>:</p><pre data-bid="b4282"><code class="language-rust">pub fn setup() {
+    // Code chuẩn bị môi trường test
+}
+</code></pre><p data-bid="b4283">Sử dụng trong <code>tests/integration_test.rs</code>:</p><pre data-bid="b4284"><code class="language-rust">mod common;
+
+#[test]
+fn it_works() {
+    common::setup();
+
+    assert_eq!(2 + 2, 4);
+}
+</code></pre><p data-bid="b4285">Như vậy, <code>common</code> là module hỗ trợ dùng chung, không phải một Integration Test riêng.</p><h2 data-bid="b4286"><strong>6. Integration Tests với Binary Crate</strong></h2><p data-bid="b4287">Binary Crate có file <code>src/main.rs</code> nhưng không cung cấp thư viện để crate bên ngoài import.</p><p data-bid="b4288">Do đó, không thể Integration Test trực tiếp các hàm trong <code>main.rs</code> theo cách import thư viện.</p><p data-bid="b4289">Rust khuyến nghị tách logic chính thành Library Crate:</p><pre data-bid="b4290"><code class="language-plaintext">project/
+├── src/
+│   ├── lib.rs
+│   └── main.rs
+└── tests/
+    └── integration_test.rs
+</code></pre><p data-bid="b4291">Vai trò:</p><ul data-bid="b4292">
+<li><code>lib.rs</code>: Chứa logic nghiệp vụ chính.</li>
+<li><code>main.rs</code>: Chứa phần khởi chạy chương trình và gọi các chức năng từ thư viện.</li>
+<li><code>integration_test.rs</code>: Kiểm thử logic thư viện thông qua Public API.</li>
+</ul><p data-bid="b4293">Cách tổ chức này giúp logic chính có thể được kiểm thử độc lập và tái sử dụng.</p><h1 data-bid="b4294"><strong>Tổng kết chương 11</strong></h1><h2 data-bid="b4295"><strong>1. Những kiến thức quan trọng</strong></h2><table data-bid="b4296">
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Cần nhớ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Function</td>
+<td>Sử dụng <code>#[test]</code></td>
+</tr>
+<tr>
+<td>Test Module</td>
+<td>Sử dụng <code>#[cfg(test)]</code></td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td><code>assert!</code>, <code>assert_eq!</code>, <code>assert_ne!</code></td>
+</tr>
+<tr>
+<td>Panic Testing</td>
+<td><code>#[should_panic]</code></td>
+</tr>
+<tr>
+<td>Result Testing</td>
+<td>Test có thể trả về <code>Result&lt;(), E&gt;</code></td>
+</tr>
+<tr>
+<td>Chạy test</td>
+<td><code>cargo test</code></td>
+</tr>
+<tr>
+<td>Chạy test tuần tự</td>
+<td><code>--test-threads=1</code></td>
+</tr>
+<tr>
+<td>Hiển thị output</td>
+<td><code>--show-output</code></td>
+</tr>
+<tr>
+<td>Lọc test</td>
+<td><code>cargo test tên_test</code></td>
+</tr>
+<tr>
+<td>Bỏ qua test</td>
+<td><code>#[ignore]</code></td>
+</tr>
+<tr>
+<td>Unit Tests</td>
+<td>Nằm trong <code>src</code>, có thể truy cập private</td>
+</tr>
+<tr>
+<td>Integration Tests</td>
+<td>Nằm trong <code>tests</code>, chỉ sử dụng Public API</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4297"><strong>2. Các lệnh Cargo cần nhớ</strong></h2><pre data-bid="b4298"><code class="language-bash"># Chạy toàn bộ test
+cargo test
+
+# Chạy test theo tên
+cargo test test_name
+
+# Chạy test tuần tự
+cargo test -- --test-threads=1
+
+# Hiển thị output
+cargo test -- --show-output
+
+# Chỉ chạy test bị ignore
+cargo test -- --ignored
+
+# Chạy tất cả, bao gồm test bị ignore
+cargo test -- --include-ignored
+
+# Chạy riêng Integration Test
+cargo test --test integration_test
+</code></pre><h2 data-bid="b4299"><strong>3. Tư duy khi viết test trong project thực tế</strong></h2><p data-bid="b4300">Một quy trình kiểm thử cơ bản:</p><ol data-bid="b4301">
+<li>Viết Unit Tests để kiểm tra logic từng hàm và module.</li>
+<li>Kiểm tra dữ liệu hợp lệ, dữ liệu biên và dữ liệu không hợp lệ.</li>
+<li>Kiểm tra các trường hợp lỗi, bao gồm <code>Result</code> và <code>panic</code>.</li>
+<li>Viết Integration Tests để xác nhận các thành phần hoạt động chính xác khi kết hợp.</li>
+<li>Chạy lại toàn bộ test sau khi thay đổi code.</li>
+</ol><p data-bid="b4302"><strong>Điểm cốt lõi:</strong> Unit Tests giúp xác định lỗi nằm ở đâu; Integration Tests giúp xác nhận các thành phần khi kết hợp vẫn hoạt động đúng. Kết hợp cả hai giúp tăng độ tin cậy của chương trình Rust.</p>
+</main>
+<nav class="ch-nav"><a href="10-generics.html">← Chương 10: Generic, Trait và Lifetime</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="12-io-project.html">Chương 12: Dự án dòng lệnh I/O →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

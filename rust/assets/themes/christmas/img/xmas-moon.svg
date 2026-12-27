@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 160 160" width="160" height="160"><!-- Adapted from crates.io (github.com/rust-lang/crates.io), MIT OR Apache-2.0 -->
+<defs><radialGradient id="glow"><stop offset=".3" stop-color="#fff0be" stop-opacity=".45"/><stop offset=".6" stop-color="#fff0be" stop-opacity=".14"/><stop offset="1" stop-color="#fff0be" stop-opacity="0"/></radialGradient></defs>
+<circle cx="50" cy="50" r="80" fill="url(#glow)"/>
+<circle cx="50" cy="50" r="50" fill="#f7edcd"/><path fill="#e6d8ae" d="M50 0a50 50 0 1 1-46 70A52 52 0 0 0 50 0Z" opacity=".55"/><g fill="#dccb9b" opacity=".6"><circle cx="34" cy="32" r="9"/><circle cx="62" cy="56" r="13"/><circle cx="30" cy="66" r="6"/><circle cx="66" cy="22" r="5"/><circle cx="48" cy="82" r="5"/></g>
+</svg>

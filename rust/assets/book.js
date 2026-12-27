@@ -27,7 +27,7 @@ function cleanNotes(list) {
   return (list || []).map(function (n) { var c = {}; for (var k in n) if (k !== 'orphan') c[k] = n[k]; return c; });
 }
 function settingsObj() {
-  return { open: ui.open, tab: ui.tab, theme: ui.theme, fs: ui.fs, w: ui.w, font: ui.font };
+  return { open: ui.open, tab: ui.tab, theme: ui.theme, fs: ui.fs, w: ui.w, font: ui.font, season: ui.season };
 }
 var data = load(KEY, null) || { bookmarks: [], notes: [], highlights: [] };
 data.bookmarks = data.bookmarks || []; data.notes = data.notes || []; data.highlights = data.highlights || [];
@@ -43,18 +43,24 @@ if (DISK) {
       if (Array.isArray(st.highlights)) data.highlights = st.highlights;
       if (Array.isArray(st.bookmarks)) data.bookmarks = st.bookmarks;
       if (st.settings && typeof st.settings === 'object') {
-        ['open', 'tab', 'theme', 'fs', 'w', 'font'].forEach(function (k) { if (st.settings[k] != null) ui[k] = st.settings[k]; });
+        ['open', 'tab', 'theme', 'fs', 'w', 'font', 'season'].forEach(function (k) { if (st.settings[k] != null) ui[k] = st.settings[k]; });
       }
       if (st.progress && st.progress.last) ui.last = st.progress.last;
       if (st.progress && st.progress.pct != null) ui.pct = st.progress.pct;
     }
   }
 }
+// Sync PUT: a reload's GET /api/state can't overtake it, and rapid saves land in order.
+// Falls back to keepalive fetch where sync XHR is refused (e.g. during beforeunload).
+function saveDisk(url, obj) {
+  if (!DISK) return;
+  if (!xhrJson('PUT', url, obj)) putDisk(url, obj);
+}
 function persist() {
   save(KEY, { bookmarks: data.bookmarks, notes: cleanNotes(data.notes), highlights: cleanNotes(data.highlights) });
-  putDisk('/api/notes', cleanNotes(data.notes));
-  putDisk('/api/highlights', cleanNotes(data.highlights));
-  putDisk('/api/bookmarks', data.bookmarks);
+  saveDisk('/api/notes', cleanNotes(data.notes));
+  saveDisk('/api/highlights', cleanNotes(data.highlights));
+  saveDisk('/api/bookmarks', data.bookmarks);
 }
 var uiDiskT;
 function persistUI() {
@@ -152,7 +158,7 @@ panel.innerHTML =
   '<button class="rb-btn" id="rb-md" title="Xuất ghi chú sang Markdown">Xuất .md</button>' +
   '<input type="file" id="rb-file" accept="application/json,.json" hidden></div>';
 document.body.appendChild(panel);
-var toggle = el('button', null, '☰ Mục lục'); toggle.id = 'rb-toggle'; toggle.title = 'Mở mục lục, dấu trang, ghi chú';
+var toggle = el('button', null, '☰'); toggle.id = 'rb-toggle'; toggle.title = 'Mở mục lục, dấu trang, ghi chú'; toggle.setAttribute('aria-label', 'Mục lục');
 document.body.appendChild(toggle);
 
 var viewToc = panel.querySelector('#rb-toc'), viewBm = panel.querySelector('#rb-bm'), viewNotes = panel.querySelector('#rb-notes');
@@ -786,10 +792,49 @@ function progress() {
   var d = document.documentElement, max = d.scrollHeight - window.innerHeight;
   var p = max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0;
   bar.style.width = p + '%'; pct.textContent = Math.round(p) + '%';
+  // Character animates only while scrolling: swap still PNG -> GIF, back after idle.
+  bar.classList.add('rb-moving');
+  // Face the way the reader scrolls: up = crawl back left.
+  var y = window.scrollY;
+  if (progress.y != null && y !== progress.y) bar.classList.toggle('rb-back', y < progress.y);
+  progress.y = y;
+  clearTimeout(progress.idle);
+  progress.idle = setTimeout(function () { bar.classList.remove('rb-moving'); }, 250);
   ui.pct = Math.round(p * 10) / 10;
 }
 window.addEventListener('scroll', progress, { passive: true });
 window.addEventListener('resize', progress);
+
+/* ---------- Pháo hoa ngẫu nhiên ở hai lề ---------- */
+// Seasonal themes live in assets/themes/<name>/; the button cycles through them, then off.
+var SEASONS = { spring: 'Mùa xuân', christmas: 'Giáng sinh' }, ICONS = { spring: '🌸', christmas: '🎄' };
+var ASSETS = (document.currentScript && document.currentScript.src || '').replace(/book\.js(\?.*)?$/, '');
+(function season() {
+  if (!document.getElementById('rb-progress')) return;
+  var root = document.documentElement, loaded = {};
+  if (ui.season == null) ui.season = new Date().getMonth() === 11 ? 'christmas' : 'spring';
+  var b = el('button', null, '✨'); b.id = 'rb-fx';
+  function load(name) {
+    if (loaded[name]) return; loaded[name] = true;
+    var base = ASSETS + 'themes/' + name + '/' + name;
+    var l = el('link'); l.rel = 'stylesheet'; l.href = base + '.css'; document.head.appendChild(l);
+    var s = el('script'); s.src = base + '.js'; document.body.appendChild(s);
+  }
+  function apply() {
+    Object.keys(SEASONS).forEach(function (n) { root.classList.toggle('rb-season-' + n, ui.season === n); });
+    if (SEASONS[ui.season]) load(ui.season);
+    var on = !!SEASONS[ui.season], names = Object.keys(SEASONS), nx = names[names.indexOf(ui.season) + 1];
+    b.textContent = on ? ICONS[ui.season] : '✨';
+    b.title = 'Chủ đề: ' + (on ? SEASONS[ui.season] : 'tắt') + ' — bấm để ' + (nx ? 'chuyển sang ' + SEASONS[nx] : on ? 'tắt' : 'bật ' + SEASONS[names[0]]);
+    b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  b.onclick = function () {
+    var names = Object.keys(SEASONS), i = names.indexOf(ui.season);
+    ui.season = i < 0 ? names[0] : (names[i + 1] || 'none'); apply(); persistUI();
+  };
+  apply(); document.body.appendChild(b);
+})();
+
 
 /* ---------- Phím tắt ---------- */
 var navHeads = tocHeads.filter(function (h) { return h.level <= 3; });

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 12: Dự án dòng lệnh I/O – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="11-testing.html">← Chương 11: Kiểm thử tự động</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="13-functional.html">Chương 13: Iterator và Closure →</a></nav>
+<main data-chapter="c12">
+<h1 data-bid="b4303"><strong>Rust – Chương 12: Xây dựng chương trình dòng lệnh (An I/O Project)</strong></h1><p data-bid="b4304"><strong>Bản rút gọn:</strong> Giữ lại khoảng 80–90% kiến thức quan trọng, tập trung vào cách xây dựng một chương trình CLI thực tế bằng Rust. Lược bỏ các đoạn giải thích lặp lại nhưng giữ code, cú pháp, cách tổ chức và các nguyên tắc cần nhớ.</p><p data-bid="b4305"><strong>Dự án thực hành:</strong> Xây dựng <code>minigrep</code> – phiên bản đơn giản của công cụ tìm kiếm dòng văn bản <code>grep</code>.</p><h2 data-bid="b4306"><strong>12.00 – Giới thiệu dự án</strong></h2><p data-bid="b4307"><a href="https://doc.rust-lang.org/stable/book/ch12-00-an-io-project.html?utm_source=chatgpt.com">Nguyên tác: An I/O Project</a></p><p data-bid="b4308">Trong chương này, chúng ta sẽ xây dựng chương trình dòng lệnh có khả năng:</p><ol data-bid="b4309">
+<li>Nhận từ khóa tìm kiếm từ command line.</li>
+<li>Nhận đường dẫn file cần tìm kiếm.</li>
+<li>Đọc nội dung file.</li>
+<li>Tìm các dòng chứa từ khóa.</li>
+<li>Hỗ trợ tìm kiếm phân biệt hoặc không phân biệt chữ hoa, chữ thường.</li>
+<li>Sử dụng Environment Variables để cấu hình.</li>
+<li>Xuất thông báo lỗi qua <code>stderr</code>.</li>
+</ol><p data-bid="b4310">Chương này kết hợp những kiến thức đã học:</p><ul data-bid="b4311">
+<li>Module và tổ chức code.</li>
+<li>Vector và String.</li>
+<li>Xử lý lỗi với <code>Result</code>.</li>
+<li>Traits và Lifetimes.</li>
+<li>Unit Tests và Integration Tests.</li>
+<li>Closures, Iterators và Trait Objects.</li>
+</ul><p data-bid="b4312">Mục tiêu cuối cùng là hiểu cách xây dựng một ứng dụng CLI có cấu trúc rõ ràng, dễ kiểm thử và dễ mở rộng.</p><h2 data-bid="b4313"><strong>12.01 – Nhận tham số từ command line (Accepting Command Line Arguments)</strong></h2><p data-bid="b4314"><a href="https://doc.rust-lang.org/stable/book/ch12-01-accepting-command-line-arguments.html?utm_source=chatgpt.com">Nguyên tác: Accepting Command Line Arguments</a></p><h3 data-bid="b4315"><strong>1. Tạo project</strong></h3><pre data-bid="b4316"><code class="language-bash">cargo new minigrep
+cd minigrep
+</code></pre><p data-bid="b4317">Chương trình sẽ nhận hai tham số:</p><ul data-bid="b4318">
+<li><code>query</code>: Từ khóa cần tìm.</li>
+<li><code>file_path</code>: Đường dẫn file cần tìm kiếm.</li>
+</ul><p data-bid="b4319">Cách chạy:</p><pre data-bid="b4320"><code class="language-bash">cargo run -- searchstring example.txt
+</code></pre><p data-bid="b4321">Dấu <code>--</code> phân tách tham số của Cargo và tham số truyền cho chương trình.</p><h3 data-bid="b4322"><strong>2. Đọc tham số với </strong><code>std::env::args</code></h3><p data-bid="b4323">Rust cung cấp hàm <code>std::env::args()</code> để lấy các tham số command line.</p><pre data-bid="b4324"><code class="language-rust">use std::env;
+
+fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    dbg!(args);
+}
+</code></pre><p data-bid="b4325">Giải thích:</p><ul data-bid="b4326">
+<li><code>env::args()</code>: Trả về một Iterator chứa các tham số command line.</li>
+<li><code>collect()</code>: Chuyển Iterator thành Collection.</li>
+<li><code>Vec&lt;String&gt;</code>: Lưu toàn bộ tham số dưới dạng vector chuỗi.</li>
+<li><code>dbg!()</code>: In giá trị ra để debug.</li>
+</ul><p data-bid="b4327">Ví dụ:</p><pre data-bid="b4328"><code class="language-bash">cargo run -- hello example.txt
+</code></pre><p data-bid="b4329">Vector nhận được có dạng:</p><pre data-bid="b4330"><code class="language-rust">vec![
+    "target/debug/minigrep",
+    "hello",
+    "example.txt"
+]
+</code></pre><p data-bid="b4331"><strong>Lưu ý:</strong> Phần tử đầu tiên luôn là tên hoặc đường dẫn chương trình.</p><p data-bid="b4332">Do đó:</p><ul data-bid="b4333">
+<li><code>args[0]</code>: Tên chương trình.</li>
+<li><code>args[1]</code>: Từ khóa tìm kiếm.</li>
+<li><code>args[2]</code>: Đường dẫn file.</li>
+</ul><h3 data-bid="b4334"><strong>3. Trích xuất tham số</strong></h3><pre data-bid="b4335"><code class="language-rust">use std::env;
+
+fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let query = &amp;args[1];
+    let file_path = &amp;args[2];
+
+    println!("Searching for {query}");
+    println!("In file {file_path}");
+}
+</code></pre><p data-bid="b4336">Ví dụ chạy:</p><pre data-bid="b4337"><code class="language-bash">cargo run -- hello example.txt
+</code></pre><p data-bid="b4338">Kết quả:</p><pre data-bid="b4339"><code class="language-plaintext">Searching for hello
+In file example.txt
+</code></pre><h3 data-bid="b4340"><strong>4. </strong><code>args()</code><strong> và </strong><code>args_os()</code></h3><table data-bid="b4341">
+<thead>
+<tr>
+<th>Hàm</th>
+<th>Giá trị trả về</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>env::args()</code></td>
+<td><code>String</code></td>
+<td>Panic nếu tham số chứa Unicode không hợp lệ</td>
+</tr>
+<tr>
+<td><code>env::args_os()</code></td>
+<td><code>OsString</code></td>
+<td>Hỗ trợ tham số không phải Unicode hợp lệ</td>
+</tr>
+</tbody>
+</table><p data-bid="b4342">Thông thường, sử dụng <code>args()</code> là đủ. Nếu cần hỗ trợ đường dẫn hoặc tham số hệ thống có dữ liệu không phải Unicode, sử dụng <code>args_os()</code>.</p><h2 data-bid="b4343"><strong>12.02 – Đọc file (Reading a File)</strong></h2><p data-bid="b4344"><a href="https://doc.rust-lang.org/stable/book/ch12-02-reading-a-file.html?utm_source=chatgpt.com">Nguyên tác: Reading a File</a></p><h3 data-bid="b4345"><strong>1. Đọc nội dung file với </strong><code>fs::read_to_string</code></h3><p data-bid="b4346">Rust cung cấp module <code>std::fs</code> để thao tác với file.</p><p data-bid="b4347">Hàm <code>fs::read_to_string()</code> dùng để đọc toàn bộ nội dung file thành <code>String</code>.</p><pre data-bid="b4348"><code class="language-rust">use std::env;
+use std::fs;
+
+fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let query = &amp;args[1];
+    let file_path = &amp;args[2];
+
+    println!("Searching for {query}");
+    println!("In file {file_path}");
+
+    let contents = fs::read_to_string(file_path)
+        .expect("Should have been able to read the file");
+
+    println!("With text:\n{contents}");
+}
+</code></pre><p data-bid="b4349">Giải thích:</p><pre data-bid="b4350"><code class="language-rust">fs::read_to_string(file_path)
+</code></pre><ul data-bid="b4351">
+<li>Mở file theo đường dẫn.</li>
+<li>Đọc toàn bộ nội dung.</li>
+<li>Trả về <code>Result&lt;String, std::io::Error&gt;</code>.</li>
+</ul><p data-bid="b4352">Sử dụng:</p><pre data-bid="b4353"><code class="language-rust">.expect("Should have been able to read the file");
+</code></pre><p data-bid="b4354">Nếu đọc thành công, nhận được nội dung <code>String</code>.</p><p data-bid="b4355">Nếu xảy ra lỗi, chương trình panic và hiển thị thông báo.</p><h3 data-bid="b4356"><strong>2. Chạy thử</strong></h3><p data-bid="b4357">Tạo file <code>example.txt</code>:</p><pre data-bid="b4358"><code class="language-plaintext">Rust is fast.
+Rust is safe.
+Python is easy.
+</code></pre><p data-bid="b4359">Chạy:</p><pre data-bid="b4360"><code class="language-bash">cargo run -- Rust example.txt
+</code></pre><p data-bid="b4361">Kết quả:</p><pre data-bid="b4362"><code class="language-plaintext">Searching for Rust
+In file example.txt
+With text:
+Rust is fast.
+Rust is safe.
+Python is easy.
+</code></pre><h3 data-bid="b4363"><strong>3. Vấn đề của cách triển khai ban đầu</strong></h3><p data-bid="b4364">Hiện tại, <code>main()</code> đang thực hiện nhiều nhiệm vụ:</p><ul data-bid="b4365">
+<li>Nhận tham số.</li>
+<li>Xử lý tham số.</li>
+<li>Đọc file.</li>
+<li>Xử lý lỗi.</li>
+<li>In kết quả.</li>
+</ul><p data-bid="b4366">Điều này khiến <code>main()</code> khó bảo trì và khó kiểm thử khi chương trình mở rộng.</p><p data-bid="b4367">Ngoài ra, việc dùng <code>expect()</code> với thông báo chung chung không giúp người dùng biết nguyên nhân thực tế khi đọc file thất bại.</p><p data-bid="b4368">Vì vậy, cần refactor để tách trách nhiệm và cải thiện xử lý lỗi.</p><h2 data-bid="b4369"><strong>12.03 – Cải thiện xử lý lỗi và tổ chức code (Refactoring to Improve Modularity and Error Handling)</strong></h2><p data-bid="b4370"><a href="https://doc.rust-lang.org/stable/book/ch12-03-improving-error-handling-and-modularity.html?utm_source=chatgpt.com">Nguyên tác: Refactoring to Improve Modularity and Error Handling</a></p><p data-bid="b4371">Đây là phần quan trọng nhất về thiết kế chương trình trong chương 12.</p><h3 data-bid="b4372"><strong>1. Những vấn đề cần giải quyết</strong></h3><p data-bid="b4373">Code ban đầu có bốn vấn đề:</p><ol data-bid="b4374">
+<li><code>main()</code> thực hiện quá nhiều nhiệm vụ.</li>
+<li>Các biến cấu hình như <code>query</code>, <code>file_path</code> chưa được tổ chức rõ ràng.</li>
+<li>Dùng <code>expect()</code> khiến thông báo lỗi không đủ thông tin.</li>
+<li>Thiếu tham số khiến chương trình panic với lỗi <code>index out of bounds</code>.</li>
+</ol><p data-bid="b4375">Giải pháp là tách trách nhiệm thành các thành phần riêng biệt.</p><h3 data-bid="b4376"><strong>2. Tách cấu hình thành struct </strong><code>Config</code></h3><p data-bid="b4377">Thay vì truyền riêng từng biến, gom các thông tin cấu hình vào một struct.</p><pre data-bid="b4378"><code class="language-rust">struct Config {
+    query: String,
+    file_path: String,
+}
+</code></pre><p data-bid="b4379">Tạo hàm khởi tạo:</p><pre data-bid="b4380"><code class="language-rust">impl Config {
+    fn new(args: &amp;[String]) -&gt; Config {
+        let query = args[1].clone();
+        let file_path = args[2].clone();
+
+        Config {
+            query,
+            file_path,
+        }
+    }
+}
+</code></pre><p data-bid="b4381">Sử dụng:</p><pre data-bid="b4382"><code class="language-rust">let config = Config::new(&amp;args);
+</code></pre><p data-bid="b4383"><strong>Tại sao dùng </strong><code>clone()</code><strong>?</strong></p><p data-bid="b4384"><code>args</code> sở hữu các giá trị <code>String</code>. Hàm <code>Config::new</code> chỉ mượn slice <code>&amp;[String]</code>.</p><p data-bid="b4385">Chúng ta cần tạo các <code>String</code> mới để <code>Config</code> sở hữu dữ liệu riêng.</p><p data-bid="b4386"><code>clone()</code> sao chép dữ liệu, giúp đơn giản hóa việc quản lý Ownership và Lifetimes.</p><p data-bid="b4387">Trong ví dụ này, chi phí sao chép nhỏ nên có thể chấp nhận được.</p><h3 data-bid="b4388"><strong>3. Xử lý lỗi bằng </strong><code>Result</code><strong> thay vì </strong><code>panic!</code></h3><p data-bid="b4389">Nếu người dùng không truyền đủ tham số, không nên để chương trình panic.</p><p data-bid="b4390">Thay vào đó, sử dụng <code>Result</code> để trả lỗi có kiểm soát.</p><pre data-bid="b4391"><code class="language-rust">impl Config {
+    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+        if args.len() &lt; 3 {
+            return Err("not enough arguments");
+        }
+
+        let query = args[1].clone();
+        let file_path = args[2].clone();
+
+        Ok(Config {
+            query,
+            file_path,
+        })
+    }
+}
+</code></pre><p data-bid="b4392">Giải thích:</p><ul data-bid="b4393">
+<li><code>Result&lt;Config, &amp;'static str&gt;</code>: Thành công trả về <code>Config</code>, thất bại trả về chuỗi lỗi.</li>
+<li><code>Ok(Config { ... })</code>: Trả về cấu hình hợp lệ.</li>
+<li><code>Err("not enough arguments")</code>: Trả về lỗi khi thiếu tham số.</li>
+</ul><p data-bid="b4394"><strong>Xử lý kết quả trong </strong><code>main()</code><strong>:</strong></p><pre data-bid="b4395"><code class="language-rust">let config = Config::build(&amp;args).unwrap_or_else(|err| {
+    println!("Problem parsing arguments: {err}");
+    process::exit(1);
+});
+</code></pre><ul data-bid="b4396">
+<li><code>unwrap_or_else()</code>: Lấy giá trị bên trong <code>Ok</code>, hoặc thực thi closure khi gặp <code>Err</code>.</li>
+<li><code>process::exit(1)</code>: Kết thúc chương trình với mã lỗi <code>1</code>.</li>
+</ul><p data-bid="b4397">Khác với <code>panic!</code>, cách này cho phép hiển thị thông báo thân thiện hơn, không kèm thông tin panic và backtrace không cần thiết.</p><h3 data-bid="b4398"><strong>4. Tách logic xử lý vào hàm </strong><code>run()</code></h3><p data-bid="b4399"><code>main()</code> chỉ nên chịu trách nhiệm:</p><ul data-bid="b4400">
+<li>Nhận tham số.</li>
+<li>Khởi tạo cấu hình.</li>
+<li>Gọi <code>run()</code>.</li>
+<li>Xử lý lỗi.</li>
+</ul><p data-bid="b4401">Logic chính được chuyển sang <code>run()</code>.</p><pre data-bid="b4402"><code class="language-rust">use std::error::Error;
+use std::fs;
+
+fn run(config: Config) -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let contents = fs::read_to_string(config.file_path)?;
+
+    println!("With text:\n{contents}");
+
+    Ok(())
+}
+</code></pre><p data-bid="b4403">Giải thích:</p><p data-bid="b4404"><code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code></p><ul data-bid="b4405">
+<li><code>Ok(())</code>: Thực thi thành công, không cần trả về dữ liệu.</li>
+<li><code>Box&lt;dyn Error&gt;</code>: Cho phép trả về nhiều loại lỗi khác nhau thông qua trait <code>Error</code>.</li>
+</ul><p data-bid="b4406"><strong>Toán tử </strong><code>?</code></p><pre data-bid="b4407"><code class="language-rust">let contents = fs::read_to_string(config.file_path)?;
+</code></pre><p data-bid="b4408">Nếu đọc file thành công, lấy giá trị bên trong <code>Ok</code>.</p><p data-bid="b4409">Nếu xảy ra lỗi, trả lỗi về cho hàm gọi <code>run()</code> xử lý.</p><p data-bid="b4410">Thay vì panic như <code>expect()</code>, lỗi được truyền lên một cách có kiểm soát.</p><p data-bid="b4411"><strong>Xử lý lỗi trong </strong><code>main()</code><strong>:</strong></p><pre data-bid="b4412"><code class="language-rust">if let Err(e) = run(config) {
+    println!("Application error: {e}");
+    process::exit(1);
+}
+</code></pre><h3 data-bid="b4413"><strong>5. Tổ chức project thành </strong><code>main.rs</code><strong> và </strong><code>lib.rs</code></h3><p data-bid="b4414">Đây là nguyên tắc quan trọng khi xây dựng Binary Project trong Rust.</p><pre data-bid="b4415"><code class="language-plaintext">minigrep/
+├── Cargo.toml
+├── src/
+│   ├── main.rs
+│   └── lib.rs
+└── tests/
+</code></pre><table data-bid="b4416">
+<thead>
+<tr>
+<th>File</th>
+<th>Trách nhiệm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.rs</code></td>
+<td>Khởi chạy chương trình và xử lý lỗi</td>
+</tr>
+<tr>
+<td><code>lib.rs</code></td>
+<td>Chứa logic nghiệp vụ chính</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Chứa Integration Tests</td>
+</tr>
+</tbody>
+</table><p data-bid="b4417">Quy tắc tổ chức:</p><ul data-bid="b4418">
+<li>Khi logic trong <code>main()</code> lớn dần, chuyển logic nghiệp vụ sang <code>lib.rs</code>.</li>
+<li><code>main.rs</code> chỉ giữ phần khởi chạy và điều phối.</li>
+<li>Nếu xử lý tham số trở nên phức tạp, tiếp tục tách thành hàm hoặc kiểu dữ liệu riêng.</li>
+</ul><p data-bid="b4419">Lợi ích:</p><ul data-bid="b4420">
+<li>Code dễ đọc và bảo trì.</li>
+<li>Logic có thể kiểm thử độc lập.</li>
+<li>Có thể tái sử dụng thư viện trong các chương trình khác.</li>
+<li>Không cần kiểm thử trực tiếp hàm <code>main()</code>.</li>
+</ul><p data-bid="b4421"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b4422">The Rust Programming Language+5</p><h2 data-bid="b4423"><strong>12.04 – Phát triển chức năng bằng TDD (Adding Functionality with Test-Driven Development)</strong></h2><p data-bid="b4424"><a href="https://doc.rust-lang.org/stable/book/ch12-04-testing-the-librarys-functionality.html?utm_source=chatgpt.com">Nguyên tác: Adding Functionality with Test-Driven Development</a></p><p data-bid="b4425">Sau khi chuyển logic sang <code>lib.rs</code>, chúng ta có thể kiểm thử trực tiếp các hàm mà không cần chạy chương trình từ command line.</p><h3 data-bid="b4426"><strong>1. Quy trình TDD</strong></h3><p data-bid="b4427">TDD (Test-Driven Development) là phương pháp phát triển phần mềm dựa trên kiểm thử.</p><p data-bid="b4428">Quy trình gồm bốn bước:</p><ol data-bid="b4429">
+<li>Viết test trước và chạy để xác nhận test thất bại.</li>
+<li>Viết lượng code tối thiểu để test thành công.</li>
+<li>Refactor code và đảm bảo test vẫn thành công.</li>
+<li>Lặp lại quy trình.</li>
+</ol><p data-bid="b4430"><strong>Vòng lặp TDD</strong></p><p data-bid="b4431"><strong>1. Viết test thất bại</strong></p><p data-bid="b4432"><strong>2. Viết code để test thành công</strong></p><p data-bid="b4433"><strong>3. Refactor code</strong></p><p data-bid="b4434"><strong>4. Chạy lại test và lặp lại</strong></p><h3 data-bid="b4435"><strong>2. Viết test cho hàm </strong><code>search()</code></h3><p data-bid="b4436">Yêu cầu: Tìm những dòng chứa từ khóa và trả về danh sách các dòng phù hợp.</p><p data-bid="b4437">Test trong <code>src/lib.rs</code>:</p><pre data-bid="b4438"><code class="language-rust">#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_result() {
+        let query = "duct";
+
+        let contents = "\
+Rust:
+safe, fast, productive.
+Pick three.";
+
+        assert_eq!(
+            vec!["safe, fast, productive."],
+            search(query, contents)
+        );
+    }
+}
+</code></pre><p data-bid="b4439">Ban đầu, khai báo hàm chưa triển khai:</p><pre data-bid="b4440"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str,
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    unimplemented!();
+}
+</code></pre><p data-bid="b4441">Test sẽ thất bại vì <code>unimplemented!()</code> gây panic.</p><p data-bid="b4442">Sau đó, thay bằng:</p><pre data-bid="b4443"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str,
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    vec![]
+}
+</code></pre><p data-bid="b4444">Lúc này code biên dịch được nhưng test vẫn thất bại vì kết quả trả về chưa đúng.</p><p data-bid="b4445">Đây chính là bước xác nhận test thực sự phát hiện hành vi chưa được triển khai.</p><h3 data-bid="b4446"><strong>3. Hiểu Lifetime trong hàm </strong><code>search()</code></h3><p data-bid="b4447">Đây là điểm Rust quan trọng trong ví dụ.</p><pre data-bid="b4448"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str,
+) -&gt; Vec&lt;&amp;'a str&gt;
+</code></pre><p data-bid="b4449">Ý nghĩa:</p><ul data-bid="b4450">
+<li><code>query</code>: Từ khóa cần tìm.</li>
+<li><code>contents</code>: Nội dung cần tìm kiếm.</li>
+<li><code>Vec&lt;&amp;'a str&gt;</code>: Danh sách các string slice được lấy từ <code>contents</code>.</li>
+</ul><p data-bid="b4451">Lifetime <code>'a</code> cho biết các tham chiếu được trả về phải hợp lệ ít nhất trong khoảng thời gian tham chiếu đến <code>contents</code> còn hợp lệ.</p><p data-bid="b4452">Tại sao không gắn lifetime vào <code>query</code>?</p><p data-bid="b4453">Vì kết quả trả về là các dòng được trích từ <code>contents</code>, không phải từ <code>query</code>.</p><p data-bid="b4454">Nếu không khai báo lifetime, Rust không biết các tham chiếu trả về phụ thuộc vào tham số nào.</p><h3 data-bid="b4455"><strong>4. Triển khai hàm </strong><code>search()</code></h3><pre data-bid="b4456"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str,
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    let mut results = Vec::new();
+
+    for line in contents.lines() {
+        if line.contains(query) {
+            results.push(line);
+        }
+    }
+
+    results
+}
+</code></pre><p data-bid="b4457">Giải thích:</p><table data-bid="b4458">
+<thead>
+<tr>
+<th>Code</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec::new()</code></td>
+<td>Tạo vector rỗng</td>
+</tr>
+<tr>
+<td><code>contents.lines()</code></td>
+<td>Duyệt từng dòng trong nội dung</td>
+</tr>
+<tr>
+<td><code>line.contains(query)</code></td>
+<td>Kiểm tra dòng có chứa từ khóa</td>
+</tr>
+<tr>
+<td><code>results.push(line)</code></td>
+<td>Thêm dòng phù hợp vào vector</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>Trả về danh sách kết quả</td>
+</tr>
+</tbody>
+</table><p data-bid="b4459">Ở đây, <code>lines()</code> trả về một Iterator giúp duyệt từng dòng.</p><p data-bid="b4460"><code>contains()</code> kiểm tra một chuỗi có xuất hiện trong chuỗi khác hay không.</p><h3 data-bid="b4461"><strong>5. Kiểm thử tìm kiếm phân biệt chữ hoa, chữ thường</strong></h3><p data-bid="b4462">Hàm <code>search()</code> mặc định phân biệt chữ hoa và chữ thường (Case-sensitive).</p><p data-bid="b4463">Ví dụ:</p><pre data-bid="b4464"><code class="language-rust">let query = "duct";
+
+let contents = "\
+Rust:
+safe, fast, productive.
+Pick three.
+Duct tape.";
+</code></pre><p data-bid="b4465">Kết quả:</p><pre data-bid="b4466"><code class="language-rust">vec!["safe, fast, productive."]
+</code></pre><p data-bid="b4467">Dòng <code>Duct tape.</code> không được trả về vì <code>D</code> viết hoa.</p><p data-bid="b4468">Sau đó, có thể bổ sung hàm tìm kiếm không phân biệt chữ hoa, chữ thường ở phần tiếp theo.</p><p data-bid="b4469"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b4470">The Rust Programming Language+2</p><h2 data-bid="b4471"><strong>12.05 – Làm việc với Environment Variables (Working with Environment Variables)</strong></h2><p data-bid="b4472"><a href="https://doc.rust-lang.org/stable/book/ch12-05-working-with-environment-variables.html?utm_source=chatgpt.com">Nguyên tác: Working with Environment Variables</a></p><h3 data-bid="b4473"><strong>1. Mục đích</strong></h3><p data-bid="b4474">Bổ sung chức năng tìm kiếm không phân biệt chữ hoa, chữ thường (Case-insensitive).</p><p data-bid="b4475">Thay vì yêu cầu người dùng truyền thêm tham số mỗi lần chạy, chúng ta sử dụng Environment Variable:</p><pre data-bid="b4476"><code class="language-plaintext">IGNORE_CASE
+</code></pre><ul data-bid="b4477">
+<li>Không thiết lập <code>IGNORE_CASE</code>: Tìm kiếm phân biệt chữ hoa, chữ thường.</li>
+<li>Có thiết lập <code>IGNORE_CASE</code>: Tìm kiếm không phân biệt chữ hoa, chữ thường.</li>
+</ul><h3 data-bid="b4478"><strong>2. Viết test cho tìm kiếm không phân biệt chữ hoa, chữ thường</strong></h3><pre data-bid="b4479"><code class="language-rust">#[test]
+fn case_insensitive() {
+    let query = "rUsT";
+
+    let contents = "\
+Rust:
+safe, fast, productive.
+Pick three.
+Trust me.";
+
+    assert_eq!(
+        vec!["Rust:", "Trust me."],
+        search_case_insensitive(query, contents)
+    );
+}
+</code></pre><p data-bid="b4480">Với từ khóa <code>rUsT</code>, kết quả phải tìm được cả:</p><ul data-bid="b4481">
+<li><code>Rust:</code></li>
+<li><code>Trust me.</code></li>
+</ul><h3 data-bid="b4482"><strong>3. Triển khai </strong><code>search_case_insensitive()</code></h3><pre data-bid="b4483"><code class="language-rust">pub fn search_case_insensitive&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str,
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    let query = query.to_lowercase();
+
+    let mut results = Vec::new();
+
+    for line in contents.lines() {
+        if line.to_lowercase().contains(&amp;query) {
+            results.push(line);
+        }
+    }
+
+    results
+}
+</code></pre><p data-bid="b4484">Giải thích:</p><ul data-bid="b4485">
+<li><code>to_lowercase()</code>: Chuyển chuỗi thành chữ thường.</li>
+<li><code>line.to_lowercase()</code>: Chuyển từng dòng thành chữ thường trước khi tìm kiếm.</li>
+<li><code>contains(&amp;query)</code>: Kiểm tra từ khóa có xuất hiện hay không.</li>
+</ul><p data-bid="b4486">Như vậy, dù chữ hoa hay chữ thường, kết quả tìm kiếm vẫn giống nhau.</p><p data-bid="b4487"><strong>Lưu ý:</strong> <code>to_lowercase()</code> tạo ra một <code>String</code> mới. Cách triển khai này xử lý Unicode cơ bản nhưng không đảm bảo chính xác tuyệt đối cho mọi trường hợp Unicode phức tạp.</p><h3 data-bid="b4488"><strong>4. Sử dụng Environment Variable trong </strong><code>Config</code></h3><p data-bid="b4489">Thêm trường <code>ignore_case</code>:</p><pre data-bid="b4490"><code class="language-rust">pub struct Config {
+    pub query: String,
+    pub file_path: String,
+    pub ignore_case: bool,
+}
+</code></pre><p data-bid="b4491">Trong <code>Config::build()</code>:</p><pre data-bid="b4492"><code class="language-rust">let ignore_case = env::var("IGNORE_CASE").is_ok();
+
+Ok(Config {
+    query,
+    file_path,
+    ignore_case,
+})
+</code></pre><p data-bid="b4493">Giải thích:</p><pre data-bid="b4494"><code class="language-rust">env::var("IGNORE_CASE")
+</code></pre><p data-bid="b4495">Đọc giá trị Environment Variable và trả về:</p><pre data-bid="b4496"><code class="language-rust">Result&lt;String, VarError&gt;
+</code></pre><ul data-bid="b4497">
+<li><code>Ok(value)</code>: Biến môi trường tồn tại.</li>
+<li><code>Err(...)</code>: Biến môi trường không tồn tại hoặc không đọc được.</li>
+</ul><pre data-bid="b4498"><code class="language-rust">.is_ok()
+</code></pre><p data-bid="b4499">Kiểm tra kết quả có phải <code>Ok</code> hay không.</p><p data-bid="b4500">Trong ví dụ này, chúng ta chỉ quan tâm biến môi trường có tồn tại hay không, không quan tâm giá trị cụ thể.</p><h3 data-bid="b4501"><strong>5. Chọn hàm tìm kiếm trong </strong><code>run()</code></h3><pre data-bid="b4502"><code class="language-rust">let results = if config.ignore_case {
+    search_case_insensitive(&amp;config.query, &amp;contents)
+} else {
+    search(&amp;config.query, &amp;contents)
+};
+
+for line in results {
+    println!("{line}");
+}
+</code></pre><p data-bid="b4503">Nếu <code>ignore_case == true</code>, sử dụng tìm kiếm không phân biệt chữ hoa, chữ thường.</p><p data-bid="b4504">Ngược lại, sử dụng tìm kiếm thông thường.</p><h3 data-bid="b4505"><strong>6. Chạy chương trình</strong></h3><p data-bid="b4506"><strong>Không thiết lập Environment Variable:</strong></p><pre data-bid="b4507"><code class="language-bash">cargo run -- to poem.txt
+</code></pre><p data-bid="b4508">Kết quả chỉ tìm những dòng chứa <code>to</code> viết thường.</p><p data-bid="b4509"><strong>Thiết lập Environment Variable:</strong></p><p data-bid="b4510">macOS / Linux:</p><pre data-bid="b4511"><code class="language-bash">IGNORE_CASE=1 cargo run -- to poem.txt
+</code></pre><p data-bid="b4512">Windows PowerShell:</p><pre data-bid="b4513"><code class="language-powershell">$Env:IGNORE_CASE=1
+cargo run -- to poem.txt
+</code></pre><p data-bid="b4514">Xóa biến môi trường trên PowerShell:</p><pre data-bid="b4515"><code class="language-powershell">Remove-Item Env:IGNORE_CASE
+</code></pre><p data-bid="b4516">Khi bật <code>IGNORE_CASE</code>, kết quả sẽ bao gồm cả những dòng chứa <code>To</code> viết hoa.</p><p data-bid="b4517"><strong>Kiến thức cần nhớ:</strong></p><table data-bid="b4518">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>env::var()</code></td>
+<td>Đọc Environment Variable</td>
+</tr>
+<tr>
+<td><code>Result</code></td>
+<td>Biểu diễn kết quả đọc biến môi trường</td>
+</tr>
+<tr>
+<td><code>is_ok()</code></td>
+<td>Kiểm tra biến môi trường có tồn tại</td>
+</tr>
+<tr>
+<td><code>to_lowercase()</code></td>
+<td>Chuyển chuỗi thành chữ thường</td>
+</tr>
+<tr>
+<td><code>ignore_case</code></td>
+<td>Cấu hình chế độ tìm kiếm</td>
+</tr>
+</tbody>
+</table><p data-bid="b4519"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b4520">The Rust Programming Language+3</p><h2 data-bid="b4521"><strong>12.06 – Ghi lỗi vào stderr thay vì stdout (Redirecting Errors to Standard Error)</strong></h2><p data-bid="b4522"><a href="https://doc.rust-lang.org/stable/book/ch12-06-writing-to-stderr-instead-of-stdout.html?utm_source=chatgpt.com">Nguyên tác: Redirecting Errors to Standard Error</a></p><h3 data-bid="b4523"><strong>1. Phân biệt </strong><code>stdout</code><strong> và </strong><code>stderr</code></h3><p data-bid="b4524">Terminal có hai luồng output chính:</p><table data-bid="b4525">
+<thead>
+<tr>
+<th>Luồng</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stdout</code></td>
+<td>Xuất kết quả thông thường</td>
+</tr>
+<tr>
+<td><code>stderr</code></td>
+<td>Xuất thông báo lỗi</td>
+</tr>
+</tbody>
+</table><p data-bid="b4526">Rust cung cấp:</p><table data-bid="b4527">
+<thead>
+<tr>
+<th>Macro</th>
+<th>Luồng output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>println!()</code></td>
+<td>stdout</td>
+</tr>
+<tr>
+<td><code>eprintln!()</code></td>
+<td>stderr</td>
+</tr>
+</tbody>
+</table><p data-bid="b4528">Tại sao cần phân biệt?</p><p data-bid="b4529">Khi chạy chương trình, người dùng có thể chuyển hướng kết quả thành công vào file nhưng vẫn muốn nhìn thấy lỗi trên terminal.</p><h3 data-bid="b4530"><strong>2. Ví dụ về vấn đề</strong></h3><p data-bid="b4531">Chạy:</p><pre data-bid="b4532"><code class="language-bash">cargo run &gt; output.txt
+</code></pre><p data-bid="b4533">Dấu <code>&gt;</code> chuyển hướng <code>stdout</code> vào file <code>output.txt</code>.</p><p data-bid="b4534">Nếu chương trình đang sử dụng <code>println!()</code> để in thông báo lỗi, lỗi cũng bị ghi vào file thay vì hiển thị trên terminal.</p><p data-bid="b4535">Đây là hành vi không mong muốn.</p><h3 data-bid="b4536"><strong>3. Sử dụng </strong><code>eprintln!()</code><strong> để ghi lỗi</strong></h3><p data-bid="b4537">Thay vì:</p><pre data-bid="b4538"><code class="language-rust">println!("Problem parsing arguments: {err}");
+</code></pre><p data-bid="b4539">Sử dụng:</p><pre data-bid="b4540"><code class="language-rust">eprintln!("Problem parsing arguments: {err}");
+</code></pre><p data-bid="b4541">Tương tự, thay:</p><pre data-bid="b4542"><code class="language-rust">println!("Application error: {e}");
+</code></pre><p data-bid="b4543">Bằng:</p><pre data-bid="b4544"><code class="language-rust">eprintln!("Application error: {e}");
+</code></pre><p data-bid="b4545">Ví dụ <code>main()</code>:</p><pre data-bid="b4546"><code class="language-rust">fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+        eprintln!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+
+    if let Err(e) = run(config) {
+        eprintln!("Application error: {e}");
+        process::exit(1);
+    }
+}
+</code></pre><h3 data-bid="b4547"><strong>4. Kiểm tra kết quả</strong></h3><p data-bid="b4548">Chạy chương trình với tham số không hợp lệ:</p><pre data-bid="b4549"><code class="language-bash">cargo run &gt; output.txt
+</code></pre><p data-bid="b4550">Kết quả:</p><ul data-bid="b4551">
+<li>Thông báo lỗi vẫn hiển thị trên terminal vì được ghi vào <code>stderr</code>.</li>
+<li>File <code>output.txt</code> không chứa thông báo lỗi vì chỉ nhận <code>stdout</code>.</li>
+</ul><p data-bid="b4552">Chạy với tham số hợp lệ:</p><pre data-bid="b4553"><code class="language-bash">cargo run -- to poem.txt &gt; output.txt
+</code></pre><p data-bid="b4554">Lúc này, kết quả tìm kiếm được ghi vào <code>output.txt</code>.</p><p data-bid="b4555"><strong>Nguyên tắc cần nhớ:</strong></p><ul data-bid="b4556">
+<li>Kết quả xử lý thành công → <code>stdout</code>.</li>
+<li>Thông báo lỗi → <code>stderr</code>.</li>
+</ul><p data-bid="b4557">Đây là convention quan trọng khi xây dựng CLI vì người dùng có thể chuyển hướng kết quả mà không làm mất thông báo lỗi.</p><p data-bid="b4558"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b4559">The Rust Programming Language+1</p><h1 data-bid="b4560"><strong>Tổng kết chương 12</strong></h1><h2 data-bid="b4561"><strong>1. Kiến thức quan trọng</strong></h2><table data-bid="b4562">
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Cần nhớ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI Arguments</td>
+<td><code>std::env::args()</code></td>
+</tr>
+<tr>
+<td>Collection</td>
+<td><code>collect()</code> chuyển Iterator thành Collection</td>
+</tr>
+<tr>
+<td>File I/O</td>
+<td><code>fs::read_to_string()</code></td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Gom cấu hình vào <code>Config</code></td>
+</tr>
+<tr>
+<td>Error Handling</td>
+<td>Sử dụng <code>Result</code> thay cho <code>panic!</code> khi xử lý lỗi thông thường</td>
+</tr>
+<tr>
+<td><code>unwrap_or_else()</code></td>
+<td>Xử lý trường hợp <code>Err</code> tùy chỉnh</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>Trả lỗi về hàm gọi</td>
+</tr>
+<tr>
+<td><code>Box&lt;dyn Error&gt;</code></td>
+<td>Cho phép trả về nhiều loại lỗi</td>
+</tr>
+<tr>
+<td>Modularity</td>
+<td>Tách <code>main.rs</code> và <code>lib.rs</code></td>
+</tr>
+<tr>
+<td>TDD</td>
+<td>Viết test trước, triển khai code sau</td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>Xác định nguồn dữ liệu của tham chiếu trả về</td>
+</tr>
+<tr>
+<td>Iterator</td>
+<td><code>contents.lines()</code> để duyệt từng dòng</td>
+</tr>
+<tr>
+<td>String</td>
+<td><code>contains()</code>, <code>to_lowercase()</code></td>
+</tr>
+<tr>
+<td>Environment Variable</td>
+<td><code>env::var()</code></td>
+</tr>
+<tr>
+<td>Standard Output</td>
+<td><code>println!()</code></td>
+</tr>
+<tr>
+<td>Standard Error</td>
+<td><code>eprintln!()</code></td>
+</tr>
+</tbody>
+</table><h2 data-bid="b4563"><strong>2. Cấu trúc project cuối cùng</strong></h2><pre data-bid="b4564"><code class="language-plaintext">minigrep/
+├── Cargo.toml
+├── poem.txt
+├── src/
+│   ├── main.rs
+│   └── lib.rs
+└── tests/
+</code></pre><p data-bid="b4565">Vai trò:</p><ul data-bid="b4566">
+<li><code>main.rs</code>: Nhận tham số, tạo Config, gọi <code>run()</code> và xử lý lỗi.</li>
+<li><code>lib.rs</code>: Chứa các hàm <code>search()</code> và <code>search_case_insensitive()</code> cùng Unit Tests.</li>
+<li><code>tests/</code>: Chứa Integration Tests nếu cần.</li>
+</ul><h2 data-bid="b4567"><strong>3. Luồng hoạt động của chương trình</strong></h2><p data-bid="b4568"><strong>Command Line Arguments</strong></p><p data-bid="b4569">Nhận query và file_path</p><p data-bid="b4570"><strong>Config::build()</strong></p><p data-bid="b4571">Kiểm tra tham số và Environment Variable</p><p data-bid="b4572"><strong>run(config)</strong></p><p data-bid="b4573">Đọc file bằng fs::read_to_string()</p><p data-bid="b4574"><strong>search()</strong></p><p data-bid="b4575">Case-sensitive</p><p data-bid="b4576"><strong>search_case_insensitive()</strong></p><p data-bid="b4577">Case-insensitive</p><p data-bid="b4578"><strong>Output</strong></p><p data-bid="b4579">Kết quả → stdout | Lỗi → stderr</p><h2 data-bid="b4580"><strong>4. Những điểm nên hiểu sâu khi học Rust</strong></h2><p data-bid="b4581">Đặc biệt chú ý 6 kiến thức sau vì chúng xuất hiện thường xuyên khi phát triển ứng dụng thực tế:</p><ol data-bid="b4582">
+<li><strong>Ownership và </strong><code>clone()</code><strong>:</strong> Tại sao <code>Config</code> cần sở hữu dữ liệu thay vì chỉ mượn từ <code>args</code>.</li>
+<li><strong>Lifetime </strong><code>'a</code><strong>:</strong> Tại sao <code>search()</code> trả về <code>Vec&lt;&amp;'a str&gt;</code> và tham chiếu phụ thuộc vào <code>contents</code>.</li>
+<li><strong>Error Handling:</strong> Khi nào dùng <code>panic!</code>, <code>Result</code>, <code>?</code> và <code>Box&lt;dyn Error&gt;</code>.</li>
+<li><strong>Module Organization:</strong> Tại sao nên tách logic nghiệp vụ khỏi <code>main.rs</code>.</li>
+<li><strong>Iterator:</strong> Cách <code>lines()</code> và <code>for</code> phối hợp để xử lý từng dòng.</li>
+<li><strong>Environment Variables:</strong> Cách cấu hình hành vi chương trình mà không cần thay đổi tham số command line.</li>
+</ol><p data-bid="b4583"><strong>Kết luận:</strong> Chương 12 không chỉ dạy cách đọc file và nhận tham số. Kiến thức quan trọng nhất là cách tổ chức một ứng dụng CLI thực tế: tách cấu hình, tách logic, xử lý lỗi có kiểm soát, kiểm thử bằng TDD và quản lý đầu vào/đầu ra đúng chuẩn.</p>
+</main>
+<nav class="ch-nav"><a href="11-testing.html">← Chương 11: Kiểm thử tự động</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="13-functional.html">Chương 13: Iterator và Closure →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

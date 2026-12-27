@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -86 72 88" width="72" height="88"><!-- Adapted from crates.io (github.com/rust-lang/crates.io), MIT OR Apache-2.0 -->
+<path d="M26-52q-7-8 0-15t0-16" fill="none" stroke="#dfeae2" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+<path fill="#5b3a22" d="M22-52h8v18h-8zM-18-28h52V0h-52z"/><path stroke="#45290f" stroke-width="1.5" d="M-18-21h52M-18-14h52M-18-7h52"/>
+<path fill="#ffcf4d" d="M-10-20H2v11h-12zM20-20h9v11h-9z"/><path stroke="#5b3a22" stroke-width="1.5" d="M-4-20v11M-10-14.5H2M24.5-20v11"/>
+<path fill="#8a2a22" d="M7-20h9V0H7z"/>
+<path fill="#f4f8f4" d="M-25-25Q-26-31-20-33L6-51Q8-53 10-51L37-33Q43-30 41-25 37-21 32-26 27-22 22-26 16-22 10-26 4-21-2-26-8-22-13-26-19-21-25-25Z"/>
+</svg>

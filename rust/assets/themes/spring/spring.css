@@ -1,0 +1,11 @@
+/* Chủ đề Mùa xuân: header Tết, cành mai (chế độ sáng), pháo hoa (chế độ tối). Kích hoạt bằng html.rb-season-spring. */
+html.rb-season-spring body:has(#rb-progress)::before{background:url(img/tet-lantern.svg) right 100px top/auto 40px no-repeat,url(img/tet-tile.svg) left top/auto 40px repeat-x,linear-gradient(#e23b3b,#c81e1e);border-bottom-color:rgba(252,211,77,.6);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+html[data-theme=light] #rb-fw,html[data-theme=light] #rb-fw-snd,html:not(.rb-season-spring) #rb-fw,html:not(.rb-season-spring) #rb-fw-snd{display:none}
+#rb-fw-snd{position:fixed;top:5px;z-index:1000;background:#202225;color:#eee;border:1px solid #444;border-radius:8px;padding:6px 9px;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#rb-fw-snd{right:54px}
+html.rb-season-spring[data-theme=light] body:has(#rb-progress)::after{content:"";position:fixed;left:0;bottom:0;width:min(300px,calc(50vw - var(--rb-w) / 2 - 48px));aspect-ratio:330/195;background:url(img/mai-sprig.svg) 0 100%/contain no-repeat;pointer-events:none;z-index:1;opacity:.9;transform-origin:0 100%;animation:rb-grow 1.6s ease-out both}
+@media (max-width:1180px){html.rb-season-spring[data-theme=light] body:has(#rb-progress)::after{display:none}}
+@keyframes rb-grow{from{opacity:0;transform:scale(.8)}to{opacity:.9;transform:scale(1)}}
+#rb-fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+@media print{#rb-fw,#rb-fw-snd,body:has(#rb-progress)::after{display:none!important}}
+@media (prefers-reduced-motion:reduce){body:has(#rb-progress)::after{animation:none!important}}

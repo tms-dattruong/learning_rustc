@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 13: Iterator và Closure – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="12-io-project.html">← Chương 12: Dự án dòng lệnh I/O</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="14-cargo-crates.html">Chương 14: Cargo và Crates.io →</a></nav>
+<main data-chapter="c13">
+<h1 data-bid="b4584"><strong>Chương 13 – Các tính năng Functional Programming</strong></h1><p data-bid="b4585">Chương này giới thiệu cách Rust hỗ trợ phong cách lập trình Functional Programming thông qua <strong>Closures</strong> và <strong>Iterators</strong>, sau đó áp dụng chúng để cải thiện project <code>minigrep</code> ở Chương 12 và so sánh hiệu năng.</p><p data-bid="b4586">Mình sẽ tiếp tục theo cách đã thống nhất: giữ khoảng 80–90% kiến thức quan trọng, không bỏ khái niệm mới hoặc cơ chế hoạt động; lược bớt ví dụ trùng lặp và diễn giải dài dòng. Code minh họa sẽ được giữ lại kèm giải thích ngắn gọn.</p><h2 data-bid="b4587"><strong>Nội dung chương</strong></h2><ol data-bid="b4588">
+<li><strong>Closures</strong> – Hàm ẩn danh, có thể capture biến từ môi trường bên ngoài.</li>
+<li><strong>Iterators</strong> – Duyệt và xử lý dữ liệu theo từng phần tử.</li>
+<li><strong>Cải thiện project I/O</strong> – Áp dụng Closures và Iterators vào <code>minigrep</code>.</li>
+<li><strong>Performance</strong> – So sánh hiệu năng giữa vòng lặp và Iterator.</li>
+</ol><h2 data-bid="b4589"><strong>1. Closures – Hàm ẩn danh</strong></h2><h3 data-bid="b4590"><strong>1.1. Closure là gì?</strong></h3><p data-bid="b4591"><strong>Closure</strong> là một hàm không có tên (anonymous function), có thể:</p><ul data-bid="b4592">
+<li>Lưu vào biến.</li>
+<li>Truyền làm tham số cho hàm khác.</li>
+<li>Gọi thực thi ở một thời điểm khác.</li>
+<li>Truy cập và sử dụng biến trong phạm vi nơi nó được định nghĩa (<em>capture environment</em>).</li>
+</ul><p data-bid="b4593">Khác với function thông thường, Closure có thể capture các biến bên ngoài phạm vi của nó.</p><p data-bid="b4594">Ví dụ:</p><pre data-bid="b4595"><code class="language-rust">let x = 4;
+
+let equal_to_x = |z| z == x;
+
+assert!(equal_to_x(4));
+</code></pre><p data-bid="b4596">Trong ví dụ này:</p><ul data-bid="b4597">
+<li><code>x</code> được khai báo bên ngoài Closure.</li>
+<li><code>equal_to_x</code> sử dụng được <code>x</code> dù không truyền <code>x</code> làm tham số.</li>
+<li>Closure đã capture biến <code>x</code> từ môi trường bên ngoài.</li>
+</ul><h3 data-bid="b4598"><strong>1.2. Cú pháp Closure</strong></h3><p data-bid="b4599">Cú pháp cơ bản:</p><pre data-bid="b4600"><code class="language-rust">let closure = |parameters| {
+    // xử lý
+};
+</code></pre><p data-bid="b4601">Ví dụ:</p><pre data-bid="b4602"><code class="language-rust">let add_one = |x: i32| -&gt; i32 {
+    x + 1
+};
+
+println!("{}", add_one(5)); // 6
+</code></pre><p data-bid="b4603">Có thể viết ngắn gọn nếu phần thân chỉ có một biểu thức:</p><pre data-bid="b4604"><code class="language-rust">let add_one = |x| x + 1;
+</code></pre><p data-bid="b4605">So sánh với function:</p><pre data-bid="b4606"><code class="language-rust">fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+
+let add_one_closure = |x: i32| -&gt; i32 {
+    x + 1
+};
+</code></pre><table data-bid="b4607">
+<thead>
+<tr>
+<th>Function</th>
+<th>Closure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Có tên</td>
+<td>Thường không có tên</td>
+</tr>
+<tr>
+<td>Dùng từ khóa <code>fn</code></td>
+<td>Dùng <code>\\| \\|</code></td>
+</tr>
+<tr>
+<td>Thường phải khai báo kiểu tham số và kiểu trả về</td>
+<td>Compiler thường tự suy luận kiểu</td>
+</tr>
+<tr>
+<td>Không capture biến bên ngoài</td>
+<td>Có thể capture biến bên ngoài</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b4608"><strong>1.3. Compiler suy luận kiểu của Closure</strong></h3><p data-bid="b4609">Rust có thể tự suy luận kiểu tham số và kiểu trả về của Closure dựa trên cách sử dụng.</p><pre data-bid="b4610"><code class="language-rust">let example = |x| x;
+
+let s = example(String::from("hello"));
+</code></pre><p data-bid="b4611">Ở lần gọi đầu tiên, compiler xác định <code>x</code> có kiểu <code>String</code>. Kiểu này cũng được áp dụng cho những lần gọi tiếp theo.</p><p data-bid="b4612">Ví dụ sau sẽ không biên dịch:</p><pre data-bid="b4613"><code class="language-rust">let example = |x| x;
+
+let s = example(String::from("hello"));
+let n = example(5); // lỗi
+</code></pre><p data-bid="b4614">Vì Closure đã được xác định kiểu tham số là <code>String</code>, không thể tiếp tục truyền <code>i32</code>.</p><p data-bid="b4615"><strong>Lưu ý:</strong> Function có thể được gọi với nhiều kiểu khác nhau nếu được khai báo generic. Closure thông thường không tự trở thành generic theo cách đó.</p><h3 data-bid="b4616"><strong>1.4. Capture biến từ môi trường bên ngoài</strong></h3><p data-bid="b4617">Closure có thể sử dụng biến bên ngoài theo ba cách chính:</p><ol data-bid="b4618">
+<li>Immutable borrow – mượn bất biến.</li>
+<li>Mutable borrow – mượn khả biến.</li>
+<li>Take ownership – lấy quyền sở hữu.</li>
+</ol><p data-bid="b4619">Ví dụ:</p><pre data-bid="b4620"><code class="language-rust">let list = vec![1, 2, 3];
+
+let only_borrows = || println!("{:?}", list);
+
+only_borrows();
+println!("{:?}", list);
+</code></pre><p data-bid="b4621">Closure chỉ mượn bất biến <code>list</code>, vì vậy bên ngoài vẫn có thể sử dụng <code>list</code>.</p><p data-bid="b4622">Nếu cần thay đổi dữ liệu:</p><pre data-bid="b4623"><code class="language-rust">let mut list = vec![1, 2, 3];
+
+let mut borrows_mutably = || list.push(4);
+
+borrows_mutably();
+
+println!("{:?}", list);
+</code></pre><p data-bid="b4624">Closure mượn khả biến <code>list</code>, nên cần khai báo Closure bằng <code>mut</code> và không thể đồng thời sử dụng <code>list</code> theo cách xung đột với mutable borrow.</p><h4 data-bid="b4625"><strong>Dùng </strong><code>move</code><strong> để chuyển quyền sở hữu</strong></h4><p data-bid="b4626">Từ khóa <code>move</code> buộc Closure lấy ownership của các biến mà nó capture:</p><pre data-bid="b4627"><code class="language-rust">let list = vec![1, 2, 3];
+
+let closure = move || println!("{:?}", list);
+
+closure();
+
+// Không thể sử dụng list ở đây nếu ownership đã được chuyển.
+</code></pre><p data-bid="b4628"><code>move</code> đặc biệt hữu ích khi truyền Closure vào thread hoặc nơi Closure có thể tồn tại lâu hơn phạm vi biến ban đầu.</p><h3 data-bid="b4629"><strong>1.5. Ba trait của Closure: </strong><code>Fn</code><strong>, </strong><code>FnMut</code><strong>, </strong><code>FnOnce</code></h3><p data-bid="b4630">Rust phân loại Closure dựa trên cách chúng sử dụng biến đã capture.</p><table data-bid="b4631">
+<thead>
+<tr>
+<th>Trait</th>
+<th>Cách sử dụng</th>
+<th>Có thể gọi nhiều lần?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Fn</code></td>
+<td>Chỉ đọc dữ liệu đã capture</td>
+<td>Có</td>
+</tr>
+<tr>
+<td><code>FnMut</code></td>
+<td>Thay đổi dữ liệu đã capture</td>
+<td>Có</td>
+</tr>
+<tr>
+<td><code>FnOnce</code></td>
+<td>Có thể chuyển ownership dữ liệu đã capture</td>
+<td>Không đảm bảo</td>
+</tr>
+</tbody>
+</table><p data-bid="b4632">Ví dụ:</p><pre data-bid="b4633"><code class="language-rust">fn call_once&lt;F&gt;(f: F)
+where
+    F: FnOnce(),
+{
+    f();
+}
+</code></pre><p data-bid="b4634"><code>FnOnce</code> là trait cơ bản nhất: mọi Closure đều có thể được gọi ít nhất một lần theo trait này.</p><p data-bid="b4635">Một Closure có thể implement nhiều trait:</p><ul data-bid="b4636">
+<li>Nếu chỉ đọc dữ liệu: thường implement <code>Fn</code>, <code>FnMut</code>, <code>FnOnce</code>.</li>
+<li>Nếu thay đổi dữ liệu: implement <code>FnMut</code>, <code>FnOnce</code>.</li>
+<li>Nếu chuyển ownership dữ liệu ra khỏi Closure: chỉ còn <code>FnOnce</code>.</li>
+</ul><h3 data-bid="b4637"><strong>1.6. Ví dụ thực tế: </strong><code>unwrap_or_else</code></h3><p data-bid="b4638">Ở Chương 12, chúng ta đã sử dụng:</p><pre data-bid="b4639"><code class="language-rust">let value = option.unwrap_or_else(|| {
+    // Tạo giá trị mặc định
+});
+</code></pre><p data-bid="b4640"><code>unwrap_or_else()</code> nhận một Closure không có tham số.</p><ul data-bid="b4641">
+<li>Nếu <code>Option</code> là <code>Some(value)</code>, trả về <code>value</code>.</li>
+<li>Nếu là <code>None</code>, thực thi Closure và lấy kết quả làm giá trị mặc định.</li>
+</ul><p data-bid="b4642">Ví dụ:</p><pre data-bid="b4643"><code class="language-rust">let user_preference = None;
+
+let color = user_preference.unwrap_or_else(|| {
+    String::from("Blue")
+});
+</code></pre><p data-bid="b4644">Điểm quan trọng: Closure chỉ được thực thi khi cần thiết. Nếu giá trị đã là <code>Some</code>, Closure không chạy.</p><h2 data-bid="b4645"><strong>2. Iterators – Xử lý một chuỗi phần tử</strong></h2><h3 data-bid="b4646"><strong>2.1. Iterator là gì?</strong></h3><p data-bid="b4647"><strong>Iterator</strong> là cơ chế cho phép xử lý lần lượt các phần tử trong một tập dữ liệu mà không cần tự quản lý index và điều kiện kết thúc vòng lặp.</p><p data-bid="b4648">Ví dụ:</p><pre data-bid="b4649"><code class="language-rust">let v1 = vec![1, 2, 3];
+
+let v1_iter = v1.iter();
+</code></pre><p data-bid="b4650">Iterator được tạo nhưng chưa thực hiện công việc nào.</p><p data-bid="b4651">Rust sử dụng cơ chế <strong>Lazy Evaluation</strong>: Iterator chỉ thực sự xử lý dữ liệu khi có thao tác tiêu thụ nó.</p><p data-bid="b4652">Ví dụ:</p><pre data-bid="b4653"><code class="language-rust">let v1 = vec![1, 2, 3];
+
+for val in v1.iter() {
+    println!("{val}");
+}
+</code></pre><p data-bid="b4654">Vòng <code>for</code> sẽ lần lượt lấy từng phần tử từ Iterator.</p><h3 data-bid="b4655"><strong>2.2. Trait </strong><code>Iterator</code><strong> và phương thức </strong><code>next()</code></h3><p data-bid="b4656">Các Iterator trong Rust đều implement trait <code>Iterator</code>.</p><p data-bid="b4657">Cấu trúc đơn giản:</p><pre data-bid="b4658"><code class="language-rust">pub trait Iterator {
+    type Item;
+
+    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;;
+}
+</code></pre><p data-bid="b4659">Trong đó:</p><ul data-bid="b4660">
+<li><code>Item</code>: kiểu dữ liệu của phần tử Iterator trả về.</li>
+<li><code>next()</code>: lấy phần tử tiếp theo.</li>
+<li><code>Some(value)</code>: còn phần tử.</li>
+<li><code>None</code>: đã hết phần tử.</li>
+</ul><p data-bid="b4661">Ví dụ:</p><pre data-bid="b4662"><code class="language-rust">let v1 = vec![1, 2, 3];
+let mut iter = v1.iter();
+
+assert_eq!(iter.next(), Some(&amp;1));
+assert_eq!(iter.next(), Some(&amp;2));
+assert_eq!(iter.next(), Some(&amp;3));
+assert_eq!(iter.next(), None);
+</code></pre><p data-bid="b4663"><strong>Tại sao cần </strong><code>mut</code><strong>?</strong></p><p data-bid="b4664">Mỗi lần gọi <code>next()</code>, trạng thái bên trong Iterator thay đổi để chuyển sang phần tử tiếp theo. Vì vậy, Iterator cần được khai báo mutable khi gọi trực tiếp <code>next()</code>.</p><h3 data-bid="b4665"><strong>2.3. Phân biệt </strong><code>iter()</code><strong>, </strong><code>into_iter()</code><strong>, </strong><code>iter_mut()</code></h3><p data-bid="b4666">Đây là ba phương thức quan trọng:</p><table data-bid="b4667">
+<thead>
+<tr>
+<th>Phương thức</th>
+<th>Giá trị nhận được</th>
+<th>Ownership</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iter()</code></td>
+<td><code>&amp;T</code></td>
+<td>Mượn bất biến</td>
+</tr>
+<tr>
+<td><code>iter_mut()</code></td>
+<td><code>&amp;mut T</code></td>
+<td>Mượn khả biến</td>
+</tr>
+<tr>
+<td><code>into_iter()</code></td>
+<td><code>T</code></td>
+<td>Lấy ownership</td>
+</tr>
+</tbody>
+</table><p data-bid="b4668">Ví dụ:</p><pre data-bid="b4669"><code class="language-rust">let v = vec![1, 2, 3];
+
+// Mượn bất biến
+for item in v.iter() {
+    println!("{item}");
+}
+
+// Mượn khả biến
+let mut v = vec![1, 2, 3];
+
+for item in v.iter_mut() {
+    *item += 1;
+}
+
+// Chuyển ownership
+let v = vec![1, 2, 3];
+
+for item in v.into_iter() {
+    println!("{item}");
+}
+</code></pre><p data-bid="b4670">Khi dùng <code>into_iter()</code>, quyền sở hữu các phần tử được chuyển cho Iterator. Vì vậy, không thể tiếp tục sử dụng <code>v</code> như trước.</p><h3 data-bid="b4671"><strong>2.4. Consuming adaptors – Phương thức tiêu thụ Iterator</strong></h3><p data-bid="b4672">Một số phương thức lấy ownership của Iterator và tiêu thụ các phần tử bên trong.</p><p data-bid="b4673">Ví dụ <code>sum()</code>:</p><pre data-bid="b4674"><code class="language-rust">let v = vec![1, 2, 3];
+
+let total: i32 = v.iter().sum();
+
+assert_eq!(total, 6);
+</code></pre><p data-bid="b4675"><code>sum()</code> gọi <code>next()</code> liên tục cho đến khi Iterator trả về <code>None</code>, sau đó trả về tổng.</p><p data-bid="b4676">Một số phương thức tiêu thụ phổ biến:</p><ul data-bid="b4677">
+<li><code>sum()</code>: tính tổng.</li>
+<li><code>collect()</code>: thu thập kết quả thành collection.</li>
+<li><code>count()</code>: đếm số phần tử.</li>
+<li><code>for_each()</code>: thực hiện hành động với từng phần tử.</li>
+<li><code>fold()</code>: tích lũy kết quả qua từng phần tử.</li>
+</ul><p data-bid="b4678">Ví dụ <code>collect()</code>:</p><pre data-bid="b4679"><code class="language-rust">let v = vec![1, 2, 3];
+
+let result: Vec&lt;i32&gt; = v.iter()
+    .map(|x| x * 2)
+    .collect();
+
+// [2, 4, 6]
+</code></pre><h3 data-bid="b4680"><strong>2.5. Iterator adaptors – Phương thức tạo Iterator mới</strong></h3><p data-bid="b4681">Khác với consuming adaptors, Iterator adaptors không tiêu thụ Iterator ngay lập tức. Chúng tạo ra một Iterator mới.</p><p data-bid="b4682">Một số phương thức thường dùng:</p><table data-bid="b4683">
+<thead>
+<tr>
+<th>Phương thức</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map()</code></td>
+<td>Biến đổi từng phần tử</td>
+</tr>
+<tr>
+<td><code>filter()</code></td>
+<td>Giữ lại phần tử thỏa điều kiện</td>
+</tr>
+<tr>
+<td><code>filter_map()</code></td>
+<td>Kết hợp lọc và biến đổi</td>
+</tr>
+<tr>
+<td><code>enumerate()</code></td>
+<td>Thêm index cho từng phần tử</td>
+</tr>
+<tr>
+<td><code>take()</code></td>
+<td>Lấy một số lượng phần tử đầu tiên</td>
+</tr>
+<tr>
+<td><code>skip()</code></td>
+<td>Bỏ qua một số phần tử đầu tiên</td>
+</tr>
+<tr>
+<td><code>zip()</code></td>
+<td>Ghép các phần tử từ hai Iterator</td>
+</tr>
+</tbody>
+</table><p data-bid="b4684">Ví dụ <code>map()</code>:</p><pre data-bid="b4685"><code class="language-rust">let v = vec![1, 2, 3];
+
+let result: Vec&lt;i32&gt; = v.iter()
+    .map(|x| x + 1)
+    .collect();
+
+// [2, 3, 4]
+</code></pre><p data-bid="b4686">Ví dụ <code>filter()</code>:</p><pre data-bid="b4687"><code class="language-rust">let v = vec![1, 2, 3, 4, 5];
+
+let result: Vec&lt;i32&gt; = v.iter()
+    .filter(|x| **x &gt; 2)
+    .copied()
+    .collect();
+
+// [3, 4, 5]
+</code></pre><p data-bid="b4688">Ở đây:</p><ul data-bid="b4689">
+<li><code>filter()</code> chỉ giữ lại phần tử lớn hơn 2.</li>
+<li><code>copied()</code> chuyển từ tham chiếu <code>&amp;i32</code> thành giá trị <code>i32</code>.</li>
+<li><code>collect()</code> thu thập kết quả thành <code>Vec&lt;i32&gt;</code>.</li>
+</ul><p data-bid="b4690"><strong>Lưu ý:</strong> Iterator adapters là lazy. Nếu chỉ gọi <code>map()</code> hoặc <code>filter()</code> mà không có thao tác tiêu thụ như <code>collect()</code> hoặc <code>for_each()</code>, chúng chưa xử lý dữ liệu.</p><h3 data-bid="b4691"><strong>2.6. Tạo Iterator riêng bằng trait </strong><code>Iterator</code></h3><p data-bid="b4692">Bạn có thể tự tạo một kiểu dữ liệu hỗ trợ Iterator bằng cách implement trait <code>Iterator</code>.</p><p data-bid="b4693">Ví dụ:</p><pre data-bid="b4694"><code class="language-rust">struct Counter {
+    count: u32,
+}
+
+impl Counter {
+    fn new() -&gt; Counter {
+        Counter { count: 0 }
+    }
+}
+
+impl Iterator for Counter {
+    type Item = u32;
+
+    fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt; {
+        self.count += 1;
+
+        if self.count &lt; 6 {
+            Some(self.count)
+        } else {
+            None
+        }
+    }
+}
+</code></pre><p data-bid="b4695">Sử dụng:</p><pre data-bid="b4696"><code class="language-rust">let mut counter = Counter::new();
+
+while let Some(value) = counter.next() {
+    println!("{value}");
+}
+</code></pre><p data-bid="b4697">Kết quả: <code>1, 2, 3, 4, 5</code>.</p><p data-bid="b4698">Khi implement Iterator, bạn chỉ cần định nghĩa <code>Item</code> và <code>next()</code>. Nhiều phương thức khác như <code>map()</code>, <code>filter()</code>, <code>sum()</code> đã được Rust cung cấp sẵn thông qua trait.</p><h3 data-bid="b4699"><strong>2.7. Closure kết hợp với </strong><code>filter()</code></h3><p data-bid="b4700">Một điểm quan trọng là Iterator có thể nhận Closure để tùy chỉnh cách xử lý dữ liệu.</p><p data-bid="b4701">Ví dụ: lọc danh sách giày theo kích thước.</p><pre data-bid="b4702"><code class="language-rust">struct Shoe {
+    size: u32,
+    style: String,
+}
+
+fn shoes_in_size(shoes: Vec&lt;Shoe&gt;, shoe_size: u32) -&gt; Vec&lt;Shoe&gt; {
+    shoes
+        .into_iter()
+        .filter(|shoe| shoe.size == shoe_size)
+        .collect()
+}
+</code></pre><p data-bid="b4703">Giải thích:</p><ol data-bid="b4704">
+<li><code>into_iter()</code> lấy ownership của danh sách giày.</li>
+<li><code>filter()</code> nhận Closure để kiểm tra kích thước từng chiếc.</li>
+<li>Nếu Closure trả về <code>true</code>, phần tử được giữ lại.</li>
+<li><code>collect()</code> thu thập kết quả thành <code>Vec&lt;Shoe&gt;</code>.</li>
+</ol><p data-bid="b4705">Ở đây Closure capture biến <code>shoe_size</code> từ môi trường bên ngoài.</p><h3 data-bid="b4706"><strong>2.8. Tổng kết về Closures</strong></h3><table data-bid="b4707">
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\\|x\\| x + 1</code></td>
+<td>Cú pháp Closure</td>
+</tr>
+<tr>
+<td>Capture</td>
+<td>Sử dụng biến bên ngoài</td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td>Chuyển ownership vào Closure</td>
+</tr>
+<tr>
+<td><code>FnOnce</code></td>
+<td>Closure có thể được gọi một lần</td>
+</tr>
+<tr>
+<td><code>FnMut</code></td>
+<td>Closure có thể thay đổi dữ liệu đã capture</td>
+</tr>
+<tr>
+<td><code>Fn</code></td>
+<td>Closure không thay đổi dữ liệu đã capture</td>
+</tr>
+</tbody>
+</table><p data-bid="b4708"><strong>Điểm cần nhớ:</strong> <code>move</code> quyết định cách Closure lấy dữ liệu từ môi trường, còn <code>Fn</code>, <code>FnMut</code>, <code>FnOnce</code> phụ thuộc vào cách Closure sử dụng dữ liệu đó.</p><h2 data-bid="b4709"><strong>3. Cải thiện project I/O bằng Closures và Iterators</strong></h2><p data-bid="b4710">Ở Chương 12, project <code>minigrep</code> đã hoạt động. Tuy nhiên, một số đoạn code vẫn có thể được viết ngắn gọn và hiệu quả hơn.</p><p data-bid="b4711">Chương này tập trung cải thiện hai phần:</p><ul data-bid="b4712">
+<li><code>Config::build()</code>: xử lý command-line arguments.</li>
+<li><code>search()</code>: tìm kiếm nội dung trong file.</li>
+</ul><h3 data-bid="b4713"><strong>3.1. Loại bỏ </strong><code>clone()</code><strong> khi xử lý arguments</strong></h3><p data-bid="b4714">Ở Chương 12, chúng ta sử dụng:</p><pre data-bid="b4715"><code class="language-rust">let args: Vec&lt;String&gt; = env::args().collect();
+
+let query = args[1].clone();
+let file_path = args[2].clone();
+</code></pre><p data-bid="b4716">Vấn đề:</p><ul data-bid="b4717">
+<li><code>args</code> chứa các giá trị <code>String</code>.</li>
+<li><code>Config::build()</code> chỉ mượn <code>args</code>.</li>
+<li>Muốn <code>Config</code> sở hữu dữ liệu, chúng ta phải gọi <code>clone()</code>.</li>
+<li><code>clone()</code> tạo bản sao dữ liệu và có thể phát sinh cấp phát bộ nhớ.</li>
+</ul><p data-bid="b4718">Giải pháp: truyền Iterator trực tiếp vào <code>Config::build()</code> để chuyển ownership các <code>String</code> cần thiết, thay vì clone.</p><p data-bid="b4719">Trong <code>main()</code>:</p><pre data-bid="b4720"><code class="language-rust">let config = Config::build(env::args())
+    .unwrap_or_else(|err| {
+        eprintln!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+</code></pre><p data-bid="b4721">Thay vì:</p><pre data-bid="b4722"><code class="language-rust">let args: Vec&lt;String&gt; = env::args().collect();
+Config::build(&amp;args);
+</code></pre><h3 data-bid="b4723"><strong>3.2. Thay đổi tham số của </strong><code>Config::build()</code></h3><p data-bid="b4724">Trước đây:</p><pre data-bid="b4725"><code class="language-rust">fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt;
+</code></pre><p data-bid="b4726">Sau khi cải thiện:</p><pre data-bid="b4727"><code class="language-rust">fn build(
+    mut args: impl Iterator&lt;Item = String&gt;
+) -&gt; Result&lt;Config, &amp;'static str&gt;
+</code></pre><p data-bid="b4728">Ý nghĩa:</p><ul data-bid="b4729">
+<li><code>impl Iterator&lt;Item = String&gt;</code>: nhận bất kỳ kiểu dữ liệu nào implement <code>Iterator</code> và trả về <code>String</code>.</li>
+<li><code>mut args</code>: cho phép gọi <code>next()</code> để duyệt Iterator.</li>
+<li>Hàm nhận ownership của Iterator.</li>
+</ul><h3 data-bid="b4730"><strong>3.3. Sử dụng </strong><code>next()</code><strong> thay cho index</strong></h3><p data-bid="b4731">Code hoàn chỉnh của <code>Config::build()</code>:</p><pre data-bid="b4732"><code class="language-rust">impl Config {
+    fn build(
+        mut args: impl Iterator&lt;Item = String&gt;
+    ) -&gt; Result&lt;Config, &amp;'static str&gt; {
+        // Bỏ qua tên chương trình
+        args.next();
+
+        let query = match args.next() {
+            Some(arg) =&gt; arg,
+            None =&gt; return Err("Didn't get a query string"),
+        };
+
+        let file_path = match args.next() {
+            Some(arg) =&gt; arg,
+            None =&gt; return Err("Didn't get a file path"),
+        };
+
+        let ignore_case = env::var("IGNORE_CASE").is_ok();
+
+        Ok(Config {
+            query,
+            file_path,
+            ignore_case,
+        })
+    }
+}
+</code></pre><p data-bid="b4733">Giải thích:</p><table data-bid="b4734">
+<thead>
+<tr>
+<th>Lệnh</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>args.next()</code> lần 1</td>
+<td>Bỏ qua tên chương trình</td>
+</tr>
+<tr>
+<td><code>args.next()</code> lần 2</td>
+<td>Lấy từ khóa tìm kiếm</td>
+</tr>
+<tr>
+<td><code>args.next()</code> lần 3</td>
+<td>Lấy đường dẫn file</td>
+</tr>
+<tr>
+<td><code>Some(arg)</code></td>
+<td>Có argument</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>Không có argument</td>
+</tr>
+</tbody>
+</table><p data-bid="b4735">Điểm quan trọng: <code>next()</code> trả về ownership của <code>String</code>, vì vậy có thể chuyển trực tiếp vào <code>Config</code> mà không cần <code>clone()</code>.</p><h3 data-bid="b4736"><strong>3.4. Cải thiện hàm </strong><code>search()</code><strong> bằng Iterator</strong></h3><p data-bid="b4737">Ở Chương 12, hàm <code>search()</code> sử dụng vòng lặp và một biến <code>results</code> có thể thay đổi:</p><pre data-bid="b4738"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    let mut results = Vec::new();
+
+    for line in contents.lines() {
+        if line.contains(query) {
+            results.push(line);
+        }
+    }
+
+    results
+}
+</code></pre><p data-bid="b4739">Có thể viết ngắn gọn hơn bằng Iterator:</p><pre data-bid="b4740"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str
+) -&gt; Vec&lt;&amp;'a str&gt; {
+    contents
+        .lines()
+        .filter(|line| line.contains(query))
+        .collect()
+}
+</code></pre><p data-bid="b4741">Giải thích:</p><ol data-bid="b4742">
+<li><code>lines()</code>: tạo Iterator từ các dòng trong nội dung.</li>
+<li><code>filter()</code>: chỉ giữ lại dòng chứa <code>query</code>.</li>
+<li><code>collect()</code>: thu thập kết quả thành <code>Vec</code>.</li>
+</ol><p data-bid="b4743"><strong>Lợi ích:</strong></p><ul data-bid="b4744">
+<li>Không cần tạo <code>results</code> mutable.</li>
+<li>Không cần tự viết vòng lặp và <code>push()</code>.</li>
+<li>Code ngắn gọn, dễ đọc.</li>
+<li>Giảm trạng thái mutable, giúp dễ mở rộng xử lý song song trong tương lai.</li>
+</ul><h3 data-bid="b4745"><strong>3.5. Trả về Iterator thay vì </strong><code>Vec</code></h3><p data-bid="b4746">Có thể cải thiện thêm bằng cách để <code>search()</code> trả về Iterator trực tiếp.</p><p data-bid="b4747">Thay đổi kiểu trả về:</p><pre data-bid="b4748"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str
+) -&gt; impl Iterator&lt;Item = &amp;'a str&gt;
+</code></pre><p data-bid="b4749">Implementation:</p><pre data-bid="b4750"><code class="language-rust">pub fn search&lt;'a&gt;(
+    query: &amp;str,
+    contents: &amp;'a str
+) -&gt; impl Iterator&lt;Item = &amp;'a str&gt; {
+    contents
+        .lines()
+        .filter(move |line| line.contains(query))
+}
+</code></pre><p data-bid="b4751">Ở đây:</p><ul data-bid="b4752">
+<li><code>impl Iterator&lt;Item = &amp;'a str&gt;</code>: hàm trả về một kiểu Iterator, mỗi phần tử là <code>&amp;str</code>.</li>
+<li>Không gọi <code>collect()</code>, nên không cần tạo <code>Vec</code> chứa toàn bộ kết quả.</li>
+<li>Iterator chỉ xử lý dữ liệu khi được tiêu thụ.</li>
+</ul><p data-bid="b4753">Trong <code>run()</code>:</p><pre data-bid="b4754"><code class="language-rust">for line in search(&amp;config.query, &amp;contents) {
+    println!("{line}");
+}
+</code></pre><p data-bid="b4755">Kết quả được in ra từng dòng khi tìm thấy, thay vì phải thu thập toàn bộ kết quả trước.</p><p data-bid="b4756">Lưu ý: Khi thay đổi kiểu trả về của <code>search()</code>, cần cập nhật các test tương ứng để kiểm tra Iterator, chẳng hạn dùng <code>collect()</code> trong test.</p><h2 data-bid="b4757"><strong>4. Performance – Hiệu năng của Loop và Iterator</strong></h2><p data-bid="b4758">Một câu hỏi thường gặp:</p><p data-bid="b4759"><strong>Dùng Iterator có chậm hơn vòng lặp </strong><code>for</code><strong> không?</strong></p><p data-bid="b4760">Rust Book thực hiện benchmark bằng cách tìm từ <code>the</code> trong toàn bộ nội dung cuốn <em>The Adventures of Sherlock Holmes</em>.</p><p data-bid="b4761">Kết quả:</p><table data-bid="b4762">
+<thead>
+<tr>
+<th>Cách triển khai</th>
+<th>Thời gian trung bình</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for</code> loop</td>
+<td>19,620,300 ns</td>
+</tr>
+<tr>
+<td>Iterator</td>
+<td>19,234,900 ns</td>
+</tr>
+</tbody>
+</table><p data-bid="b4763">Hai cách có hiệu năng gần như tương đương.</p><h3 data-bid="b4764"><strong>4.1. Zero-cost abstractions</strong></h3><p data-bid="b4765">Rust sử dụng khái niệm <strong>Zero-cost abstractions</strong>.</p><p data-bid="b4766">Có nghĩa là:</p><ul data-bid="b4767">
+<li>Có thể viết code ở mức trừu tượng cao, dễ đọc và dễ bảo trì.</li>
+<li>Compiler tối ưu code thành dạng máy có hiệu năng tương đương với cách viết thủ công ở mức thấp.</li>
+<li>Không phải trả thêm chi phí runtime đáng kể chỉ vì sử dụng abstraction.</li>
+</ul><p data-bid="b4768">Ví dụ, Iterator có thể được compiler tối ưu thông qua:</p><ul data-bid="b4769">
+<li>Loop unrolling.</li>
+<li>Loại bỏ kiểm tra giới hạn truy cập mảng khi có thể chứng minh an toàn.</li>
+<li>Các tối ưu hóa khác trong quá trình biên dịch.</li>
+</ul><p data-bid="b4770">Vì vậy, không nên mặc định rằng vòng <code>for</code> luôn nhanh hơn Iterator.</p><p data-bid="b4771"><strong>Kết luận:</strong> Hãy ưu tiên Iterator khi nó giúp code rõ ràng, dễ đọc. Chỉ tối ưu theo hướng khác khi benchmark thực tế cho thấy có vấn đề về hiệu năng.</p><h2 data-bid="b4772"><strong>5. Tổng kết Chương 13</strong></h2><h3 data-bid="b4773"><strong>Các kiến thức cần nhớ</strong></h3><table data-bid="b4774">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Closure</td>
+<td>Hàm ẩn danh, có thể capture biến bên ngoài</td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td>Chuyển ownership biến vào Closure</td>
+</tr>
+<tr>
+<td><code>FnOnce</code></td>
+<td>Có thể gọi một lần</td>
+</tr>
+<tr>
+<td><code>FnMut</code></td>
+<td>Có thể thay đổi dữ liệu đã capture</td>
+</tr>
+<tr>
+<td><code>Fn</code></td>
+<td>Không thay đổi dữ liệu đã capture</td>
+</tr>
+<tr>
+<td>Iterator</td>
+<td>Xử lý tuần tự các phần tử</td>
+</tr>
+<tr>
+<td><code>next()</code></td>
+<td>Lấy phần tử tiếp theo</td>
+</tr>
+<tr>
+<td><code>iter()</code></td>
+<td>Duyệt bằng immutable reference</td>
+</tr>
+<tr>
+<td><code>iter_mut()</code></td>
+<td>Duyệt bằng mutable reference</td>
+</tr>
+<tr>
+<td><code>into_iter()</code></td>
+<td>Duyệt bằng ownership</td>
+</tr>
+<tr>
+<td><code>map()</code></td>
+<td>Biến đổi từng phần tử</td>
+</tr>
+<tr>
+<td><code>filter()</code></td>
+<td>Lọc phần tử</td>
+</tr>
+<tr>
+<td><code>collect()</code></td>
+<td>Thu thập kết quả thành collection</td>
+</tr>
+<tr>
+<td><code>Zero-cost abstractions</code></td>
+<td>Abstraction không tạo thêm runtime overhead đáng kể</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b4775"><strong>Những điểm quan trọng nhất</strong></h3><ol data-bid="b4776">
+<li><strong>Closure</strong> giúp truyền hành vi xử lý dưới dạng giá trị và tái sử dụng code.</li>
+<li>Closure có thể capture biến bên ngoài bằng immutable borrow, mutable borrow hoặc ownership.</li>
+<li><code>Fn</code>, <code>FnMut</code>, <code>FnOnce</code> quyết định cách Closure có thể được gọi.</li>
+<li><strong>Iterator</strong> giúp xử lý dữ liệu tuần tự mà không cần tự quản lý index.</li>
+<li>Iterator có tính lazy, cần consuming method để thực sự xử lý dữ liệu.</li>
+<li>Kết hợp <code>map()</code>, <code>filter()</code>, <code>collect()</code> giúp code ngắn gọn và dễ đọc.</li>
+<li>Iterator thường có hiệu năng tương đương vòng lặp thủ công nhờ Zero-cost abstractions.</li>
+</ol><h3 data-bid="b4777"><strong>Tài liệu gốc</strong></h3><ul data-bid="b4778">
+<li><a href="https://doc.rust-lang.org/stable/book/ch13-00-functional-features.html?utm_source=chatgpt.com">13.0 – Functional Language Features</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch13-01-closures.html?utm_source=chatgpt.com">13.1 – Closures</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch13-02-iterators.html?utm_source=chatgpt.com">13.2 – Iterators</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch13-03-improving-our-io-project.html?utm_source=chatgpt.com">13.3 – Improving Our I/O Project</a></li>
+<li><a href="https://doc.rust-lang.org/stable/book/ch13-04-performance.html?utm_source=chatgpt.com">13.4 – Performance</a></li>
+</ul>
+</main>
+<nav class="ch-nav"><a href="12-io-project.html">← Chương 12: Dự án dòng lệnh I/O</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="14-cargo-crates.html">Chương 14: Cargo và Crates.io →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

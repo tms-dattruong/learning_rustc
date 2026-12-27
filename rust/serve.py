@@ -116,6 +116,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
+    def end_headers(self) -> None:
+        # Static files: make the browser revalidate so edited CSS/JS shows up on reload.
+        if not self.path.startswith("/api/"):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def log_message(self, fmt: str, *args) -> None:
         if self.path.startswith("/api/"):
             return

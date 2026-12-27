@@ -460,5 +460,329 @@
     "end": 45,
     "quote": "Có thể viết tương đương bằng cú pháp Generic:",
     "ts": 1798035811877
+  },
+  {
+    "id": "hmy46y7shtwtp",
+    "bid": "b4143",
+    "start": 0,
+    "end": 28,
+    "quote": "Một test thường gồm ba bước:\nSetup: Chuẩn bị dữ liệu.\nExecute: Thực thi chức năng cần kiểm thử.\nAssert: So sánh kết quả thực tế với kết quả mong đợi.",
+    "ts": 1798275748337,
+    "parts": [
+      {
+        "start": 0,
+        "end": 28,
+        "quote": "Một test thường gồm ba bước:",
+        "bid": "b4143"
+      },
+      {
+        "start": 1,
+        "end": 121,
+        "quote": "Setup: Chuẩn bị dữ liệu.\nExecute: Thực thi chức năng cần kiểm thử.\nAssert: So sánh kết quả thực tế với kết quả mong đợi.",
+        "bid": "b4144"
+      }
+    ]
+  },
+  {
+    "id": "hmy47xzyy7cre",
+    "bid": "b4321",
+    "start": 0,
+    "end": 70,
+    "quote": "Dấu -- phân tách tham số của Cargo và tham số truyền cho chương trình.",
+    "ts": 1798277417818
+  },
+  {
+    "id": "hmy48end80cc4",
+    "bid": "b4331",
+    "start": 0,
+    "end": 64,
+    "quote": "Lưu ý: Phần tử đầu tiên luôn là tên hoặc đường dẫn chương trình.",
+    "ts": 1798278194636
+  },
+  {
+    "id": "hmy48erc90ug0",
+    "bid": "b4331",
+    "start": 0,
+    "end": 64,
+    "quote": "Lưu ý: Phần tử đầu tiên luôn là tên hoặc đường dẫn chương trình.",
+    "ts": 1798278199785
+  },
+  {
+    "id": "hmy4e3sx2ac45",
+    "bid": "b4340",
+    "start": 0,
+    "end": 22,
+    "quote": "4. args() và args_os()",
+    "ts": 1798287766310
+  },
+  {
+    "id": "hmy4ejmwwkmmg",
+    "bid": "b4384",
+    "start": 0,
+    "end": 73,
+    "quote": "args sở hữu các giá trị String. Hàm Config::new chỉ mượn slice &[String].\nChúng ta cần tạo các String mới để Config sở hữu dữ liệu riêng.\nclone() sao chép dữ liệu, giúp đơn giản hóa việc quản lý Ownership và Lifetimes.",
+    "ts": 1798288505024,
+    "parts": [
+      {
+        "start": 0,
+        "end": 73,
+        "quote": "args sở hữu các giá trị String. Hàm Config::new chỉ mượn slice &[String].",
+        "bid": "b4384"
+      },
+      {
+        "start": 0,
+        "end": 63,
+        "quote": "Chúng ta cần tạo các String mới để Config sở hữu dữ liệu riêng.",
+        "bid": "b4385"
+      },
+      {
+        "start": 0,
+        "end": 80,
+        "quote": "clone() sao chép dữ liệu, giúp đơn giản hóa việc quản lý Ownership và Lifetimes.",
+        "bid": "b4386"
+      }
+    ]
+  },
+  {
+    "id": "hmy4eqk6jkaql",
+    "bid": "b4396",
+    "start": 1,
+    "end": 79,
+    "quote": "unwrap_or_else(): Lấy giá trị bên trong Ok, hoặc thực thi closure khi gặp Err.",
+    "ts": 1798288828075
+  },
+  {
+    "id": "hmy4ew963ws0g",
+    "bid": "b4413",
+    "start": 0,
+    "end": 42,
+    "quote": "5. Tổ chức project thành main.rs và lib.rs\nĐây là nguyên tắc quan trọng khi xây dựng Binary Project trong Rust.",
+    "ts": 1798289093739,
+    "parts": [
+      {
+        "start": 0,
+        "end": 42,
+        "quote": "5. Tổ chức project thành main.rs và lib.rs",
+        "bid": "b4413"
+      },
+      {
+        "start": 0,
+        "end": 68,
+        "quote": "Đây là nguyên tắc quan trọng khi xây dựng Binary Project trong Rust.",
+        "bid": "b4414"
+      }
+    ]
+  },
+  {
+    "id": "hmy4ey43c7g5v",
+    "bid": "b4426",
+    "start": 0,
+    "end": 16,
+    "quote": "1. Quy trình TDD\nTDD (Test-Driven Development) là phương pháp phát triển phần mềm dựa trên kiểm thử.",
+    "ts": 1798289180472,
+    "parts": [
+      {
+        "start": 0,
+        "end": 16,
+        "quote": "1. Quy trình TDD",
+        "bid": "b4426"
+      },
+      {
+        "start": 0,
+        "end": 83,
+        "quote": "TDD (Test-Driven Development) là phương pháp phát triển phần mềm dựa trên kiểm thử.",
+        "bid": "b4427"
+      }
+    ]
+  },
+  {
+    "id": "hmy4fa2acorl6",
+    "bid": "b4523",
+    "start": 0,
+    "end": 29,
+    "quote": "1. Phân biệt stdout và stderr",
+    "ts": 1798289738004
+  },
+  {
+    "id": "hmy4fa9czc22o",
+    "bid": "b4526",
+    "start": 0,
+    "end": 14,
+    "quote": "Rust cung cấp:",
+    "ts": 1798289747171
+  },
+  {
+    "id": "hmy4fauyos1so",
+    "bid": "b4529",
+    "start": 0,
+    "end": 125,
+    "quote": "Khi chạy chương trình, người dùng có thể chuyển hướng kết quả thành công vào file nhưng vẫn muốn nhìn thấy lỗi trên terminal.",
+    "ts": 1798289775168
+  },
+  {
+    "id": "hmy4fhqmr8ezw",
+    "bid": "b4533",
+    "start": 0,
+    "end": 46,
+    "quote": "Dấu > chuyển hướng stdout vào file output.txt.\nNếu chương trình đang sử dụng println!() để in thông báo lỗi, lỗi cũng bị ghi vào file thay vì hiển thị trên terminal.\nĐây là hành vi không mong muốn.",
+    "ts": 1798290096147,
+    "parts": [
+      {
+        "start": 0,
+        "end": 46,
+        "quote": "Dấu > chuyển hướng stdout vào file output.txt.",
+        "bid": "b4533"
+      },
+      {
+        "start": 0,
+        "end": 118,
+        "quote": "Nếu chương trình đang sử dụng println!() để in thông báo lỗi, lỗi cũng bị ghi vào file thay vì hiển thị trên terminal.",
+        "bid": "b4534"
+      },
+      {
+        "start": 0,
+        "end": 31,
+        "quote": "Đây là hành vi không mong muốn.",
+        "bid": "b4535"
+      }
+    ]
+  },
+  {
+    "id": "hmy4g4lvzo6e9",
+    "bid": "b4562",
+    "start": 260,
+    "end": 276,
+    "quote": "unwrap_or_else()",
+    "ts": 1798291163087
+  },
+  {
+    "id": "hmy4g84pcz511",
+    "bid": "b4588",
+    "start": 1,
+    "end": 250,
+    "quote": "Closures – Hàm ẩn danh, có thể capture biến từ môi trường bên ngoài.\nIterators – Duyệt và xử lý dữ liệu theo từng phần tử.\nCải thiện project I/O – Áp dụng Closures và Iterators vào minigrep.\nPerformance – So sánh hiệu năng giữa vòng lặp và Iterator.",
+    "ts": 1798291327440
+  },
+  {
+    "id": "hmy4g8es9pqv4",
+    "bid": "b4591",
+    "start": 0,
+    "end": 61,
+    "quote": "Closure là một hàm không có tên (anonymous function), có thể:",
+    "ts": 1798291340505
+  },
+  {
+    "id": "hmy4ghjf5z2k7",
+    "bid": "b4600",
+    "start": 0,
+    "end": 44,
+    "quote": "let closure = |parameters| {\n    // xử lý\n};",
+    "ts": 1798291766417
+  },
+  {
+    "id": "hmy4gl4zwwyif",
+    "bid": "b4609",
+    "start": 0,
+    "end": 86,
+    "quote": "Rust có thể tự suy luận kiểu tham số và kiểu trả về của Closure dựa trên cách sử dụng.",
+    "ts": 1798291934348
+  },
+  {
+    "id": "hmy4gm0ao2hkv",
+    "bid": "b4617",
+    "start": 0,
+    "end": 57,
+    "quote": "Closure có thể sử dụng biến bên ngoài theo ba cách chính:\nImmutable borrow – mượn bất biến.\nMutable borrow – mượn khả biến.\nTake ownership – lấy quyền sở hữu.",
+    "ts": 1798291974912,
+    "parts": [
+      {
+        "start": 0,
+        "end": 57,
+        "quote": "Closure có thể sử dụng biến bên ngoài theo ba cách chính:",
+        "bid": "b4617"
+      },
+      {
+        "start": 1,
+        "end": 101,
+        "quote": "Immutable borrow – mượn bất biến.\nMutable borrow – mượn khả biến.\nTake ownership – lấy quyền sở hữu.",
+        "bid": "b4618"
+      }
+    ]
+  },
+  {
+    "id": "hmy4gv2mx55ig",
+    "bid": "b4630",
+    "start": 0,
+    "end": 67,
+    "quote": "Rust phân loại Closure dựa trên cách chúng sử dụng biến đã capture.",
+    "ts": 1798292397849
+  },
+  {
+    "id": "hmy4gzf1l0z5x",
+    "bid": "b4640",
+    "start": 0,
+    "end": 51,
+    "quote": "unwrap_or_else() nhận một Closure không có tham số.\nNếu Option là Some(value), trả về value.\nNếu là None, thực thi Closure và lấy kết quả làm giá trị mặc định.\nVí dụ:",
+    "ts": 1798292600553,
+    "parts": [
+      {
+        "start": 0,
+        "end": 51,
+        "quote": "unwrap_or_else() nhận một Closure không có tham số.",
+        "bid": "b4640"
+      },
+      {
+        "start": 1,
+        "end": 108,
+        "quote": "Nếu Option là Some(value), trả về value.\nNếu là None, thực thi Closure và lấy kết quả làm giá trị mặc định.",
+        "bid": "b4641"
+      },
+      {
+        "start": 0,
+        "end": 6,
+        "quote": "Ví dụ:",
+        "bid": "b4642"
+      }
+    ]
+  },
+  {
+    "id": "hmy4h3qwhyeuu",
+    "bid": "b4656",
+    "start": 0,
+    "end": 53,
+    "quote": "Các Iterator trong Rust đều implement trait Iterator.",
+    "ts": 1798292802545
+  },
+  {
+    "id": "hmy4h4nbmscdf",
+    "bid": "b4664",
+    "start": 0,
+    "end": 161,
+    "quote": "Mỗi lần gọi next(), trạng thái bên trong Iterator thay đổi để chuyển sang phần tử tiếp theo. Vì vậy, Iterator cần được khai báo mutable khi gọi trực tiếp next().",
+    "ts": 1798292844562
+  },
+  {
+    "id": "hmy4h6t6cf2xk",
+    "bid": "b4672",
+    "start": 0,
+    "end": 80,
+    "quote": "Một số phương thức lấy ownership của Iterator và tiêu thụ các phần tử bên trong.",
+    "ts": 1798292945460
+  },
+  {
+    "id": "hmy5esrvcr996",
+    "bid": "b4784",
+    "start": 0,
+    "end": 160,
+    "quote": "Release Profiles là các cấu hình biên dịch được Cargo định nghĩa sẵn. Chúng cho phép điều chỉnh cách Rust biên dịch chương trình, đặc biệt là mức độ tối ưu hóa.",
+    "ts": 1798349397528
+  },
+  {
+    "id": "hmy5f30ahk6uh",
+    "bid": "b4845",
+    "start": 0,
+    "end": 166,
+    "quote": "pub use tái xuất (re-export) một phần tử công khai, giúp người dùng truy cập phần tử đó thông qua một đường dẫn ngắn hơn mà không cần thay đổi cấu trúc module nội bộ.",
+    "ts": 1798349875001
   }
 ]

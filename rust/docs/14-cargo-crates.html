@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 14: Cargo và Crates.io – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="13-functional.html">← Chương 13: Iterator và Closure</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="15-smart-pointer.html">Chương 15: Smart Pointer →</a></nav>
+<main data-chapter="c14">
+<h1 data-bid="b4779"><strong>Chương 14: Tìm hiểu sâu hơn về Cargo và Crates.io</strong></h1><p data-bid="b4780">Chương này giới thiệu các tính năng nâng cao của Cargo giúp quản lý dự án Rust, tối ưu quá trình biên dịch và chia sẻ thư viện với cộng đồng.</p><p data-bid="b4781">Sau chương này, bạn sẽ biết cách:</p><ol data-bid="b4782">
+<li>Tùy chỉnh quá trình biên dịch bằng <strong>Release Profiles</strong>.</li>
+<li>Viết tài liệu và xuất bản thư viện lên <strong>crates.io</strong>.</li>
+<li>Quản lý dự án lớn bằng <strong>Cargo Workspaces</strong>.</li>
+<li>Cài đặt các công cụ Rust từ crates.io.</li>
+<li>Mở rộng Cargo bằng các lệnh tùy chỉnh.</li>
+</ol><h2 data-bid="b4783"><strong>14.1. Tùy chỉnh quá trình biên dịch với Release Profiles</strong></h2><p data-bid="b4784"><strong>Release Profiles</strong> là các cấu hình biên dịch được Cargo định nghĩa sẵn. Chúng cho phép điều chỉnh cách Rust biên dịch chương trình, đặc biệt là mức độ tối ưu hóa.</p><p data-bid="b4785">Cargo có hai profile chính:</p><table data-bid="b4786">
+<thead>
+<tr>
+<th>Profile</th>
+<th>Lệnh</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev</code></td>
+<td><code>cargo build</code></td>
+<td>Phát triển, ưu tiên biên dịch nhanh</td>
+</tr>
+<tr>
+<td><code>release</code></td>
+<td><code>cargo build --release</code></td>
+<td>Phát hành, ưu tiên chương trình chạy nhanh</td>
+</tr>
+</tbody>
+</table><p data-bid="b4787">Mặc định, Cargo cấu hình như sau:</p><pre data-bid="b4788"><code class="language-toml">[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+</code></pre><p data-bid="b4789">Trong đó, <code>opt-level</code> là mức tối ưu hóa (optimization level), từ <code>0</code> đến <code>3</code>:</p><ul data-bid="b4790">
+<li><code>0</code>: Không tối ưu hóa, thời gian biên dịch nhanh.</li>
+<li><code>1</code>, <code>2</code>: Tối ưu hóa ở các mức trung gian.</li>
+<li><code>3</code>: Tối ưu hóa mạnh nhất, thường làm thời gian biên dịch lâu hơn.</li>
+</ul><p data-bid="b4791"><strong>Tại sao cần hai profile?</strong></p><p data-bid="b4792">Trong quá trình phát triển, bạn thường xuyên biên dịch lại chương trình. Vì vậy, <code>dev</code> ưu tiên tốc độ biên dịch để tiết kiệm thời gian.</p><p data-bid="b4793">Khi phát hành, chương trình thường được biên dịch một lần nhưng chạy nhiều lần. Do đó, <code>release</code> chấp nhận thời gian biên dịch lâu hơn để tạo ra chương trình chạy nhanh hơn.</p><h3 data-bid="b4794"><strong>Tùy chỉnh profile</strong></h3><p data-bid="b4795">Bạn có thể ghi đè các giá trị mặc định trong <code>Cargo.toml</code>.</p><p data-bid="b4796">Ví dụ: tăng mức tối ưu hóa của môi trường phát triển lên <code>1</code>.</p><pre data-bid="b4797"><code class="language-toml">[profile.dev]
+opt-level = 1
+</code></pre><p data-bid="b4798">Khi chạy <code>cargo build</code>, Cargo vẫn sử dụng các cấu hình mặc định khác của <code>dev</code>, nhưng thay <code>opt-level = 0</code> bằng <code>opt-level = 1</code>.</p><p data-bid="b4799"><strong>Lưu ý:</strong> Bạn chỉ cần khai báo những thiết lập muốn thay đổi. Các thiết lập còn lại vẫn sử dụng giá trị mặc định.</p><p data-bid="b4800">Tham khảo: <a href="https://doc.rust-lang.org/stable/book/ch14-01-release-profiles.html?utm_source=chatgpt.com">Release Profiles – Rust Book</a>.</p><h2 data-bid="b4801"><strong>14.2. Xuất bản thư viện lên crates.io</strong></h2><p data-bid="b4802">Publishing a Crate to Crates.io</p><p data-bid="b4803">Bạn có thể sử dụng thư viện từ <a href="https://crates.io/?utm_source=chatgpt.com">crates.io</a> làm dependency cho dự án. Ngược lại, bạn cũng có thể xuất bản thư viện của mình để người khác sử dụng.</p><p data-bid="b4804">crates.io là kho lưu trữ các package Rust, chủ yếu phân phối mã nguồn mở.</p><p data-bid="b4805">Để thư viện dễ tìm và dễ sử dụng, cần chú ý đến ba vấn đề:</p><ul data-bid="b4806">
+<li>Viết tài liệu rõ ràng.</li>
+<li>Thiết kế API công khai thuận tiện.</li>
+<li>Chuẩn bị metadata và thực hiện xuất bản đúng cách.</li>
+</ul><h3 data-bid="b4807"><strong>14.2.1. Viết tài liệu bằng Documentation Comments</strong></h3><p data-bid="b4808">Rust hỗ trợ <strong>Documentation Comments</strong> – comment dùng để tạo tài liệu HTML cho các API công khai.</p><p data-bid="b4809">Có hai kiểu comment quan trọng:</p><table data-bid="b4810">
+<thead>
+<tr>
+<th>Cú pháp</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>///</code></td>
+<td>Tài liệu cho phần tử ngay bên dưới</td>
+</tr>
+<tr>
+<td><code>//!</code></td>
+<td>Tài liệu cho module hoặc crate đang chứa comment</td>
+</tr>
+</tbody>
+</table><p data-bid="b4811">Ví dụ sử dụng <code>///</code> để mô tả một function:</p><pre data-bid="b4812"><code class="language-rust">/// Adds one to the number given.
+///
+/// # Examples
+///
+/// ```
+/// let arg = 5;
+/// let answer = my_crate::add_one(arg);
+///
+/// assert_eq!(6, answer);
+/// ```
+pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+</code></pre><p data-bid="b4813">Trong ví dụ:</p><ul data-bid="b4814">
+<li>Dòng đầu mô tả chức năng của <code>add_one</code>.</li>
+<li><code># Examples</code> tạo một mục có tiêu đề Examples trong tài liệu.</li>
+<li>Khối code minh họa cách sử dụng function.</li>
+<li>Code trong khối ví dụ có thể được chạy như một documentation test.</li>
+</ul><p data-bid="b4815">Tạo tài liệu HTML bằng lệnh:</p><pre data-bid="b4816"><code class="language-bash">cargo doc
+</code></pre><p data-bid="b4817">Mở tài liệu sau khi tạo:</p><pre data-bid="b4818"><code class="language-bash">cargo doc --open
+</code></pre><p data-bid="b4819">Cargo sử dụng công cụ <code>rustdoc</code> để tạo tài liệu trong thư mục <code>target/doc</code>.</p><h4 data-bid="b4820"><strong>Các mục tài liệu thường dùng</strong></h4><p data-bid="b4821">Ngoài <code>Examples</code>, bạn nên cân nhắc những mục sau:</p><table data-bid="b4822">
+<thead>
+<tr>
+<th>Mục</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code># Panics</code></td>
+<td>Những trường hợp function có thể gây panic</td>
+</tr>
+<tr>
+<td><code># Errors</code></td>
+<td>Các lỗi có thể được trả về nếu function sử dụng <code>Result</code></td>
+</tr>
+<tr>
+<td><code># Safety</code></td>
+<td>Các điều kiện cần đảm bảo khi gọi function <code>unsafe</code></td>
+</tr>
+</tbody>
+</table><p data-bid="b4823">Không phải function nào cũng cần đủ các mục này. Hãy chọn nội dung phù hợp để người dùng biết cách sử dụng API an toàn và chính xác.</p><h4 data-bid="b4824"><strong>Documentation Comments cũng là Tests</strong></h4><p data-bid="b4825">Một điểm quan trọng: code trong ví dụ của documentation comments sẽ được kiểm tra khi chạy:</p><pre data-bid="b4826"><code class="language-bash">cargo test
+</code></pre><p data-bid="b4827">Ví dụ ở trên có:</p><pre data-bid="b4828"><code class="language-rust">assert_eq!(6, answer);
+</code></pre><p data-bid="b4829">Nếu function thay đổi khiến kết quả không còn đúng, documentation test sẽ thất bại.</p><p data-bid="b4830">Điều này giúp đảm bảo tài liệu luôn khớp với hành vi thực tế của code, tránh tình trạng tài liệu hướng dẫn cách sử dụng đã lỗi thời.</p><h4 data-bid="b4831"><strong>Tài liệu cho toàn bộ crate hoặc module</strong></h4><p data-bid="b4832">Sử dụng <code>//!</code> để mô tả phần tử chứa comment, thay vì phần tử nằm bên dưới.</p><p data-bid="b4833">Ví dụ trong <code>src/lib.rs</code>:</p><pre data-bid="b4834"><code class="language-rust">//! # My Crate
+//!
+//! `my_crate` is a collection of utilities
+//! to make performing certain calculations
+//! more convenient.
+
+/// Adds one to the number given.
+pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+</code></pre><p data-bid="b4835">Ở đây, <code>//!</code> mô tả toàn bộ crate <code>my_crate</code>. Nội dung này sẽ xuất hiện ở trang đầu tài liệu của crate.</p><p data-bid="b4836">Thông thường:</p><ul data-bid="b4837">
+<li>Dùng <code>//!</code> ở đầu <code>src/lib.rs</code> để giới thiệu thư viện.</li>
+<li>Dùng <code>//!</code> ở đầu module để mô tả mục đích của module.</li>
+<li>Dùng <code>///</code> để mô tả function, struct, enum và các API cụ thể.</li>
+</ul><h3 data-bid="b4838"><strong>14.2.2. Tạo Public API thuận tiện bằng </strong><code>pub use</code></h3><p data-bid="b4839">Khi phát triển thư viện, bạn có thể tổ chức code thành nhiều module để dễ quản lý.</p><p data-bid="b4840">Tuy nhiên, cấu trúc nội bộ không phải lúc nào cũng thuận tiện cho người sử dụng thư viện.</p><p data-bid="b4841">Ví dụ, người dùng phải import một kiểu dữ liệu bằng đường dẫn dài:</p><pre data-bid="b4842"><code class="language-rust">use my_crate::some_module::another_module::UsefulType;
+</code></pre><p data-bid="b4843">Điều này khiến API khó sử dụng hơn, đặc biệt với thư viện có nhiều cấp module.</p><p data-bid="b4844">Rust cho phép giải quyết vấn đề bằng <code>pub use</code>.</p><p data-bid="b4845"><code>pub use</code><strong> tái xuất (re-export) một phần tử công khai</strong>, giúp người dùng truy cập phần tử đó thông qua một đường dẫn ngắn hơn mà không cần thay đổi cấu trúc module nội bộ.</p><p data-bid="b4846">Ví dụ thư viện <code>art</code> có hai module:</p><pre data-bid="b4847"><code class="language-rust">pub mod kinds {
+    pub enum PrimaryColor {
+        Red,
+        Yellow,
+        Blue,
+    }
+
+    pub enum SecondaryColor {
+        Orange,
+        Green,
+        Purple,
+    }
+}
+
+pub mod utils {
+    pub fn mix() {
+        // ...
+    }
+}
+</code></pre><p data-bid="b4848">Nếu không re-export, người dùng phải viết:</p><pre data-bid="b4849"><code class="language-rust">use art::kinds::PrimaryColor;
+use art::utils::mix;
+</code></pre><p data-bid="b4850">Bạn có thể bổ sung trong <code>src/lib.rs</code>:</p><pre data-bid="b4851"><code class="language-rust">pub use crate::kinds::PrimaryColor;
+pub use crate::utils::mix;
+</code></pre><p data-bid="b4852">Khi đó, người dùng có thể import ngắn gọn:</p><pre data-bid="b4853"><code class="language-rust">use art::PrimaryColor;
+use art::mix;
+</code></pre><p data-bid="b4854"><strong>Ý nghĩa:</strong> Cấu trúc module bên trong có thể được tổ chức theo cách phù hợp với người phát triển, trong khi public API được thiết kế riêng để thuận tiện cho người sử dụng.</p><h3 data-bid="b4855"><strong>14.2.3. Chuẩn bị package trước khi xuất bản</strong></h3><p data-bid="b4856">Trước khi xuất bản crate, cần khai báo metadata trong <code>Cargo.toml</code>.</p><p data-bid="b4857">Các trường thường gặp:</p><pre data-bid="b4858"><code class="language-toml">[package]
+name = "my_crate"
+version = "0.1.0"
+edition = "2024"
+description = "A useful Rust library"
+license = "MIT"
+</code></pre><p data-bid="b4859">Ý nghĩa:</p><table data-bid="b4860">
+<thead>
+<tr>
+<th>Trường</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Tên package, phải chưa được sử dụng trên crates.io</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Phiên bản package</td>
+</tr>
+<tr>
+<td><code>edition</code></td>
+<td>Rust Edition mà package sử dụng</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Mô tả ngắn về package</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>Giấy phép sử dụng mã nguồn</td>
+</tr>
+</tbody>
+</table><p data-bid="b4861">Có thể bổ sung thêm các metadata như <code>documentation</code>, <code>homepage</code>, <code>repository</code>, <code>readme</code> và <code>keywords</code> để người dùng dễ tìm hiểu dự án.</p><p data-bid="b4862">Đặc biệt, nên khai báo license rõ ràng để người khác biết điều kiện sử dụng và phân phối mã nguồn.</p><h3 data-bid="b4863"><strong>14.2.4. Xuất bản crate</strong></h3><p data-bid="b4864">Trước khi xuất bản, hãy kiểm tra package sẽ bao gồm những file nào:</p><pre data-bid="b4865"><code class="language-bash">cargo package
+</code></pre><p data-bid="b4866">Lệnh này đóng gói crate và kiểm tra package có thể được xây dựng hay không.</p><p data-bid="b4867">Khi đã sẵn sàng, đăng nhập vào crates.io bằng API token:</p><pre data-bid="b4868"><code class="language-bash">cargo login YOUR_API_TOKEN
+</code></pre><p data-bid="b4869">Sau đó xuất bản:</p><pre data-bid="b4870"><code class="language-bash">cargo publish
+</code></pre><p data-bid="b4871">Cargo sẽ đóng gói và tải package lên crates.io.</p><p data-bid="b4872"><strong>Lưu ý quan trọng:</strong> Việc xuất bản một phiên bản lên crates.io là hành động không thể đơn giản hoàn tác bằng cách xóa phiên bản đó. Nếu phát hiện lỗi, thông thường bạn cần phát hành phiên bản mới.</p><h3 data-bid="b4873"><strong>14.2.5. Quản lý phiên bản và gỡ bỏ crate</strong></h3><p data-bid="b4874">Rust sử dụng quy tắc Semantic Versioning (SemVer) với dạng:</p><pre data-bid="b4875"><code class="language-plaintext">MAJOR.MINOR.PATCH
+</code></pre><ul data-bid="b4876">
+<li><code>MAJOR</code>: Thay đổi không tương thích ngược.</li>
+<li><code>MINOR</code>: Bổ sung chức năng nhưng vẫn tương thích ngược.</li>
+<li><code>PATCH</code>: Sửa lỗi, không thay đổi API theo cách phá vỡ tương thích.</li>
+</ul><p data-bid="b4877">Khi phát hành phiên bản mới, hãy cập nhật <code>version</code> trong <code>Cargo.toml</code>, sau đó chạy:</p><pre data-bid="b4878"><code class="language-bash">cargo publish
+</code></pre><p data-bid="b4879">Nếu không muốn người dùng mới tiếp tục sử dụng một phiên bản crate, bạn có thể <strong>yank</strong> phiên bản đó:</p><pre data-bid="b4880"><code class="language-bash">cargo yank --vers 1.0.1
+</code></pre><p data-bid="b4881">Yank không xóa phiên bản khỏi crates.io. Nó ngăn các dự án mới chọn phiên bản đó làm dependency, nhưng những dự án đã khóa phiên bản trong <code>Cargo.lock</code> vẫn có thể tiếp tục sử dụng.</p><p data-bid="b4882">Có thể bỏ trạng thái yank:</p><pre data-bid="b4883"><code class="language-bash">cargo yank --vers 1.0.1 --undo
+</code></pre><p data-bid="b4884"><strong>Phân biệt:</strong></p><ul data-bid="b4885">
+<li>Publish: Đưa phiên bản mới lên crates.io.</li>
+<li>Yank: Đánh dấu phiên bản không nên được sử dụng trong các dependency mới.</li>
+<li>Yank không đồng nghĩa với xóa hoàn toàn package.</li>
+</ul><p data-bid="b4886">Tham khảo: <a href="https://doc.rust-lang.org/stable/book/ch14-02-publishing-to-crates-io.html?utm_source=chatgpt.com">Publishing a Crate to Crates.io</a>.</p><h3 data-bid="b4887"><strong>Bổ sung: Metadata và bảo mật khi xuất bản</strong></h3><p data-bid="b4888">Tên crate trên crates.io phải là duy nhất. Tên được cấp theo nguyên tắc ai đăng ký trước thì người đó sở hữu tên.</p><p data-bid="b4889">Ví dụ cấu hình <code>Cargo.toml</code>:</p><pre data-bid="b4890"><code class="language-toml">[package]
+name = "guessing_game"
+version = "0.1.0"
+edition = "2024"
+description = "A fun game where you guess what number the computer has chosen."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+</code></pre><p data-bid="b4891">Hai trường quan trọng:</p><ul data-bid="b4892">
+<li><code>description</code>: Mô tả ngắn về chức năng crate, hiển thị trong kết quả tìm kiếm.</li>
+<li><code>license</code>: Giấy phép sử dụng mã nguồn. Giá trị thường dùng là mã định danh theo chuẩn SPDX, ví dụ <code>MIT</code>, <code>Apache-2.0</code> hoặc <code>MIT OR Apache-2.0</code>.</li>
+</ul><p data-bid="b4893">Nếu giấy phép không có mã định danh SPDX phù hợp, bạn có thể đặt nội dung giấy phép trong một file của dự án và khai báo bằng <code>license-file</code>.</p><h4 data-bid="b4894"><strong>Tạo tài khoản và API token</strong></h4><p data-bid="b4895">Trước khi xuất bản:</p><ol data-bid="b4896">
+<li>Đăng nhập vào crates.io bằng GitHub.</li>
+<li>Truy cập phần cài đặt tài khoản tại <a href="https://crates.io/me/?utm_source=chatgpt.com">crates.io account settings</a>.</li>
+<li>Tạo hoặc lấy API token.</li>
+<li>Đăng nhập Cargo bằng token:</li>
+</ol><pre data-bid="b4897"><code class="language-bash">cargo login
+</code></pre><p data-bid="b4898">Cargo lưu token cục bộ trong:</p><pre data-bid="b4899"><code class="language-plaintext">~/.cargo/credentials.toml
+</code></pre><p data-bid="b4900"><strong>API token là thông tin bí mật.</strong> Không chia sẻ token cho người khác. Nếu token bị lộ, hãy thu hồi token đó và tạo token mới.</p><h4 data-bid="b4901"><strong>Xuất bản</strong></h4><p data-bid="b4902">Sau khi đã chuẩn bị tên, phiên bản, mô tả, giấy phép và API token:</p><pre data-bid="b4903"><code class="language-bash">cargo publish
+</code></pre><p data-bid="b4904">Cargo sẽ đóng gói, kiểm tra, sau đó tải crate lên crates.io.</p><p data-bid="b4905">Một khi phiên bản đã được xuất bản, bạn không thể ghi đè phiên bản đó hoặc tùy ý xóa mã nguồn. Đây là nguyên tắc giúp crates.io duy trì kho lưu trữ ổn định để các dự án phụ thuộc vào crate không bị hỏng.</p><p data-bid="b4906">Bạn vẫn có thể xuất bản nhiều phiên bản khác nhau.</p><h4 data-bid="b4907"><strong>Xuất bản phiên bản mới</strong></h4><p data-bid="b4908">Khi cập nhật thư viện:</p><ol data-bid="b4909">
+<li>Thay đổi code.</li>
+<li>Cập nhật trường <code>version</code> trong <code>Cargo.toml</code>.</li>
+<li>Chạy lại:</li>
+</ol><pre data-bid="b4910"><code class="language-bash">cargo publish
+</code></pre><p data-bid="b4911">Sử dụng Semantic Versioning để chọn số phiên bản phù hợp với mức độ thay đổi.</p><h4 data-bid="b4912"><strong>Yank một phiên bản</strong></h4><p data-bid="b4913">Nếu một phiên bản có lỗi nghiêm trọng, bạn có thể ngăn các dự án mới sử dụng phiên bản đó bằng lệnh:</p><pre data-bid="b4914"><code class="language-bash">cargo yank --vers 1.0.1
+</code></pre><p data-bid="b4915">Yank không xóa code và không làm hỏng các dự án đã sử dụng phiên bản đó trong <code>Cargo.lock</code>. Nó chỉ ngăn các dự án mới chọn phiên bản bị yank.</p><p data-bid="b4916">Có thể khôi phục trạng thái:</p><pre data-bid="b4917"><code class="language-bash">cargo yank --vers 1.0.1 --undo
+</code></pre><p data-bid="b4918">Lưu ý: Yank không thể xóa các thông tin bí mật đã vô tình được upload. Nếu lỡ xuất bản API key hoặc secret, cần thu hồi chúng ngay lập tức.</p><h2 data-bid="b4919"><strong>14.3. Quản lý dự án bằng Cargo Workspaces</strong></h2><p data-bid="b4920"><strong>Workspace</strong> là tập hợp nhiều package Rust có liên quan, được phát triển cùng nhau.</p><p data-bid="b4921">Khi dự án lớn dần, một package có thể chứa quá nhiều chức năng. Thay vì để toàn bộ code trong một crate, bạn có thể tách thành nhiều package nhỏ, mỗi package chịu trách nhiệm một phần.</p><p data-bid="b4922">Cargo Workspace giúp quản lý các package này với những đặc điểm chung:</p><ul data-bid="b4923">
+<li>Dùng chung một file <code>Cargo.lock</code>.</li>
+<li>Dùng chung một thư mục <code>target</code>.</li>
+<li>Có thể build và test nhiều package từ thư mục gốc.</li>
+<li>Các package có thể phụ thuộc lẫn nhau.</li>
+</ul><h3 data-bid="b4924"><strong>14.3.1. Tạo Workspace</strong></h3><p data-bid="b4925">Ví dụ tạo dự án gồm ba package:</p><pre data-bid="b4926"><code class="language-plaintext">add/
+├── Cargo.toml
+├── Cargo.lock
+├── adder/
+├── add_one/
+└── add_two/
+</code></pre><p data-bid="b4927">Trong đó:</p><ul data-bid="b4928">
+<li><code>adder</code>: Binary crate, chứa chương trình chính.</li>
+<li><code>add_one</code>: Library crate, cung cấp function cộng 1.</li>
+<li><code>add_two</code>: Library crate, cung cấp function cộng 2.</li>
+</ul><p data-bid="b4929">Đầu tiên, tạo thư mục workspace:</p><pre data-bid="b4930"><code class="language-bash">mkdir add
+cd add
+</code></pre><p data-bid="b4931">Tạo <code>Cargo.toml</code> ở thư mục gốc:</p><pre data-bid="b4932"><code class="language-toml">[workspace]
+resolver = "3"
+</code></pre><p data-bid="b4933">File này không có section <code>[package]</code>, vì nó chỉ dùng để cấu hình workspace tổng thể.</p><p data-bid="b4934"><code>resolver = "3"</code> chọn phiên bản thuật toán giải quyết dependency của Cargo.</p><p data-bid="b4935">Tạo package chính:</p><pre data-bid="b4936"><code class="language-bash">cargo new adder
+</code></pre><p data-bid="b4937">Cargo tự động thêm package vừa tạo vào danh sách <code>members</code>:</p><pre data-bid="b4938"><code class="language-toml">[workspace]
+resolver = "3"
+members = ["adder"]
+</code></pre><h3 data-bid="b4939"><strong>14.3.2. Thêm package thứ hai</strong></h3><p data-bid="b4940">Tạo library crate:</p><pre data-bid="b4941"><code class="language-bash">cargo new add_one --lib
+</code></pre><p data-bid="b4942">Cấu trúc workspace:</p><pre data-bid="b4943"><code class="language-plaintext">add/
+├── Cargo.toml
+├── Cargo.lock
+├── adder/
+│   ├── Cargo.toml
+│   └── src/
+│       └── main.rs
+├── add_one/
+│   ├── Cargo.toml
+│   └── src/
+│       └── lib.rs
+└── target/
+</code></pre><p data-bid="b4944">Cargo.toml ở thư mục gốc sẽ được cập nhật:</p><pre data-bid="b4945"><code class="language-toml">[workspace]
+resolver = "3"
+members = ["adder", "add_one"]
+</code></pre><p data-bid="b4946">Trong <code>add_one/src/lib.rs</code>, tạo function:</p><pre data-bid="b4947"><code class="language-rust">pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+</code></pre><p data-bid="b4948">Để package <code>adder</code> sử dụng <code>add_one</code>, cần khai báo dependency bằng đường dẫn trong <code>adder/Cargo.toml</code>:</p><pre data-bid="b4949"><code class="language-toml">[dependencies]
+add_one = { path = "../add_one" }
+</code></pre><p data-bid="b4950">Cargo không tự động giả định các package trong cùng workspace phụ thuộc lẫn nhau. Bạn vẫn phải khai báo dependency rõ ràng.</p><p data-bid="b4951">Trong <code>adder/src/main.rs</code>:</p><pre data-bid="b4952"><code class="language-rust">fn main() {
+    let num = 10;
+
+    println!(
+        "Hello, world! {num} plus one is {}!",
+        add_one::add_one(num)
+    );
+}
+</code></pre><p data-bid="b4953">Build toàn bộ workspace từ thư mục gốc:</p><pre data-bid="b4954"><code class="language-bash">cargo build
+</code></pre><p data-bid="b4955">Chạy riêng package <code>adder</code>:</p><pre data-bid="b4956"><code class="language-bash">cargo run -p adder
+</code></pre><p data-bid="b4957"><code>-p</code> (package) cho phép chỉ định package muốn thực hiện lệnh.</p><h3 data-bid="b4958"><strong>14.3.3. Workspace dùng chung Cargo.lock và target</strong></h3><p data-bid="b4959">Workspace chỉ có một file <code>Cargo.lock</code> ở thư mục gốc.</p><p data-bid="b4960">Điều này giúp các package trong workspace sử dụng cùng phiên bản dependency khi các yêu cầu phiên bản tương thích.</p><p data-bid="b4961">Ví dụ, nếu <code>add_one</code> và <code>adder</code> cùng sử dụng <code>rand</code>, Cargo có thể giải quyết chúng về cùng một phiên bản và ghi nhận trong <code>Cargo.lock</code>.</p><p data-bid="b4962">Tuy nhiên, mỗi package vẫn phải khai báo dependency trong <code>Cargo.toml</code> riêng của nó.</p><p data-bid="b4963">Ví dụ, thêm vào <code>add_one/Cargo.toml</code>:</p><pre data-bid="b4964"><code class="language-toml">[dependencies]
+rand = "0.10.1"
+</code></pre><p data-bid="b4965">Nếu <code>adder</code> cũng muốn sử dụng <code>rand</code>, cần khai báo thêm trong <code>adder/Cargo.toml</code>.</p><p data-bid="b4966"><strong>Điểm cần nhớ:</strong> Dependency được khai báo ở package nào thì package đó mới có thể sử dụng trực tiếp dependency đó. Việc một package khác trong workspace đã khai báo không làm dependency tự động có hiệu lực cho tất cả package.</p><p data-bid="b4967">Workspace cũng chỉ có một thư mục <code>target</code> ở thư mục gốc.</p><p data-bid="b4968">Lợi ích là các package có thể dùng chung kết quả biên dịch, tránh phải biên dịch lại những dependency đã được build ở package khác.</p><h3 data-bid="b4969"><strong>14.3.4. Test trong Workspace</strong></h3><p data-bid="b4970">Có thể viết test ngay trong library crate như bình thường:</p><pre data-bid="b4971"><code class="language-rust">pub fn add_one(x: i32) -&gt; i32 {
+    x + 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        assert_eq!(3, add_one(2));
+    }
+}
+</code></pre><p data-bid="b4972">Chạy test cho toàn bộ workspace:</p><pre data-bid="b4973"><code class="language-bash">cargo test
+</code></pre><p data-bid="b4974">Cargo sẽ chạy unit tests và documentation tests của các package trong workspace.</p><p data-bid="b4975">Nếu chỉ muốn test một package:</p><pre data-bid="b4976"><code class="language-bash">cargo test -p add_one
+</code></pre><p data-bid="b4977">Tương tự, khi xuất bản các crate thuộc workspace lên crates.io, cần xuất bản từng crate riêng biệt. Có thể chỉ định package bằng <code>-p</code>:</p><pre data-bid="b4978"><code class="language-bash">cargo publish -p add_one
+</code></pre><p data-bid="b4979"><strong>Khi nào nên dùng Workspace?</strong></p><ul data-bid="b4980">
+<li>Dự án có nhiều thành phần độc lập.</li>
+<li>Các thư viện nội bộ được nhiều package sử dụng.</li>
+<li>Các package thường xuyên được phát triển và thay đổi cùng nhau.</li>
+<li>Muốn quản lý build, dependency và test tập trung.</li>
+</ul><p data-bid="b4981">Tham khảo: <a href="https://doc.rust-lang.org/stable/book/ch14-03-cargo-workspaces.html?utm_source=chatgpt.com">Cargo Workspaces</a>.</p><h2 data-bid="b4982"><strong>14.4. Cài đặt Binary bằng cargo install</strong></h2><p data-bid="b4983">Cargo hỗ trợ cài đặt các chương trình Rust được chia sẻ trên crates.io thông qua lệnh:</p><pre data-bid="b4984"><code class="language-bash">cargo install
+</code></pre><p data-bid="b4985">Lệnh này dùng để cài đặt các <strong>binary crate</strong> vào máy local, không nhằm thay thế trình quản lý package của hệ điều hành.</p><h3 data-bid="b4986"><strong>Binary crate và Library crate</strong></h3><table data-bid="b4987">
+<thead>
+<tr>
+<th>Loại</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary crate</td>
+<td>Tạo ra chương trình có thể chạy trực tiếp</td>
+</tr>
+<tr>
+<td>Library crate</td>
+<td>Cung cấp code để các chương trình khác sử dụng</td>
+</tr>
+</tbody>
+</table><p data-bid="b4988">Một package có binary target khi có file <code>src/main.rs</code> hoặc khai báo binary target khác trong cấu hình.</p><p data-bid="b4989">Ngược lại, library target không thể chạy độc lập như một chương trình.</p><h3 data-bid="b4990"><strong>Cài đặt công cụ</strong></h3><p data-bid="b4991">Ví dụ, cài đặt ripgrep – công cụ tìm kiếm file được viết bằng Rust:</p><pre data-bid="b4992"><code class="language-bash">cargo install ripgrep
+</code></pre><p data-bid="b4993">Sau khi cài đặt, binary được lưu trong thư mục <code>bin</code> của Cargo installation root.</p><p data-bid="b4994">Nếu cài Rust bằng rustup và không tùy chỉnh cấu hình, thư mục mặc định thường là:</p><pre data-bid="b4995"><code class="language-plaintext">$HOME/.cargo/bin
+</code></pre><p data-bid="b4996">Để chạy được chương trình từ bất kỳ thư mục nào, đường dẫn này cần nằm trong biến môi trường <code>PATH</code>.</p><p data-bid="b4997">Sau khi cài đặt, có thể kiểm tra:</p><pre data-bid="b4998"><code class="language-bash">rg --help
+</code></pre><p data-bid="b4999">Ở ví dụ trên, tên package là <code>ripgrep</code>, nhưng tên binary được cài đặt là <code>rg</code>.</p><p data-bid="b5000"><strong>Điểm cần nhớ:</strong></p><ul data-bid="b5001">
+<li><code>cargo install</code>: Cài đặt binary crate.</li>
+<li>Binary được lưu trong thư mục <code>~/.cargo/bin</code> theo cấu hình mặc định của rustup.</li>
+<li>Cần có thư mục này trong <code>PATH</code>.</li>
+<li>Không phải crate nào trên crates.io cũng cài được bằng <code>cargo install</code>; package phải có binary target.</li>
+</ul><p data-bid="b5002">Tham khảo: <a href="https://doc.rust-lang.org/stable/book/ch14-04-installing-binaries.html?utm_source=chatgpt.com">Installing Binaries with cargo install</a>.</p><h2 data-bid="b5003"><strong>14.5. Mở rộng Cargo bằng Custom Commands</strong></h2><p data-bid="b5004">Cargo được thiết kế để có thể mở rộng bằng các lệnh tùy chỉnh (custom commands), không cần sửa đổi chính Cargo.</p><p data-bid="b5005">Quy tắc khá đơn giản:</p><p data-bid="b5006">Nếu một binary nằm trong <code>PATH</code> và có tên theo định dạng:</p><pre data-bid="b5007"><code class="language-plaintext">cargo-something
+</code></pre><p data-bid="b5008">Bạn có thể chạy nó như một subcommand của Cargo:</p><pre data-bid="b5009"><code class="language-bash">cargo something
+</code></pre><p data-bid="b5010">Ví dụ, nếu có binary:</p><pre data-bid="b5011"><code class="language-plaintext">cargo-example
+</code></pre><p data-bid="b5012">Bạn có thể gọi:</p><pre data-bid="b5013"><code class="language-bash">cargo example
+</code></pre><p data-bid="b5014">Các custom command cũng xuất hiện khi chạy:</p><pre data-bid="b5015"><code class="language-bash">cargo --list
+</code></pre><h3 data-bid="b5016"><strong>Tại sao cách này hữu ích?</strong></h3><p data-bid="b5017">Bạn có thể tạo công cụ riêng để mở rộng quy trình phát triển Rust, sau đó cài đặt và sử dụng chúng gần giống các lệnh có sẵn của Cargo.</p><p data-bid="b5018">Ví dụ:</p><ul data-bid="b5019">
+<li><code>cargo fmt</code>: Định dạng code.</li>
+<li><code>cargo clippy</code>: Phân tích và cảnh báo các vấn đề trong code.</li>
+<li><code>cargo something</code>: Lệnh tùy chỉnh do cộng đồng hoặc dự án tự phát triển.</li>
+</ul><p data-bid="b5020">Không cần sửa source code của Cargo. Chỉ cần tạo binary có tên đúng quy ước và đảm bảo nó nằm trong <code>PATH</code>.</p><p data-bid="b5021">Tham khảo: <a href="https://doc.rust-lang.org/stable/book/ch14-05-extending-cargo.html?utm_source=chatgpt.com">Extending Cargo with Custom Commands</a>.</p><h2 data-bid="b5022"><strong>14.6. Tổng kết chương 14</strong></h2><p data-bid="b5023">Chương 14 tập trung vào việc sử dụng Cargo để quản lý dự án Rust ở quy mô lớn hơn, từ tối ưu biên dịch đến chia sẻ thư viện và mở rộng công cụ.</p><h3 data-bid="b5024"><strong>Bảng tổng hợp kiến thức</strong></h3><table data-bid="b5025">
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Kiến thức cần nhớ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Release Profiles</td>
+<td><code>dev</code> ưu tiên biên dịch nhanh, <code>release</code> ưu tiên tốc độ chạy</td>
+</tr>
+<tr>
+<td><code>opt-level</code></td>
+<td>Điều chỉnh mức tối ưu hóa từ <code>0</code> đến <code>3</code></td>
+</tr>
+<tr>
+<td><code>///</code></td>
+<td>Viết tài liệu cho item bên dưới</td>
+</tr>
+<tr>
+<td><code>//!</code></td>
+<td>Viết tài liệu cho crate hoặc module chứa comment</td>
+</tr>
+<tr>
+<td><code>cargo doc</code></td>
+<td>Tạo tài liệu HTML</td>
+</tr>
+<tr>
+<td><code>cargo test</code></td>
+<td>Chạy cả documentation tests</td>
+</tr>
+<tr>
+<td><code>pub use</code></td>
+<td>Re-export để tạo public API thuận tiện</td>
+</tr>
+<tr>
+<td><code>cargo publish</code></td>
+<td>Xuất bản crate lên crates.io</td>
+</tr>
+<tr>
+<td>Semantic Versioning</td>
+<td>Quản lý phiên bản theo <code>MAJOR.MINOR.PATCH</code></td>
+</tr>
+<tr>
+<td><code>cargo yank</code></td>
+<td>Ngăn dự án mới sử dụng một phiên bản crate</td>
+</tr>
+<tr>
+<td>Workspace</td>
+<td>Quản lý nhiều package liên quan trong cùng dự án</td>
+</tr>
+<tr>
+<td><code>cargo test -p</code></td>
+<td>Test một package cụ thể</td>
+</tr>
+<tr>
+<td><code>cargo install</code></td>
+<td>Cài đặt binary crate</td>
+</tr>
+<tr>
+<td>Custom Commands</td>
+<td>Mở rộng Cargo bằng binary có tên <code>cargo-something</code></td>
+</tr>
+</tbody>
+</table><h3 data-bid="b5026"><strong>Những lệnh quan trọng</strong></h3><table data-bid="b5027">
+<thead>
+<tr>
+<th>Lệnh</th>
+<th>Chức năng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo build</code></td>
+<td>Build ở chế độ dev</td>
+</tr>
+<tr>
+<td><code>cargo build --release</code></td>
+<td>Build ở chế độ release</td>
+</tr>
+<tr>
+<td><code>cargo doc --open</code></td>
+<td>Tạo và mở tài liệu HTML</td>
+</tr>
+<tr>
+<td><code>cargo login</code></td>
+<td>Đăng nhập crates.io bằng API token</td>
+</tr>
+<tr>
+<td><code>cargo publish</code></td>
+<td>Xuất bản crate</td>
+</tr>
+<tr>
+<td><code>cargo yank --vers 1.0.1</code></td>
+<td>Yank một phiên bản</td>
+</tr>
+<tr>
+<td><code>cargo yank --vers 1.0.1 --undo</code></td>
+<td>Hủy yank</td>
+</tr>
+<tr>
+<td><code>cargo new add_one --lib</code></td>
+<td>Tạo library package</td>
+</tr>
+<tr>
+<td><code>cargo run -p adder</code></td>
+<td>Chạy package cụ thể</td>
+</tr>
+<tr>
+<td><code>cargo test -p add_one</code></td>
+<td>Test package cụ thể</td>
+</tr>
+<tr>
+<td><code>cargo install ripgrep</code></td>
+<td>Cài đặt binary crate</td>
+</tr>
+<tr>
+<td><code>cargo --list</code></td>
+<td>Liệt kê các lệnh Cargo</td>
+</tr>
+</tbody>
+</table><h3 data-bid="b5028"><strong>Điều quan trọng nhất cần nắm</strong></h3><ol data-bid="b5029">
+<li><strong>Cargo không chỉ dùng để build và chạy code.</strong> Nó còn quản lý profile, dependency, workspace, tài liệu và xuất bản package.</li>
+<li><strong>Documentation là một phần của API.</strong> Viết tài liệu tốt và có ví dụ test được giúp người khác sử dụng thư viện chính xác.</li>
+<li><strong>Public API không nhất thiết phải giống cấu trúc nội bộ.</strong> Dùng <code>pub use</code> để tạo giao diện dễ sử dụng.</li>
+<li><strong>Workspace giúp chia nhỏ dự án lớn.</strong> Các package dùng chung <code>Cargo.lock</code> và <code>target</code>, nhưng dependency vẫn phải khai báo riêng.</li>
+<li><strong>crates.io là nơi chia sẻ thư viện và công cụ Rust.</strong> Cần quản lý version, license và API token cẩn thận.</li>
+</ol><p data-bid="b5030">Nguồn: The Rust Programming Language – <a href="https://doc.rust-lang.org/stable/book/ch14-00-more-about-cargo.html?utm_source=chatgpt.com">Chapter 14: More About Cargo and Crates.io</a>.</p><p data-bid="b5031"><strong>Ghi chú:</strong> Các đoạn code trong chương được trích theo từng bước minh họa, không phải một dự án hoàn chỉnh duy nhất. Riêng <code>cargo package</code> là lệnh kiểm tra/đóng gói hữu ích nhưng không phải trọng tâm được trình bày trong chương này.</p>
+</main>
+<nav class="ch-nav"><a href="13-functional.html">← Chương 13: Iterator và Closure</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="15-smart-pointer.html">Chương 15: Smart Pointer →</a></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

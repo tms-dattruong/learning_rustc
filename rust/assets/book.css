@@ -187,10 +187,25 @@ main pre{position:relative}
 .cp-btn.fail::before{content:"Không chép được"}
 main pre:hover .cp-btn,.cp-btn:focus,.cp-btn.done{opacity:1}
 @media (hover:none){.cp-btn{opacity:.8}}
-#rb-progress{position:fixed;left:0;top:0;height:3px;width:0;background:#4da3ff;z-index:1500;pointer-events:none;transition:width .1s}
+#rb-progress{position:fixed;left:0;top:40px;height:4px;width:0;z-index:1500;pointer-events:none;transition:width .1s;background:linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#6366f1,#a855f7,#ef4444);background-size:100vw 100%;animation:rb-flow 4s linear infinite;box-shadow:0 0 6px rgba(168,85,247,.5);border-radius:0 4px 4px 0}
+#rb-progress::after{content:"";position:absolute;left:clamp(0px,calc(100% - 28px),calc(100vw - 56px));bottom:calc(100% - 3px);width:56px;height:56px;background:url(img/d_ti-walk.gif) center/0 0 no-repeat,url(img/d_ti-still.png) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+#rb-progress.rb-back::after{scale:-1 1}
+#rb-progress.rb-moving::after{background-size:contain,0 0}
+@keyframes rb-flow{to{background-position:100vw 0}}
+@media (prefers-reduced-motion:reduce){#rb-progress,body::after{animation:none!important}}
 #rb-pct{position:fixed;right:12px;bottom:12px;z-index:900;background:rgba(32,34,37,.85);color:#eee;font:600 12px system-ui,sans-serif;padding:4px 9px;border-radius:999px;pointer-events:none}
 html[data-theme=light] #rb-pct{background:rgba(255,255,255,.9);color:#333;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-@media print{#rb-progress,#rb-pct,.cp-btn{display:none!important}}
+/* Header band on chapter pages: d_ti walks on the progress bar along its bottom edge. Below #rb-toggle (1000). */
+body:has(#rb-progress)::before{content:"";position:fixed;left:0;right:0;top:0;height:40px;background:var(--bg,#1b1c1f);border-bottom:4px solid rgba(128,128,128,.25);box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:900;pointer-events:none}
+html{scroll-padding-top:60px}
+body:has(#rb-progress) .ch-nav:first-of-type{padding-top:4rem}
+body:has(#rb-progress) #rb-toggle{top:5px}
+#rb-toggle{padding:6px 11px;font-size:18px;line-height:1}
+#rb-fx{position:fixed;right:12px;top:5px;z-index:1000;background:#202225;color:#eee;border:1px solid #444;border-radius:8px;padding:6px 9px;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#rb-fx[aria-pressed=false]{opacity:.45;filter:grayscale(1)}
+html[data-theme=light] #rb-fx{background:#fff;color:#222;border-color:#ddd;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+/* Light mode: a small hand-drawn peach sprig in the top-left gutter, swaying (CSS only). */
+@media print{body:has(#rb-progress)::after,#rb-fx,#rb-fw,#rb-fw-snd,body:has(#rb-progress)::before,#rb-progress,#rb-pct,.cp-btn{display:none!important}}
 
 /* ===== Bố cục dễ đọc, tập trung ===== */
 html{--rb-fs:19px;--rb-w:44rem;--rb-lh:1.85;scroll-behavior:auto}

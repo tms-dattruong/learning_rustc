@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300" font-family="monospace" font-size="15">
+<rect width="420" height="300" fill="#fff"/>
+<g fill="none" stroke="#222" stroke-width="1.5">
+<rect x="10" y="10" width="400" height="280"/><rect x="80" y="40" width="320" height="240"/>
+<rect x="150" y="70" width="240" height="200"/><rect x="220" y="100" width="160" height="160"/>
+<rect x="290" y="130" width="80" height="120" stroke-dasharray="4 3"/>
+</g>
+<g fill="#222">
+<text x="18" y="30">Cons</text><text x="22" y="160">i32</text>
+<text x="88" y="60">Cons</text><text x="92" y="180">i32</text>
+<text x="158" y="90">Cons</text><text x="162" y="190">i32</text>
+<text x="228" y="120">Cons</text><text x="232" y="200">i32</text>
+<text x="310" y="195">…</text>
+</g>
+</svg>

@@ -184,5 +184,14 @@
         "bid": "b1953"
       }
     ]
+  },
+  {
+    "id": "nmy4h214yxk9b",
+    "bid": "b4647",
+    "start": 0,
+    "end": 138,
+    "quote": "Iterator là cơ chế cho phép xử lý lần lượt các phần tử trong một tập dữ liệu mà không cần tự quản lý index và điều kiện kết thúc vòng lặp.",
+    "note": "Iterator is a mechanism that allows sequential processing of elements in a data set without having to manually manage indexes and loop end conditions.",
+    "ts": 1798292722498
   }
 ]
