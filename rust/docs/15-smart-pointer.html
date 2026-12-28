@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../assets/book.css">
 </head>
 <body>
-<nav class="ch-nav"><a href="14-cargo-crates.html">← Chương 14: Cargo và Crates.io</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<nav class="ch-nav"><a href="14-cargo-crates.html">← Chương 14: Cargo và Crates.io</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="16-concurrency.html">Chương 16: Đồng thời an toàn →</a></nav>
 <main data-chapter="c15">
 <h1 data-bid="b5032"><strong>Con 스마트 Pointer (Con trỏ thông minh)</strong></h1><p data-bid="b5033">Một con trỏ (pointer) là khái niệm chung dùng để chỉ một biến chứa địa chỉ trong bộ nhớ. Địa chỉ này tham chiếu đến hoặc “trỏ đến” một dữ liệu khác. Loại con trỏ phổ biến nhất trong Rust là tham chiếu (reference), mà bạn đã tìm hiểu ở Chương 4. Tham chiếu được biểu thị bằng ký hiệu <code>&amp;</code> và thực hiện mượn (borrow) giá trị mà nó trỏ đến. Tham chiếu không có bất kỳ khả năng đặc biệt nào ngoài việc tham chiếu đến dữ liệu và không phát sinh chi phí phụ (overhead).</p><p data-bid="b5034">Ngược lại, con trỏ thông minh (smart pointer) là những cấu trúc dữ liệu hoạt động giống như con trỏ, nhưng có thêm siêu dữ liệu (metadata) và các khả năng bổ sung. Khái niệm con trỏ thông minh không chỉ có trong Rust: chúng bắt nguồn từ C++ và cũng tồn tại trong các ngôn ngữ khác. Rust cung cấp nhiều loại con trỏ thông minh được định nghĩa trong thư viện chuẩn, mang lại những chức năng vượt xa những gì tham chiếu thông thường cung cấp.</p><p data-bid="b5035">Để tìm hiểu khái niệm tổng quát, chúng ta sẽ xem xét một vài ví dụ khác nhau về con trỏ thông minh, bao gồm một kiểu con trỏ thông minh sử dụng cơ chế đếm tham chiếu (reference counting). Loại con trỏ này cho phép dữ liệu có nhiều chủ sở hữu bằng cách theo dõi số lượng chủ sở hữu. Khi không còn chủ sở hữu nào, dữ liệu sẽ được giải phóng.</p><p data-bid="b5036">Trong Rust, với các khái niệm về quyền sở hữu (ownership) và mượn (borrowing), giữa tham chiếu và con trỏ thông minh còn có một điểm khác biệt: Trong khi tham chiếu chỉ mượn dữ liệu thì trong nhiều trường hợp, con trỏ thông minh sở hữu dữ liệu mà chúng trỏ đến.</p><p data-bid="b5037">Con trỏ thông minh thường được triển khai bằng các <code>struct</code>. Khác với một <code>struct</code> thông thường, con trỏ thông minh triển khai hai trait là <code>Deref</code> và <code>Drop</code>.</p><ul data-bid="b5038">
 <li>Trait <code>Deref</code> cho phép một instance của <code>struct</code> con trỏ thông minh hoạt động giống như một tham chiếu. Nhờ đó, bạn có thể viết mã để sử dụng được với cả tham chiếu lẫn con trỏ thông minh.</li>
@@ -743,7 +743,7 @@ Rc::weak_count(&amp;value);
 </tbody>
 </table><p data-bid="b5375">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch15-06-reference-cycles.html?utm_source=chatgpt.com">The Rust Programming Language – Reference Cycles Can Leak Memory</a></p>
 </main>
-<nav class="ch-nav"><a href="14-cargo-crates.html">← Chương 14: Cargo và Crates.io</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<nav class="ch-nav"><a href="14-cargo-crates.html">← Chương 14: Cargo và Crates.io</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><a href="16-concurrency.html">Chương 16: Đồng thời an toàn →</a></nav>
 <script src="../assets/manifest.js"></script>
 <script src="../assets/book.js"></script>
 </body>

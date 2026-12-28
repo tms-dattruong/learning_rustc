@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 16: Đồng thời an toàn – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="15-smart-pointer.html">← Chương 15: Smart Pointer</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<main data-chapter="c16">
+<h1 data-bid="b5376"><strong>Chương 16: Đồng thời an toàn (Fearless Concurrency)</strong></h1><p data-bid="b5377">Một trong những mục tiêu quan trọng của Rust là giúp lập trình đồng thời (<em>concurrent programming</em>) an toàn và hiệu quả.</p><h2 data-bid="b5378"><strong>1. Concurrent và Parallel là gì?</strong></h2><ul data-bid="b5379">
+<li><strong>Concurrent programming (Lập trình đồng thời):</strong> Các phần khác nhau của chương trình thực thi độc lập.</li>
+<li><strong>Parallel programming (Lập trình song song):</strong> Các phần khác nhau của chương trình thực thi cùng một thời điểm.</li>
+</ul><p data-bid="b5380">Hai khái niệm này ngày càng quan trọng khi máy tính có nhiều bộ xử lý hơn. Tuy nhiên, lập trình trong môi trường này thường khó và dễ phát sinh lỗi.</p><h2 data-bid="b5381"><strong>2. Rust giải quyết vấn đề đồng thời như thế nào?</strong></h2><p data-bid="b5382">Ban đầu, nhóm phát triển Rust cho rằng an toàn bộ nhớ và lỗi đồng thời là hai vấn đề riêng biệt.</p><p data-bid="b5383">Sau đó, họ nhận ra hệ thống <strong>Ownership</strong> và <strong>Type System</strong> của Rust có thể giúp giải quyết cả hai vấn đề.</p><p data-bid="b5384">Nhờ kiểm tra ownership và kiểu dữ liệu, nhiều lỗi đồng thời được phát hiện ngay khi biên dịch thay vì khi chương trình đang chạy.</p><p data-bid="b5385">Điều này giúp lập trình viên:</p><ul data-bid="b5386">
+<li>Phát hiện lỗi sớm, trước khi đưa chương trình vào production.</li>
+<li>Không cần tái hiện những tình huống phức tạp để tìm lỗi runtime.</li>
+<li>Dễ dàng chỉnh sửa và tái cấu trúc code mà ít lo phát sinh lỗi mới.</li>
+</ul><p data-bid="b5387">Rust gọi khả năng này là <strong>Fearless Concurrency</strong> – lập trình đồng thời an toàn, ít lo lỗi.</p><h2 data-bid="b5388"><strong>3. Các cách xử lý đồng thời</strong></h2><p data-bid="b5389">Rust cung cấp nhiều công cụ để lựa chọn cách triển khai phù hợp với từng tình huống:</p><ul data-bid="b5390">
+<li><strong>Threads:</strong> Tạo nhiều luồng để thực thi nhiều phần code cùng lúc.</li>
+<li><strong>Message-passing concurrency:</strong> Gửi thông điệp giữa các thread thông qua channels.</li>
+<li><strong>Shared-state concurrency:</strong> Nhiều thread cùng truy cập một vùng dữ liệu.</li>
+<li><code>Send</code><strong> và </strong><code>Sync</code><strong>:</strong> Hai trait giúp mở rộng các đảm bảo an toàn đồng thời của Rust cho cả kiểu dữ liệu tự định nghĩa và kiểu có sẵn trong standard library.</li>
+</ul><h2 data-bid="b5391"><strong>4. Tổng kết</strong></h2><p data-bid="b5392">Điểm quan trọng của chương này là Rust tận dụng <strong>Ownership</strong> và <strong>Type System</strong> để phát hiện nhiều lỗi đồng thời ngay từ thời điểm biên dịch.</p><p data-bid="b5393">Các phần tiếp theo sẽ đi sâu vào threads, channels, shared state và hai trait <code>Send</code>, <code>Sync</code>.</p><p data-bid="b5394">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch16-00-concurrency.html?utm_source=chatgpt.com">Rust Book – Chapter 16: Fearless Concurrency</a></p><hr data-bid="b5395"/><h1 data-bid="b5396"><strong>Chương 16.1: Sử dụng Threads để chạy code đồng thời</strong></h1><h2 data-bid="b5397"><strong>1. Thread là gì?</strong></h2><p data-bid="b5398">Trong hệ điều hành hiện đại, chương trình được chạy trong một <strong>process</strong>. Một process có thể chứa nhiều <strong>thread</strong> – các luồng thực thi độc lập.</p><p data-bid="b5399">Ví dụ: Web server có thể sử dụng nhiều thread để xử lý nhiều request cùng lúc.</p><p data-bid="b5400">Sử dụng nhiều thread giúp tăng hiệu năng nhưng cũng làm chương trình phức tạp hơn vì không đảm bảo thứ tự thực thi. Một số vấn đề thường gặp:</p><ul data-bid="b5401">
+<li><strong>Race condition:</strong> Các thread truy cập dữ liệu hoặc tài nguyên theo thứ tự không nhất quán.</li>
+<li><strong>Deadlock:</strong> Hai thread chờ nhau khiến cả hai không thể tiếp tục.</li>
+<li><strong>Lỗi khó tái hiện:</strong> Chỉ xuất hiện trong một số tình huống nhất định.</li>
+</ul><p data-bid="b5402">Rust sử dụng mô hình <strong>1:1</strong>: mỗi thread của chương trình tương ứng với một thread của hệ điều hành.</p><h2 data-bid="b5403"><strong>2. Tạo thread mới với </strong><code>thread::spawn</code></h2><p data-bid="b5404">Sử dụng <code>thread::spawn</code> để tạo thread mới. Hàm nhận vào một closure chứa code cần thực thi.</p><pre data-bid="b5405"><code class="language-rust">use std::thread;
+use std::time::Duration;
+
+fn main() {
+    thread::spawn(|| {
+        for i in 1..10 {
+            println!("hi number {i} from the spawned thread!");
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..5 {
+        println!("hi number {i} from the main thread!");
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+</code></pre><ul data-bid="b5406">
+<li><code>thread::spawn</code>: Tạo thread mới.</li>
+<li><code>thread::sleep</code>: Tạm dừng thread trong một khoảng thời gian.</li>
+<li>Hai thread có thể thực thi xen kẽ, nhưng thứ tự không được đảm bảo.</li>
+</ul><p data-bid="b5407"><strong>Lưu ý:</strong> Khi main thread kết thúc, tất cả thread được tạo bằng <code>spawn</code> cũng bị dừng, kể cả khi chúng chưa hoàn thành.</p><h2 data-bid="b5408"><strong>3. Chờ tất cả thread hoàn thành với </strong><code>join</code></h2><p data-bid="b5409"><code>thread::spawn</code> trả về <code>JoinHandle&lt;T&gt;</code>. Gọi <code>join()</code> để chờ thread tương ứng hoàn thành.</p><pre data-bid="b5410"><code class="language-rust">use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        for i in 1..10 {
+            println!("hi number {i} from the spawned thread!");
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..5 {
+        println!("hi number {i} from the main thread!");
+        thread::sleep(Duration::from_millis(1));
+    }
+
+    handle.join().unwrap();
+}
+</code></pre><ul data-bid="b5411">
+<li><code>JoinHandle</code>: Đại diện cho thread được tạo.</li>
+<li><code>join()</code>: Chặn thread hiện tại cho đến khi thread được đại diện kết thúc.</li>
+<li><code>unwrap()</code>: Xử lý kết quả trả về từ <code>join()</code>.</li>
+</ul><p data-bid="b5412"><strong>Vị trí gọi </strong><code>join()</code><strong> rất quan trọng:</strong></p><ul data-bid="b5413">
+<li>Gọi sau vòng lặp của main thread: Hai thread có thể chạy xen kẽ.</li>
+<li>Gọi trước vòng lặp: Main thread chờ thread mới hoàn thành rồi mới chạy vòng lặp.</li>
+</ul><h2 data-bid="b5414"><strong>4. Sử dụng </strong><code>move</code><strong> closure với thread</strong></h2><p data-bid="b5415">Thông thường, closure truyền vào <code>thread::spawn</code> sử dụng <code>move</code> để chuyển quyền sở hữu các biến cần thiết sang thread mới.</p><p data-bid="b5416">Ví dụ:</p><pre data-bid="b5417"><code class="language-rust">use std::thread;
+
+fn main() {
+    let v = vec![1, 2, 3];
+
+    let handle = thread::spawn(move || {
+        println!("Here's a vector: {v:?}");
+    });
+
+    handle.join().unwrap();
+}
+</code></pre><h3 data-bid="b5418"><strong>Vì sao cần </strong><code>move</code><strong>?</strong></h3><p data-bid="b5419">Xét ví dụ không sử dụng <code>move</code>:</p><pre data-bid="b5420"><code class="language-rust">let v = vec![1, 2, 3];
+
+let handle = thread::spawn(|| {
+    println!("Here's a vector: {v:?}");
+});
+
+handle.join().unwrap();
+</code></pre><p data-bid="b5421">Code này không biên dịch được vì closure mượn (<code>borrow</code>) <code>v</code>.</p><p data-bid="b5422">Rust không thể đảm bảo <code>v</code> vẫn còn hợp lệ trong suốt thời gian thread chạy. Main thread có thể kết thúc hoặc giải phóng <code>v</code> trước khi thread mới sử dụng nó.</p><p data-bid="b5423">Sử dụng <code>move</code> sẽ chuyển ownership của <code>v</code> vào closure, đảm bảo thread sở hữu dữ liệu cần sử dụng.</p><h3 data-bid="b5424"><code>move</code><strong> không bỏ qua Ownership</strong></h3><p data-bid="b5425">Ví dụ:</p><pre data-bid="b5426"><code class="language-rust">let v = vec![1, 2, 3];
+
+let handle = thread::spawn(move || {
+    println!("Here's a vector: {v:?}");
+});
+
+drop(v); // Lỗi
+handle.join().unwrap();
+</code></pre><p data-bid="b5427">Code trên vẫn lỗi vì <code>v</code> đã được chuyển ownership vào closure. Main thread không thể tiếp tục sử dụng <code>v</code>.</p><p data-bid="b5428">Nếu muốn cả hai thread đều có dữ liệu, có thể clone trước khi chuyển ownership:</p><pre data-bid="b5429"><code class="language-rust">let v = vec![1, 2, 3];
+let value = v.clone();
+
+let handle = thread::spawn(move || {
+    println!("Here's a vector: {value:?}");
+});
+
+drop(v);
+handle.join().unwrap();
+</code></pre><h2 data-bid="b5430"><strong>5. Tổng kết</strong></h2><table data-bid="b5431">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thread::spawn()</code></td>
+<td>Tạo thread mới</td>
+</tr>
+<tr>
+<td><code>JoinHandle&lt;T&gt;</code></td>
+<td>Đại diện cho thread</td>
+</tr>
+<tr>
+<td><code>join()</code></td>
+<td>Chờ thread hoàn thành</td>
+</tr>
+<tr>
+<td><code>thread::sleep()</code></td>
+<td>Tạm dừng thread</td>
+</tr>
+<tr>
+<td><code>move</code></td>
+<td>Chuyển ownership vào closure</td>
+</tr>
+<tr>
+<td><code>clone()</code></td>
+<td>Tạo bản sao dữ liệu để sử dụng độc lập</td>
+</tr>
+</tbody>
+</table><p data-bid="b5432"><strong>Điểm quan trọng:</strong> Rust sử dụng Ownership để đảm bảo dữ liệu được sử dụng an toàn giữa các thread. <code>move</code> chuyển quyền sở hữu chứ không vô hiệu hóa các quy tắc Ownership.</p><p data-bid="b5433">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch16-01-threads.html?utm_source=chatgpt.com">Rust Book – Using Threads to Run Code Simultaneously</a></p><hr data-bid="b5434"/><h1 data-bid="b5435"><strong>Chương 16.2: Truyền dữ liệu giữa các Thread bằng Message Passing</strong></h1><h2 data-bid="b5436"><strong>1. Message Passing</strong></h2><p data-bid="b5437">Một cách phổ biến để đảm bảo tính an toàn khi lập trình đồng thời là <strong>Message Passing</strong>: các thread hoặc actor giao tiếp với nhau bằng cách gửi thông điệp chứa dữ liệu.</p><p data-bid="b5438">Nguyên tắc:</p><blockquote data-bid="b5439">
+<p>Không giao tiếp bằng cách chia sẻ bộ nhớ; hãy chia sẻ bộ nhớ bằng cách giao tiếp.</p>
+</blockquote><p data-bid="b5440">Rust cung cấp <strong>Channel</strong> trong Standard Library để gửi dữ liệu từ thread này sang thread khác.</p><p data-bid="b5441">Một Channel gồm hai thành phần:</p><ul data-bid="b5442">
+<li><strong>Transmitter (</strong><code>tx</code><strong>):</strong> Đầu gửi dữ liệu.</li>
+<li><strong>Receiver (</strong><code>rx</code><strong>):</strong> Đầu nhận dữ liệu.</li>
+</ul><p data-bid="b5443">Channel được xem là đóng khi Transmitter hoặc Receiver bị hủy.</p><h2 data-bid="b5444"><strong>2. Tạo Channel và gửi dữ liệu</strong></h2><p data-bid="b5445">Sử dụng <code>mpsc::channel()</code> để tạo Channel:</p><pre data-bid="b5446"><code class="language-rust">use std::sync::mpsc;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+}
+</code></pre><p data-bid="b5447"><code>mpsc</code> là viết tắt của <strong>Multiple Producer, Single Consumer</strong>:</p><ul data-bid="b5448">
+<li>Nhiều Producer có thể gửi dữ liệu.</li>
+<li>Chỉ có một Consumer nhận dữ liệu.</li>
+</ul><p data-bid="b5449">Hàm <code>mpsc::channel()</code> trả về một tuple gồm Transmitter (<code>tx</code>) và Receiver (<code>rx</code>).</p><p data-bid="b5450">Đưa Transmitter vào thread mới để gửi dữ liệu:</p><pre data-bid="b5451"><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let val = String::from("hi");
+        tx.send(val).unwrap();
+    });
+}
+</code></pre><ul data-bid="b5452">
+<li><code>thread::spawn()</code>: Tạo thread mới.</li>
+<li><code>move</code>: Chuyển ownership của <code>tx</code> vào closure.</li>
+<li><code>tx.send(val)</code>: Gửi dữ liệu qua Channel.</li>
+<li><code>send()</code> trả về <code>Result&lt;T, E&gt;</code>. Nếu Receiver đã bị hủy, thao tác gửi sẽ trả về lỗi.</li>
+</ul><p data-bid="b5453">Ví dụ sử dụng <code>unwrap()</code> để xử lý lỗi bằng cách panic. Trong ứng dụng thực tế, cần xử lý lỗi phù hợp.</p><p data-bid="b5454">Nhận dữ liệu ở main thread:</p><pre data-bid="b5455"><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let val = String::from("hi");
+        tx.send(val).unwrap();
+    });
+
+    let received = rx.recv().unwrap();
+    println!("Got: {received}");
+}
+</code></pre><p data-bid="b5456">Receiver có hai phương thức:</p><table data-bid="b5457">
+<thead>
+<tr>
+<th>Phương thức</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recv()</code></td>
+<td>Chờ cho đến khi nhận được dữ liệu. Trả về lỗi nếu Transmitter đóng.</td>
+</tr>
+<tr>
+<td><code>try_recv()</code></td>
+<td>Không chờ. Trả về ngay kết quả nếu có dữ liệu hoặc lỗi nếu chưa có.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5458"><code>try_recv()</code> hữu ích khi thread còn công việc khác cần thực hiện trong lúc chờ thông điệp.</p><p data-bid="b5459">Kết quả:</p><pre data-bid="b5460"><code class="language-plaintext">Got: hi
+</code></pre><h2 data-bid="b5461"><strong>3. Chuyển Ownership qua Channel</strong></h2><p data-bid="b5462">Ownership đóng vai trò quan trọng trong việc đảm bảo an toàn khi truyền dữ liệu giữa các thread.</p><p data-bid="b5463">Ví dụ:</p><pre data-bid="b5464"><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let val = String::from("hi");
+        tx.send(val).unwrap();
+        println!("val is {val}");
+    });
+
+    let received = rx.recv().unwrap();
+    println!("Got: {received}");
+}
+</code></pre><p data-bid="b5465">Code trên không biên dịch được vì <code>val</code> đã được chuyển ownership khi gọi <code>tx.send(val)</code>.</p><p data-bid="b5466">Nếu cho phép tiếp tục sử dụng <code>val</code>, thread nhận có thể thay đổi hoặc giải phóng dữ liệu trước khi thread gửi sử dụng lại. Điều này có thể gây ra lỗi hoặc kết quả không nhất quán.</p><p data-bid="b5467">Rust phát hiện vấn đề ngay khi biên dịch.</p><p data-bid="b5468"><strong>Điểm cần nhớ:</strong> <code>send()</code> nhận ownership của dữ liệu. Sau khi gửi, thread gửi không thể tiếp tục sử dụng dữ liệu đó.</p><h2 data-bid="b5469"><strong>4. Gửi nhiều giá trị</strong></h2><p data-bid="b5470">Có thể gửi nhiều giá trị bằng cách sử dụng vòng lặp:</p><pre data-bid="b5471"><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let vals = vec![
+            String::from("hi"),
+            String::from("from"),
+            String::from("the"),
+            String::from("thread"),
+        ];
+
+        for val in vals {
+            tx.send(val).unwrap();
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+
+    for received in rx {
+        println!("Got: {received}");
+    }
+}
+</code></pre><ul data-bid="b5472">
+<li>Thread gửi lần lượt từng giá trị qua <code>tx.send()</code>.</li>
+<li><code>thread::sleep()</code> tạm dừng một giây giữa mỗi lần gửi.</li>
+<li>Main thread sử dụng <code>rx</code> như một Iterator để nhận dữ liệu.</li>
+<li>Vòng lặp kết thúc khi Channel đóng.</li>
+</ul><p data-bid="b5473">Kết quả:</p><pre data-bid="b5474"><code class="language-plaintext">Got: hi
+Got: from
+Got: the
+Got: thread
+</code></pre><p data-bid="b5475">Mỗi dòng được in cách nhau một giây.</p><h2 data-bid="b5476"><strong>5. Tạo nhiều Producer</strong></h2><p data-bid="b5477">Có thể tạo nhiều thread cùng gửi dữ liệu đến một Receiver bằng cách clone Transmitter.</p><pre data-bid="b5478"><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    let tx1 = tx.clone();
+
+    thread::spawn(move || {
+        let vals = vec![
+            String::from("hi"),
+            String::from("from"),
+            String::from("the"),
+            String::from("thread"),
+        ];
+
+        for val in vals {
+            tx1.send(val).unwrap();
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+
+    thread::spawn(move || {
+        let vals = vec![
+            String::from("more"),
+            String::from("messages"),
+            String::from("for"),
+            String::from("you"),
+        ];
+
+        for val in vals {
+            tx.send(val).unwrap();
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+
+    for received in rx {
+        println!("Got: {received}");
+    }
+}
+</code></pre><p data-bid="b5479">Ở đây:</p><ul data-bid="b5480">
+<li><code>tx.clone()</code> tạo thêm một Transmitter.</li>
+<li>Thread thứ nhất sử dụng <code>tx1</code>.</li>
+<li>Thread thứ hai sử dụng <code>tx</code> ban đầu.</li>
+<li>Cả hai cùng gửi dữ liệu đến một Receiver.</li>
+</ul><p data-bid="b5481">Thứ tự nhận dữ liệu có thể khác nhau tùy hệ thống và lịch thực thi của các thread. Đây là đặc điểm khiến lập trình đồng thời vừa thú vị vừa khó dự đoán.</p><p data-bid="b5482">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch16-02-message-passing.html?utm_source=chatgpt.com">Rust Book – Transfer Data Between Threads with Message Passing</a></p><hr data-bid="b5483"/><h1 data-bid="b5484"><strong>Chương 16.3: Đồng thời với Shared State</strong></h1><h3 data-bid="b5485"><strong>1. Shared State Concurrency</strong></h3><p data-bid="b5486">Ngoài Message Passing, một cách khác để xử lý đồng thời là cho nhiều thread truy cập cùng một vùng dữ liệu được chia sẻ.</p><ul data-bid="b5487">
+<li>Message Passing tương tự Single Ownership: chuyển dữ liệu qua Channel thì không tiếp tục sử dụng dữ liệu đó ở phía gửi.</li>
+<li>Shared State tương tự Multiple Ownership: nhiều thread có thể cùng truy cập một vùng bộ nhớ.</li>
+</ul><p data-bid="b5488">Rust sử dụng Type System và Ownership để quản lý việc chia sẻ dữ liệu an toàn.</p><h3 data-bid="b5489"><strong>2. Kiểm soát truy cập bằng Mutex</strong></h3><p data-bid="b5490"><code>Mutex</code> (Mutual Exclusion) đảm bảo tại một thời điểm chỉ có một thread được truy cập dữ liệu.</p><p data-bid="b5491">Có hai quy tắc:</p><ol data-bid="b5492">
+<li>Phải lấy khóa (<code>lock</code>) trước khi sử dụng dữ liệu.</li>
+<li>Phải giải phóng khóa sau khi sử dụng xong.</li>
+</ol><p data-bid="b5493">Ví dụ:</p><pre data-bid="b5494"><code class="language-rust">use std::sync::Mutex;
+
+fn main() {
+    let m = Mutex::new(5);
+
+    {
+        let mut num = m.lock().unwrap();
+        *num = 6;
+    }
+
+    println!("m = {m:?}");
+}
+</code></pre><ul data-bid="b5495">
+<li><code>Mutex::new()</code>: Tạo Mutex.</li>
+<li><code>lock()</code>: Lấy khóa, thread sẽ phải chờ nếu khóa đang được thread khác sử dụng.</li>
+<li><code>MutexGuard</code>: Giá trị trả về từ <code>lock()</code>, implement <code>Deref</code> và <code>Drop</code>.</li>
+<li>Khi <code>MutexGuard</code> ra khỏi scope, khóa tự động được giải phóng.</li>
+</ul><h3 data-bid="b5496"><strong>3. Chia sẻ Mutex giữa nhiều Thread</strong></h3><p data-bid="b5497">Ví dụ tạo 10 thread, mỗi thread tăng counter lên 1:</p><pre data-bid="b5498"><code class="language-rust">use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let counter = Mutex::new(0);
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}
+</code></pre><p data-bid="b5499">Code không biên dịch được vì <code>counter</code> bị chuyển ownership vào thread ở lần lặp đầu tiên. Những lần lặp tiếp theo không thể sử dụng lại nó.</p><h3 data-bid="b5500"><strong>4. Multiple Ownership với nhiều Thread</strong></h3><p data-bid="b5501">Thử sử dụng <code>Rc&lt;T&gt;</code> để chia sẻ ownership:</p><pre data-bid="b5502"><code class="language-rust">use std::rc::Rc;
+use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let counter = Rc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Rc::clone(&amp;counter);
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}
+</code></pre><p data-bid="b5503">Code vẫn không biên dịch được vì <code>Rc&lt;T&gt;</code> không implement trait <code>Send</code>.</p><p data-bid="b5504"><code>Rc&lt;T&gt;</code> không an toàn giữa các thread vì reference count không được cập nhật bằng cơ chế đồng bộ. Điều này có thể gây sai lệch số lượng tham chiếu, memory leak hoặc giải phóng dữ liệu quá sớm.</p><h3 data-bid="b5505"><strong>5. Atomic Reference Counting với </strong><code>Arc&lt;T&gt;</code></h3><p data-bid="b5506">Rust cung cấp <code>Arc&lt;T&gt;</code> (Atomically Reference Counted), tương tự <code>Rc&lt;T&gt;</code> nhưng quản lý reference count an toàn giữa nhiều thread bằng atomic operations.</p><p data-bid="b5507">Thay <code>Rc&lt;T&gt;</code> bằng <code>Arc&lt;T&gt;</code>:</p><pre data-bid="b5508"><code class="language-rust">use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&amp;counter);
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}
+</code></pre><p data-bid="b5509">Kết quả:</p><pre data-bid="b5510"><code class="language-plaintext">Result: 10
+</code></pre><p data-bid="b5511"><code>Arc&lt;T&gt;</code> và <code>Rc&lt;T&gt;</code> có cùng API. Tuy nhiên, <code>Arc&lt;T&gt;</code> có chi phí hiệu năng do phải đảm bảo an toàn giữa các thread.</p><p data-bid="b5512">Với những phép toán số học đơn giản, Rust còn cung cấp các kiểu atomic trong module <code>std::sync::atomic</code>.</p><h3 data-bid="b5513"><strong>6. So sánh </strong><code>RefCell&lt;T&gt;</code><strong>/</strong><code>Rc&lt;T&gt;</code><strong> và </strong><code>Mutex&lt;T&gt;</code><strong>/</strong><code>Arc&lt;T&gt;</code></h3><p data-bid="b5514"><code>Mutex&lt;T&gt;</code> cung cấp Interior Mutability tương tự <code>RefCell&lt;T&gt;</code>.</p><ul data-bid="b5515">
+<li><code>RefCell&lt;T&gt;</code> cho phép thay đổi dữ liệu bên trong <code>Rc&lt;T&gt;</code>.</li>
+<li><code>Mutex&lt;T&gt;</code> cho phép thay đổi dữ liệu bên trong <code>Arc&lt;T&gt;</code>.</li>
+</ul><p data-bid="b5516">Rust không thể ngăn chặn mọi lỗi logic khi sử dụng <code>Mutex&lt;T&gt;</code>. Một trong số đó là <strong>Deadlock</strong>: xảy ra khi hai thread giữ các khóa khác nhau và chờ khóa của nhau vô thời hạn.</p><p data-bid="b5517">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch16-03-shared-state.html?utm_source=chatgpt.com">Rust Book – Shared-State Concurrency</a></p><hr data-bid="b5518"/><h1 data-bid="b5519"><strong>Chương 16.4: Mở rộng khả năng đồng thời với </strong><code>Send</code><strong> và </strong><code>Sync</code></h1><p data-bid="b5520">Hầu hết các tính năng xử lý đồng thời đã đề cập trong chương này thuộc Standard Library chứ không phải ngôn ngữ Rust.</p><p data-bid="b5521">Rust cho phép lập trình viên tự xây dựng hoặc sử dụng các giải pháp xử lý đồng thời khác.</p><p data-bid="b5522">Tuy nhiên, có hai trait quan trọng được tích hợp trong ngôn ngữ: <code>Send</code> và <code>Sync</code>, thuộc module <code>std::marker</code>.</p><h2 data-bid="b5523"><strong>1. Chuyển Ownership giữa các Thread – </strong><code>Send</code></h2><p data-bid="b5524">Trait <code>Send</code> cho biết ownership của một giá trị có thể được chuyển từ thread này sang thread khác một cách an toàn.</p><p data-bid="b5525">Hầu hết các kiểu dữ liệu trong Rust đều implement <code>Send</code>, ngoại trừ một số kiểu như <code>Rc&lt;T&gt;</code>.</p><p data-bid="b5526"><strong>Tại sao </strong><code>Rc&lt;T&gt;</code><strong> không implement </strong><code>Send</code><strong>?</strong></p><p data-bid="b5527">Nếu clone một <code>Rc&lt;T&gt;</code> rồi chuyển bản clone sang thread khác, hai thread có thể đồng thời cập nhật reference count, dẫn đến dữ liệu không chính xác.</p><p data-bid="b5528">Vì vậy, <code>Rc&lt;T&gt;</code> chỉ phù hợp với môi trường single-threaded, tránh chi phí đảm bảo thread safety.</p><p data-bid="b5529">Rust sử dụng Type System và Trait Bounds để ngăn việc vô tình chuyển <code>Rc&lt;T&gt;</code> giữa các thread không an toàn.</p><p data-bid="b5530">Ví dụ trước đó, <code>Rc&lt;Mutex&lt;i32&gt;&gt;</code> gây lỗi vì không implement <code>Send</code>. Khi thay bằng <code>Arc&lt;T&gt;</code>, code có thể biên dịch vì <code>Arc&lt;T&gt;</code> implement <code>Send</code>.</p><p data-bid="b5531">Một kiểu dữ liệu được cấu thành hoàn toàn từ các kiểu implement <code>Send</code> cũng tự động implement <code>Send</code>.</p><p data-bid="b5532">Hầu hết các kiểu dữ liệu nguyên thủy đều implement <code>Send</code>, ngoại trừ raw pointers.</p><h2 data-bid="b5533"><strong>2. Truy cập từ nhiều Thread – </strong><code>Sync</code></h2><p data-bid="b5534">Trait <code>Sync</code> cho biết một kiểu dữ liệu có thể được tham chiếu an toàn từ nhiều thread.</p><p data-bid="b5535">Một kiểu <code>T</code> implement <code>Sync</code> nếu <code>&amp;T</code> (immutable reference đến <code>T</code>) implement <code>Send</code>. Điều này có nghĩa reference có thể được chuyển sang thread khác một cách an toàn.</p><p data-bid="b5536">Tương tự <code>Send</code>:</p><ul data-bid="b5537">
+<li>Các kiểu dữ liệu nguyên thủy đều implement <code>Sync</code>.</li>
+<li>Các kiểu được cấu thành hoàn toàn từ những kiểu implement <code>Sync</code> cũng tự động implement <code>Sync</code>.</li>
+</ul><p data-bid="b5538">Một số kiểu không implement <code>Sync</code>:</p><ul data-bid="b5539">
+<li><code>Rc&lt;T&gt;</code>: Không an toàn khi chia sẻ giữa nhiều thread vì lý do tương tự <code>Send</code>.</li>
+<li><code>RefCell&lt;T&gt;</code> và các kiểu <code>Cell&lt;T&gt;</code>: Cơ chế kiểm tra borrowing tại runtime của <code>RefCell&lt;T&gt;</code> không thread-safe.</li>
+</ul><p data-bid="b5540">Ngược lại, <code>Mutex&lt;T&gt;</code> implement <code>Sync</code>, cho phép chia sẻ quyền truy cập dữ liệu giữa nhiều thread một cách an toàn.</p><h2 data-bid="b5541"><strong>3. Tự implement </strong><code>Send</code><strong> và </strong><code>Sync</code><strong> là không an toàn</strong></h2><p data-bid="b5542">Các kiểu dữ liệu được cấu thành hoàn toàn từ những kiểu implement <code>Send</code> và <code>Sync</code> sẽ tự động implement hai trait này. Vì vậy, thông thường không cần tự implement chúng.</p><p data-bid="b5543"><code>Send</code> và <code>Sync</code> là <strong>Marker Traits</strong>, không có phương thức nào cần triển khai. Chúng được sử dụng để đảm bảo các quy tắc an toàn liên quan đến xử lý đồng thời.</p><p data-bid="b5544">Việc tự implement hai trait này yêu cầu sử dụng <strong>Unsafe Rust</strong>.</p><p data-bid="b5545">Khi xây dựng kiểu dữ liệu đồng thời mới từ những thành phần không implement <code>Send</code> hoặc <code>Sync</code>, cần đặc biệt cẩn thận để đảm bảo an toàn.</p><h2 data-bid="b5546"><strong>4. Tổng kết</strong></h2><p data-bid="b5547">Rust cung cấp:</p><ul data-bid="b5548">
+<li><strong>Channels:</strong> Truyền dữ liệu giữa các thread.</li>
+<li><code>Mutex&lt;T&gt;</code><strong> và </strong><code>Arc&lt;T&gt;</code><strong>:</strong> Chia sẻ dữ liệu an toàn giữa nhiều thread.</li>
+<li><code>Send</code><strong>:</strong> Cho phép chuyển ownership giữa các thread.</li>
+<li><code>Sync</code><strong>:</strong> Cho phép chia sẻ reference giữa nhiều thread.</li>
+</ul><p data-bid="b5549">Type System và Borrow Checker giúp đảm bảo chương trình không gặp Data Race hoặc sử dụng reference không hợp lệ.</p><p data-bid="b5550">Khi code biên dịch thành công, Rust đảm bảo các quy tắc an toàn bộ nhớ và đồng thời mà hệ thống kiểu của nó kiểm soát.</p><p data-bid="b5551">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch16-04-extensible-concurrency-sync-and-send.html?utm_source=chatgpt.com">Rust Book – Extensible Concurrency with Send and Sync</a></p>
+</main>
+<nav class="ch-nav"><a href="15-smart-pointer.html">← Chương 15: Smart Pointer</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>

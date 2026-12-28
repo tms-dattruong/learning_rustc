@@ -784,5 +784,199 @@
     "end": 166,
     "quote": "pub use tái xuất (re-export) một phần tử công khai, giúp người dùng truy cập phần tử đó thông qua một đường dẫn ngắn hơn mà không cần thay đổi cấu trúc module nội bộ.",
     "ts": 1798349875001
+  },
+  {
+    "id": "hmy79h4au8jbi",
+    "bid": "b5034",
+    "start": 0,
+    "end": 439,
+    "quote": "Ngược lại, con trỏ thông minh (smart pointer) là những cấu trúc dữ liệu hoạt động giống như con trỏ, nhưng có thêm siêu dữ liệu (metadata) và các khả năng bổ sung. Khái niệm con trỏ thông minh không chỉ có trong Rust: chúng bắt nguồn từ C++ và cũng tồn tại trong các ngôn ngữ khác. Rust cung cấp nhiều loại con trỏ thông minh được định nghĩa trong thư viện chuẩn, mang lại những chức năng vượt xa những gì tham chiếu thông thường cung cấp.",
+    "ts": 1798461388038
+  },
+  {
+    "id": "hmy79jmn3n7l1",
+    "bid": "b5036",
+    "start": 144,
+    "end": 261,
+    "quote": "Trong khi tham chiếu chỉ mượn dữ liệu thì trong nhiều trường hợp, con trỏ thông minh sở hữu dữ liệu mà chúng trỏ đến.",
+    "ts": 1798461505119
+  },
+  {
+    "id": "hmy79m47nluri",
+    "bid": "b5037",
+    "start": 0,
+    "end": 150,
+    "quote": "Con trỏ thông minh thường được triển khai bằng các struct. Khác với một struct thông thường, con trỏ thông minh triển khai hai trait là Deref và Drop.\nTrait Deref cho phép một instance của struct con trỏ thông minh hoạt động giống như một tham chiếu. Nhờ đó, bạn có thể viết mã để sử dụng được với cả tham chiếu lẫn con trỏ thông minh.\nTrait Drop cho phép bạn tùy chỉnh đoạn mã được thực thi khi một instance của con trỏ thông minh ra khỏi phạm vi hoạt động (scope).",
+    "ts": 1798461621203,
+    "parts": [
+      {
+        "start": 0,
+        "end": 150,
+        "quote": "Con trỏ thông minh thường được triển khai bằng các struct. Khác với một struct thông thường, con trỏ thông minh triển khai hai trait là Deref và Drop.",
+        "bid": "b5037"
+      },
+      {
+        "start": 1,
+        "end": 316,
+        "quote": "Trait Deref cho phép một instance của struct con trỏ thông minh hoạt động giống như một tham chiếu. Nhờ đó, bạn có thể viết mã để sử dụng được với cả tham chiếu lẫn con trỏ thông minh.\nTrait Drop cho phép bạn tùy chỉnh đoạn mã được thực thi khi một instance của con trỏ thông minh ra khỏi phạm vi hoạt động (scope).",
+        "bid": "b5038"
+      }
+    ]
+  },
+  {
+    "id": "hmy79s4unjcx5",
+    "bid": "b5048",
+    "start": 0,
+    "end": 188,
+    "quote": "Con trỏ thông minh đơn giản nhất là Box, có kiểu được viết là Box<T>. Box cho phép bạn lưu trữ dữ liệu trên heap thay vì stack. Phần còn lại trên stack là con trỏ trỏ đến dữ liệu trên heap",
+    "ts": 1798461901967
+  },
+  {
+    "id": "hmy79ujc0mgho",
+    "bid": "b5052",
+    "start": 26,
+    "end": 408,
+    "quote": "việc chuyển quyền sở hữu một lượng dữ liệu lớn có thể mất nhiều thời gian vì dữ liệu phải được sao chép qua lại trên stack. Để cải thiện hiệu năng trong trường hợp này, chúng ta có thể lưu trữ lượng dữ liệu lớn trên heap bằng Box. Khi đó, chỉ một lượng nhỏ dữ liệu con trỏ được sao chép qua lại trên stack, trong khi dữ liệu mà nó tham chiếu vẫn nằm nguyên tại một vị trí trên heap.",
+    "ts": 1798462014048
+  },
+  {
+    "id": "hmy7aumyq3y41",
+    "bid": "b5117",
+    "start": 0,
+    "end": 216,
+    "quote": "Trong gợi ý này, indirection (tham chiếu gián tiếp) có nghĩa là thay vì lưu trữ trực tiếp một giá trị, chúng ta nên thay đổi cấu trúc dữ liệu để lưu trữ giá trị đó một cách gián tiếp thông qua một con trỏ trỏ đến nó.",
+    "ts": 1798463698370
+  },
+  {
+    "id": "hmy7aznlhq6qc",
+    "bid": "b5118",
+    "start": 0,
+    "end": 152,
+    "quote": "Vì Box<T> là một con trỏ nên Rust luôn biết một Box<T> cần bao nhiêu bộ nhớ: Kích thước của con trỏ không thay đổi dựa trên lượng dữ liệu mà nó trỏ đến.",
+    "ts": 1798463932469
+  },
+  {
+    "id": "hmy7b72oavm3y",
+    "bid": "b5133",
+    "start": 0,
+    "end": 198,
+    "quote": "Box chỉ cung cấp khả năng tham chiếu gián tiếp (indirection) và cấp phát bộ nhớ trên heap. Chúng không có các khả năng đặc biệt khác như những gì chúng ta sẽ thấy ở các kiểu con trỏ thông minh khác.",
+    "ts": 1798464278602
+  },
+  {
+    "id": "hmy7b76tsrjxt",
+    "bid": "b5136",
+    "start": 0,
+    "end": 134,
+    "quote": "Kiểu Box<T> là một con trỏ thông minh vì nó triển khai trait Deref, cho phép các giá trị Box<T> được sử dụng giống như các tham chiếu.",
+    "ts": 1798464283984
+  },
+  {
+    "id": "hmy7b7en9cml3",
+    "bid": "b5137",
+    "start": 0,
+    "end": 145,
+    "quote": "Khi một giá trị Box<T> ra khỏi phạm vi hoạt động (scope), dữ liệu trên heap mà Box trỏ đến cũng được dọn dẹp, nhờ vào việc triển khai trait Drop.",
+    "ts": 1798464294117
+  },
+  {
+    "id": "hmy7bcfax0ezq",
+    "bid": "b5144",
+    "start": 0,
+    "end": 74,
+    "quote": "Toán tử * dùng để lấy giá trị mà một tham chiếu hoặc con trỏ đang trỏ đến.",
+    "ts": 1798464528249
+  },
+  {
+    "id": "hmy7beeiupdg9",
+    "bid": "b5142",
+    "start": 14,
+    "end": 68,
+    "quote": "Sử dụng con trỏ thông minh như tham chiếu thông thường",
+    "ts": 1798464620550
+  },
+  {
+    "id": "hmy7beyejd7do",
+    "bid": "b5143",
+    "start": 0,
+    "end": 28,
+    "quote": "1. Toán tử giải tham chiếu *",
+    "ts": 1798464646315
+  },
+  {
+    "id": "hmy7c6g7x1fpw",
+    "bid": "b5166",
+    "start": 0,
+    "end": 111,
+    "quote": "Deref coercion là cơ chế Rust tự động chuyển đổi tham chiếu giữa các kiểu dữ liệu khi kiểu đó triển khai Deref.",
+    "ts": 1798465929117
+  },
+  {
+    "id": "hmy7cmfkj5u1k",
+    "bid": "b5173",
+    "start": 0,
+    "end": 20,
+    "quote": "6. Deref và DerefMut",
+    "ts": 1798466674771
+  },
+  {
+    "id": "hmy7cps4aiwml",
+    "bid": "b5179",
+    "start": 69,
+    "end": 177,
+    "quote": "Không thể chuyển tham chiếu bất biến thành tham chiếu có thể thay đổi vì vi phạm quy tắc Borrowing của Rust.",
+    "ts": 1798466831002
+  },
+  {
+    "id": "hmy7cpvyp73e2",
+    "bid": "b5176",
+    "start": 0,
+    "end": 36,
+    "quote": "Rust hỗ trợ 3 trường hợp chuyển đổi:\n&T → &U nếu T triển khai Deref<Target = U>.\n&mut T → &mut U nếu T triển khai DerefMut<Target = U>.\n&mut T → &U nếu T triển khai Deref<Target = U>.",
+    "ts": 1798466835985,
+    "parts": [
+      {
+        "start": 0,
+        "end": 36,
+        "quote": "Rust hỗ trợ 3 trường hợp chuyển đổi:",
+        "bid": "b5176"
+      },
+      {
+        "start": 1,
+        "end": 147,
+        "quote": "&T → &U nếu T triển khai Deref<Target = U>.\n&mut T → &mut U nếu T triển khai DerefMut<Target = U>.\n&mut T → &U nếu T triển khai Deref<Target = U>.",
+        "bid": "b5177"
+      }
+    ]
+  },
+  {
+    "id": "hmy7cq5bcvkcq",
+    "bid": "b5182",
+    "start": 14,
+    "end": 182,
+    "quote": "Deref giúp con trỏ thông minh hoạt động giống tham chiếu thông thường. Deref coercion giúp Rust tự động chuyển đổi kiểu tham chiếu, giảm việc phải viết * và & thủ công.",
+    "ts": 1798466848104
+  },
+  {
+    "id": "hmy7cxjwd4pr5",
+    "bid": "b5264",
+    "start": 0,
+    "end": 42,
+    "quote": "RefCell<T> vẫn tuân thủ quy tắc Borrowing:\nCó thể có nhiều tham chiếu bất biến.\nHoặc chỉ có một tham chiếu khả biến.\nKhông thể đồng thời có tham chiếu bất biến và khả biến.",
+    "ts": 1798467193597,
+    "parts": [
+      {
+        "start": 0,
+        "end": 42,
+        "quote": "RefCell<T> vẫn tuân thủ quy tắc Borrowing:",
+        "bid": "b5264"
+      },
+      {
+        "start": 1,
+        "end": 130,
+        "quote": "Có thể có nhiều tham chiếu bất biến.\nHoặc chỉ có một tham chiếu khả biến.\nKhông thể đồng thời có tham chiếu bất biến và khả biến.",
+        "bid": "b5265"
+      }
+    ]
   }
 ]

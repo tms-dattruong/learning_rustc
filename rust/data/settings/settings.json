@@ -1,9 +1,9 @@
 {
-  "open": true,
+  "open": false,
   "tab": "toc",
   "theme": "light",
   "fs": 16,
   "w": "54rem",
   "font": "sans",
-  "season": "christmas"
+  "season": "none"
 }
