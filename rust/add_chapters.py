@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Append Markdown chapters (11–16) as HTML pages; content kept as written in the .md files."""
+"""Append Markdown chapters (11–17) as HTML pages; content kept as written in the .md files."""
 from __future__ import annotations
 
 import json
@@ -16,6 +16,7 @@ NEW = [
     {"id": "c14", "file": "14-cargo-crates.html", "title": "Chương 14: Cargo và Crates.io", "md": "chuong14.md"},
     {"id": "c15", "file": "15-smart-pointer.html", "title": "Chương 15: Smart Pointer", "md": "chuong15.md"},
     {"id": "c16", "file": "16-concurrency.html", "title": "Chương 16: Đồng thời an toàn", "md": "chuong-16.md"},
+    {"id": "c17", "file": "17-async.html", "title": "Chương 17: Lập trình bất đồng bộ (Async/Await)", "md": "chuong-17.md"},
 ]
 
 MANIFEST = ASSETS / "manifest.js"

@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chương 17: Lập trình bất đồng bộ (Async/Await) – The Rust Programming Language</title>
+<link rel="stylesheet" href="../assets/book.css">
+</head>
+<body>
+<nav class="ch-nav"><a href="16-concurrency.html">← Chương 16: Đồng thời an toàn</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<main data-chapter="c17">
+<h1 data-bid="b5552"><strong>Chương 17 – Kiến thức nền tảng về lập trình bất đồng bộ (Async/Await)</strong></h1><p data-bid="b5553">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch17-00-async-await.html?utm_source=chatgpt.com">The Rust Programming Language – Chapter 17.0</a></p><h2 data-bid="b5554"><strong>1. Asynchronous Programming</strong></h2><ul data-bid="b5555">
+<li><strong>Async (Asynchronous Programming):</strong> Cho phép chương trình tạm dừng một công việc đang chờ và chuyển sang thực hiện công việc khác, thay vì phải chờ công việc hiện tại hoàn thành.</li>
+<li>Giúp tận dụng thời gian chờ, đặc biệt với các thao tác mạng, đọc/ghi file và database.</li>
+<li>Async trừu tượng hóa các điểm có thể tạm dừng và kết quả nhận được sau đó, đồng thời để Runtime quản lý việc điều phối thực thi.</li>
+</ul><h2 data-bid="b5556"><strong>2. CPU-bound và I/O-bound</strong></h2><p data-bid="b5557">Có hai loại công việc thường gặp:</p><table data-bid="b5558">
+<thead>
+<tr>
+<th>Loại</th>
+<th>Đặc điểm</th>
+<th>Ví dụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU-bound (Compute-bound)</td>
+<td>Bị giới hạn bởi tốc độ xử lý và tài nguyên CPU/GPU.</td>
+<td>Xuất video, tính toán phức tạp.</td>
+</tr>
+<tr>
+<td>I/O-bound</td>
+<td>Bị giới hạn bởi tốc độ đọc/ghi dữ liệu đầu vào và đầu ra.</td>
+<td>Tải video qua mạng, đọc file.</td>
+</tr>
+</tbody>
+</table><ul data-bid="b5559">
+<li>CPU-bound cần khả năng xử lý của CPU/GPU.</li>
+<li>I/O-bound thường phải chờ dữ liệu từ các thiết bị hoặc mạng.</li>
+<li>Trong thời gian chờ I/O, CPU có thể thực hiện những công việc khác.</li>
+</ul><h2 data-bid="b5560"><strong>3. Blocking và Non-blocking</strong></h2><ul data-bid="b5561">
+<li><strong>Blocking:</strong> Lời gọi hàm khiến chương trình phải chờ cho đến khi dữ liệu cần thiết sẵn sàng mới tiếp tục.</li>
+<li><strong>Non-blocking:</strong> Không giữ chương trình đứng chờ cho đến khi thao tác hoàn thành, cho phép thực hiện công việc khác trong thời gian chờ.</li>
+</ul><p data-bid="b5562">Ví dụ: Khi tải nhiều file, nếu sử dụng API Blocking, chương trình có thể bị chặn trong lúc chờ dữ liệu mạng.</p><p data-bid="b5563">Có thể tạo một Thread riêng cho mỗi file để tránh chặn Main Thread, nhưng tạo quá nhiều Thread sẽ tiêu tốn tài nguyên hệ thống.</p><p data-bid="b5564">Async giải quyết vấn đề này bằng cách định nghĩa các task cần thực hiện và để Runtime lựa chọn thứ tự, cách thức thực thi phù hợp.</p><h2 data-bid="b5565"><strong>4. Concurrency và Parallelism</strong></h2><p data-bid="b5566">Hai khái niệm này có ý nghĩa khác nhau:</p><ul data-bid="b5567">
+<li><strong>Concurrency (Đồng thời):</strong> Một hoặc nhiều đơn vị thực thi quản lý nhiều công việc, luân phiên chuyển đổi giữa chúng trước khi tất cả hoàn thành.</li>
+<li><strong>Parallelism (Song song):</strong> Nhiều công việc thực sự được thực hiện cùng một thời điểm.</li>
+</ul><p data-bid="b5568">Ví dụ:</p><ul data-bid="b5569">
+<li>Một người luân phiên làm hai dự án → Concurrency.</li>
+<li>Hai người mỗi người làm một dự án cùng lúc → Parallelism.</li>
+</ul><h3 data-bid="b5570"><strong>Quan hệ giữa chúng</strong></h3><ul data-bid="b5571">
+<li>Một CPU core chỉ thực hiện một thao tác tại một thời điểm, nhưng vẫn có thể xử lý đồng thời bằng cách chuyển đổi giữa các công việc.</li>
+<li>Nhiều CPU core có thể thực hiện nhiều công việc song song.</li>
+<li>Concurrency và Parallelism có thể kết hợp với nhau.</li>
+</ul><h2 data-bid="b5572"><strong>5. Serial và sự phụ thuộc giữa các công việc</strong></h2><p data-bid="b5573">Không phải tất cả công việc đều có thể thực hiện song song hoặc độc lập.</p><ul data-bid="b5574">
+<li><strong>Serial:</strong> Công việc phải thực hiện tuần tự vì phụ thuộc vào kết quả của công việc trước đó.</li>
+<li>Một số phần của chương trình có thể chạy song song, trong khi phần khác phải chờ kết quả từ một task khác.</li>
+</ul><p data-bid="b5575">Ví dụ:</p><ul data-bid="b5576">
+<li>Task A và Task B có thể thực hiện độc lập.</li>
+<li>Nhưng Task A3 cần kết quả từ Task B3 nên phải chờ Task B3 hoàn thành.</li>
+</ul><p data-bid="b5577">Ngoài ra, khi một công việc phụ thuộc vào công việc khác, việc xử lý đồng thời cũng có thể phải chuyển thành tuần tự.</p><h2 data-bid="b5578"><strong>6. Async trong Rust</strong></h2><p data-bid="b5579">Rust cung cấp mô hình lập trình Async với các thành phần:</p><table data-bid="b5580">
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>async</code></td>
+<td>Khai báo hàm hoặc khối lệnh bất đồng bộ.</td>
+</tr>
+<tr>
+<td><code>await</code></td>
+<td>Chờ một Future hoàn thành, cho phép task nhường quyền thực thi trong thời gian chờ.</td>
+</tr>
+<tr>
+<td><code>Future</code></td>
+<td>Đại diện cho một kết quả có thể chưa sẵn sàng.</td>
+</tr>
+<tr>
+<td><code>Stream</code></td>
+<td>Đại diện cho một chuỗi giá trị bất đồng bộ được cung cấp theo thời gian.</td>
+</tr>
+<tr>
+<td>Async Runtime</td>
+<td>Quản lý và điều phối việc thực thi các thao tác bất đồng bộ.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5581">Chương này sẽ tìm hiểu cách:</p><ul data-bid="b5582">
+<li>Sử dụng cú pháp <code>async</code> và <code>await</code>.</li>
+<li>Thực thi các hàm bất đồng bộ bằng Runtime.</li>
+<li>Sử dụng mô hình Async để giải quyết các vấn đề đã tìm hiểu trong chương Multithreading.</li>
+<li>Kết hợp Async và Multithreading vì chúng cung cấp các giải pháp bổ trợ cho nhau.</li>
+</ul><h2 data-bid="b5583"><strong>7. Tổng kết</strong></h2><p data-bid="b5584">Các điểm quan trọng cần nhớ:</p><ol data-bid="b5585">
+<li>Async giúp chương trình tận dụng thời gian chờ bằng cách tạm dừng task và chuyển sang task khác.</li>
+<li>CPU-bound phụ thuộc vào khả năng xử lý CPU/GPU; I/O-bound phụ thuộc vào tốc độ đọc/ghi dữ liệu.</li>
+<li>Blocking khiến chương trình phải chờ; Non-blocking cho phép tiếp tục thực hiện công việc khác.</li>
+<li>Concurrency là xử lý đồng thời, không nhất thiết chạy cùng thời điểm; Parallelism là thực hiện thực sự cùng lúc.</li>
+<li>Các task có thể phụ thuộc lẫn nhau nên không phải lúc nào cũng có thể chạy song song.</li>
+<li>Async trong Rust thường thực hiện Concurrency và có thể tận dụng Parallelism tùy phần cứng, hệ điều hành và Runtime.</li>
+<li>Async và Multithreading là hai phương pháp bổ trợ, có thể kết hợp trong cùng một chương trình.</li>
+</ol><p data-bid="b5586"><strong>Lưu ý phạm vi:</strong> Đây là trang giới thiệu tổng quan của chương 17. Các khái niệm <code>Future</code>, <code>Stream</code>, <code>async</code>, <code>await</code> và Async Runtime mới được giới thiệu, chưa đi sâu vào cách triển khai.</p><hr data-bid="b5587"/><h1 data-bid="b5588"><strong>Chương 17.1 – Futures và cú pháp Async (Futures and the Async Syntax)</strong></h1><p data-bid="b5589">Tài liệu gốc: <a href="https://doc.rust-lang.org/stable/book/ch17-01-futures-and-syntax.html?utm_source=chatgpt.com">Rust Book – Chapter 17.1</a></p><h2 data-bid="b5590"><strong>1. Future là gì?</strong></h2><ul data-bid="b5591">
+<li><code>Future</code> đại diện cho một giá trị chưa sẵn sàng ở hiện tại nhưng có thể nhận được trong tương lai.</li>
+<li>Trong Rust, <code>Future</code> là một trait, các kiểu dữ liệu triển khai trait này có thể đại diện cho những thao tác bất đồng bộ.</li>
+<li>Mỗi Future tự lưu trạng thái tiến trình của nó và xác định khi nào kết quả được xem là sẵn sàng.</li>
+<li>Future có tính <strong>Lazy</strong>: chỉ bắt đầu thực hiện khi được yêu cầu, chẳng hạn thông qua <code>await</code>.</li>
+</ul><h2 data-bid="b5592"><strong>2. Cú pháp async và await</strong></h2><p data-bid="b5593">Rust cung cấp hai từ khóa chính:</p><ul data-bid="b5594">
+<li><code>async</code>: Đánh dấu một function hoặc block có thể tạm dừng và tiếp tục thực thi.</li>
+<li><code>await</code>: Chờ Future đạt trạng thái sẵn sàng. Tại điểm <code>await</code>, chương trình có thể tạm nhường quyền điều khiển cho Runtime để thực hiện công việc khác.</li>
+</ul><p data-bid="b5595">Quá trình kiểm tra xem Future đã có kết quả hay chưa được gọi là <strong>Polling</strong>.</p><p data-bid="b5596">Ví dụ:</p><pre data-bid="b5597"><code class="language-rust">async fn get_data() -&gt; String {
+    let response = trpl::get("https://example.com").await;
+    response.text().await
+}
+</code></pre><p data-bid="b5598">Trong ví dụ:</p><ul data-bid="b5599">
+<li><code>trpl::get()</code> thực hiện request HTTP bất đồng bộ.</li>
+<li><code>.await</code> chờ nhận response.</li>
+<li><code>.text().await</code> tiếp tục chờ đọc toàn bộ nội dung response.</li>
+</ul><p data-bid="b5600">Lưu ý: Trong Rust, <code>await</code> được đặt sau biểu thức (postfix), khác với một số ngôn ngữ khác.</p><h2 data-bid="b5601"><strong>3. Future được tạo ra như thế nào?</strong></h2><p data-bid="b5602">Khi Rust gặp một <code>async</code> block, compiler chuyển nó thành một kiểu dữ liệu ẩn danh (anonymous type) triển khai trait <code>Future</code>.</p><p data-bid="b5603">Tương tự, khi khai báo một hàm bằng <code>async fn</code>, compiler chuyển hàm đó thành một hàm thông thường trả về Future.</p><p data-bid="b5604">Ví dụ:</p><pre data-bid="b5605"><code class="language-rust">async fn page_title(url: &amp;str) -&gt; Option&lt;String&gt; {
+    let response_text = trpl::get(url).await.text().await;
+
+    Html::parse(&amp;response_text)
+        .select_first("title")
+        .map(|title| title.inner_html())
+}
+</code></pre><p data-bid="b5606">Về bản chất, hàm trên tương đương với:</p><pre data-bid="b5607"><code class="language-rust">fn page_title(
+    url: &amp;str
+) -&gt; impl Future&lt;Output = Option&lt;String&gt;&gt; {
+    async move {
+        let text = trpl::get(url).await.text().await;
+
+        Html::parse(&amp;text)
+            .select_first("title")
+            .map(|title| title.inner_html())
+    }
+}
+</code></pre><p data-bid="b5608">Các điểm cần hiểu:</p><ul data-bid="b5609">
+<li><code>impl Future&lt;Output = Option&lt;String&gt;&gt;</code>: Hàm trả về một giá trị triển khai <code>Future</code>, kết quả cuối cùng có kiểu <code>Option&lt;String&gt;</code>.</li>
+<li><code>async move</code>: Tạo một async block và chuyển quyền sở hữu các biến được capture vào block.</li>
+<li><code>Output</code>: Kiểu dữ liệu kết quả mà Future tạo ra khi hoàn thành.</li>
+<li>Compiler tự tạo kiểu dữ liệu Future, chúng ta không cần tự triển khai cho mỗi hàm async.</li>
+</ul><h2 data-bid="b5610"><strong>4. Future có tính Lazy</strong></h2><p data-bid="b5611">Đây là một đặc điểm quan trọng của Async trong Rust.</p><p data-bid="b5612"><strong>Future không tự chạy ngay khi được tạo ra.</strong> Nó chỉ thực sự được thực thi khi được yêu cầu thông qua cơ chế polling, thường được thực hiện bởi <code>.await</code> hoặc Runtime.</p><p data-bid="b5613">Ví dụ:</p><pre data-bid="b5614"><code class="language-rust">let future = page_title("https://www.rust-lang.org");
+</code></pre><p data-bid="b5615">Dòng code trên chỉ tạo Future, chưa thực hiện request HTTP.</p><p data-bid="b5616">Khi sử dụng:</p><pre data-bid="b5617"><code class="language-rust">let result = page_title("https://www.rust-lang.org").await;
+</code></pre><p data-bid="b5618">Future mới được đưa vào quá trình thực thi.</p><p data-bid="b5619">Điều này tương tự Iterator ở Chương 13:</p><ul data-bid="b5620">
+<li>Iterator không thực hiện công việc cho đến khi gọi <code>next()</code> hoặc sử dụng vòng lặp.</li>
+<li>Future không thực hiện công việc cho đến khi được polling.</li>
+</ul><p data-bid="b5621">Khác với <code>thread::spawn</code>, khi tạo Thread mới, closure được truyền vào bắt đầu chạy ngay trên Thread đó.</p><p data-bid="b5622"><strong>Ý nghĩa:</strong> Rust chỉ thực thi Async khi thực sự cần thiết, giúp kiểm soát việc sử dụng tài nguyên.</p><h2 data-bid="b5623"><strong>5. Thực thi Async Function bằng Runtime</strong></h2><p data-bid="b5624">Rust không cho phép khai báo trực tiếp hàm <code>main</code> bằng <code>async fn</code> theo cách thông thường.</p><p data-bid="b5625">Ví dụ sau không hợp lệ:</p><pre data-bid="b5626"><code class="language-rust">async fn main() {
+    let result = page_title("https://www.rust-lang.org").await;
+}
+</code></pre><p data-bid="b5627">Lý do:</p><ul data-bid="b5628">
+<li>Async code cần một Runtime để thực thi Future.</li>
+<li><code>main</code> là điểm bắt đầu của chương trình, không phải Runtime.</li>
+<li>Rust không tích hợp sẵn một Async Runtime mặc định.</li>
+</ul><h3 data-bid="b5629"><strong>Async Runtime là gì?</strong></h3><p data-bid="b5630">Runtime là thư viện/crate chịu trách nhiệm quản lý việc thực thi Async code.</p><p data-bid="b5631">Một số Runtime có những mục tiêu khác nhau:</p><ul data-bid="b5632">
+<li>Server có lưu lượng lớn, nhiều CPU core và RAM.</li>
+<li>Thiết bị nhúng chỉ có một CPU core và bộ nhớ hạn chế.</li>
+</ul><p data-bid="b5633">Các Runtime thường cung cấp thêm API bất đồng bộ cho những thao tác phổ biến như đọc file và giao tiếp mạng.</p><p data-bid="b5634">Trong tài liệu, chúng ta sử dụng crate <code>trpl</code>, một thư viện hỗ trợ học Async, được xây dựng dựa trên <code>futures</code> và <code>tokio</code>.</p><h3 data-bid="b5635"><strong>Sử dụng block_on</strong></h3><p data-bid="b5636">Để thực thi Future, tài liệu sử dụng:</p><pre data-bid="b5637"><code class="language-rust">fn main() {
+    trpl::block_on(async {
+        let result =
+            page_title("https://www.rust-lang.org").await;
+
+        println!("{result:?}");
+    });
+}
+</code></pre><p data-bid="b5638"><code>block_on</code> nhận một Future và chặn Thread hiện tại cho đến khi Future hoàn thành.</p><p data-bid="b5639">Bên trong, nó thiết lập Runtime (sử dụng Tokio trong ví dụ) để thực thi Future.</p><p data-bid="b5640">Khi Future hoàn thành, <code>block_on</code> trả về kết quả của nó.</p><p data-bid="b5641">Lưu ý: Trong thực tế, nhiều Runtime cung cấp macro như <code>#[tokio::main]</code>, giúp viết <code>async fn main()</code> bằng cách tự chuyển đổi thành hàm <code>main</code> thông thường có thiết lập Runtime.</p><h2 data-bid="b5642"><strong>6. Async hoạt động như một State Machine</strong></h2><p data-bid="b5643">Mỗi vị trí sử dụng <code>.await</code> là một điểm mà quyền điều khiển có thể được trả lại cho Runtime.</p><p data-bid="b5644">Để làm được điều này, Rust cần lưu trạng thái hiện tại của Async block, để sau đó có thể tiếp tục thực thi từ đúng vị trí khi Future sẵn sàng.</p><p data-bid="b5645">Compiler tự động chuyển Async code thành một <strong>State Machine</strong> (máy trạng thái).</p><p data-bid="b5646">Ví dụ, hàm tải tiêu đề trang web có thể có các trạng thái:</p><pre data-bid="b5647"><code class="language-rust">enum PageTitleFuture&lt;'a&gt; {
+    Initial {
+        url: &amp;'a str,
+    },
+    GetAwaitPoint {
+        url: &amp;'a str,
+    },
+    TextAwaitPoint {
+        response: trpl::Response,
+    },
+}
+</code></pre><p data-bid="b5648">Đây chỉ là mô hình minh họa cho các trạng thái mà Future cần lưu giữ, không phải code thực tế do chúng ta phải tự viết.</p><p data-bid="b5649">Quy trình:</p><ol data-bid="b5650">
+<li>Bắt đầu với URL.</li>
+<li>Gửi request và chờ response.</li>
+<li>Nhận response, tiếp tục chờ nội dung văn bản.</li>
+<li>Nhận nội dung và hoàn thành Future.</li>
+</ol><p data-bid="b5651">Compiler tự tạo và quản lý State Machine, đồng thời kiểm tra các quy tắc Ownership và Borrowing như những kiểu dữ liệu Rust thông thường.</p><p data-bid="b5652"><strong>Executor</strong> là thành phần của Runtime chịu trách nhiệm thực thi Async code và điều phối các Future.</p><h2 data-bid="b5653"><strong>7. Thực thi đồng thời hai Future</strong></h2><p data-bid="b5654">Sau khi hiểu cách thực thi một Future, tài liệu mở rộng ví dụ bằng cách tải hai trang web cùng lúc và lấy kết quả của trang hoàn thành trước.</p><p data-bid="b5655">Sử dụng <code>trpl::select()</code>:</p><pre data-bid="b5656"><code class="language-rust">trpl::block_on(async {
+    let title_fut_1 = page_title(&amp;args[1]);
+    let title_fut_2 = page_title(&amp;args[2]);
+
+    let (url, maybe_title) =
+        match trpl::select(title_fut_1, title_fut_2).await {
+            Either::Left(left) =&gt; left,
+            Either::Right(right) =&gt; right,
+        };
+
+    println!("{url} returned first");
+});
+</code></pre><p data-bid="b5657">Giải thích:</p><ul data-bid="b5658">
+<li>Tạo hai Future tương ứng với hai URL.</li>
+<li>Truyền cả hai Future vào <code>trpl::select()</code>.</li>
+<li><code>select()</code> chờ và trả về Future hoàn thành trước.</li>
+<li><code>Either::Left</code> đại diện cho Future thứ nhất.</li>
+<li><code>Either::Right</code> đại diện cho Future thứ hai.</li>
+</ul><h3 data-bid="b5659"><strong>Phân biệt Either và Result</strong></h3><table data-bid="b5660">
+<thead>
+<tr>
+<th>Kiểu</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Result&lt;T, E&gt;</code></td>
+<td>Biểu diễn kết quả thành công (<code>Ok</code>) hoặc thất bại (<code>Err</code>).</td>
+</tr>
+<tr>
+<td><code>Either&lt;L, R&gt;</code></td>
+<td>Biểu diễn một trong hai khả năng (<code>Left</code> hoặc <code>Right</code>), không mặc định ý nghĩa thành công hay thất bại.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5661">Ở ví dụ này, cả hai URL đều có thể hoàn thành trước nên sử dụng <code>Either</code> thay vì <code>Result</code>.</p><p data-bid="b5662">Đây là ví dụ về Concurrency: hai Future được thực thi đồng thời và chương trình lấy kết quả của Future hoàn thành trước.</p><h2 data-bid="b5663"><strong>8. Tổng kết kiến thức cần nhớ</strong></h2><table data-bid="b5664">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Future</code></td>
+<td>Đại diện cho kết quả có thể chưa sẵn sàng.</td>
+</tr>
+<tr>
+<td><code>async</code></td>
+<td>Tạo Async function hoặc Async block.</td>
+</tr>
+<tr>
+<td><code>await</code></td>
+<td>Chờ Future sẵn sàng và tạo điểm có thể nhường quyền thực thi.</td>
+</tr>
+<tr>
+<td><code>Output</code></td>
+<td>Kiểu dữ liệu kết quả của Future.</td>
+</tr>
+<tr>
+<td><code>async move</code></td>
+<td>Async block chuyển quyền sở hữu các biến được capture.</td>
+</tr>
+<tr>
+<td>Lazy</td>
+<td>Future không tự thực thi khi được tạo.</td>
+</tr>
+<tr>
+<td>Polling</td>
+<td>Kiểm tra và thúc đẩy Future tiến tới trạng thái hoàn thành.</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Quản lý việc thực thi các Future.</td>
+</tr>
+<tr>
+<td><code>block_on</code></td>
+<td>Chạy Future đến khi hoàn thành, đồng thời chặn Thread hiện tại.</td>
+</tr>
+<tr>
+<td>State Machine</td>
+<td>Cách compiler biểu diễn và lưu trạng thái của Async code.</td>
+</tr>
+<tr>
+<td>Executor</td>
+<td>Thành phần Runtime thực thi các Async task.</td>
+</tr>
+<tr>
+<td><code>select()</code></td>
+<td>Chọn Future hoàn thành trước trong số các Future được cung cấp.</td>
+</tr>
+<tr>
+<td><code>Either</code></td>
+<td>Biểu diễn kết quả đến từ một trong hai Future.</td>
+</tr>
+</tbody>
+</table><h2 data-bid="b5665"><strong>9. Những điểm quan trọng nhất</strong></h2><ol data-bid="b5666">
+<li><strong>Future có tính Lazy:</strong> Tạo Future không có nghĩa là công việc đã bắt đầu chạy.</li>
+<li><strong>Async function trả về Future:</strong> Compiler tự chuyển <code>async fn</code> thành hàm trả về kiểu triển khai <code>Future</code>.</li>
+<li><strong>Await là điểm nhường quyền:</strong> Runtime có thể thực hiện task khác trong lúc Future chưa sẵn sàng.</li>
+<li><strong>Rust không có Runtime mặc định:</strong> Cần sử dụng Runtime như Tokio để thực thi Async code.</li>
+<li><strong>Compiler tự tạo State Machine:</strong> Giúp lưu trạng thái và tiếp tục thực thi sau mỗi điểm <code>await</code>.</li>
+<li><strong>Có thể thực thi nhiều Future đồng thời:</strong> Sử dụng <code>select()</code> để lấy kết quả của Future hoàn thành trước.</li>
+</ol><p data-bid="b5667"><strong>Điểm cần đặc biệt nhớ:</strong> <code>async</code> tạo ra Future, <code>await</code> cho phép chờ Future, còn Runtime chịu trách nhiệm thực thi và điều phối Future.</p><p data-bid="b5668">Đây là nền tảng để hiểu các phần tiếp theo về Concurrency, Multithreading và Async trong Rust.</p><hr data-bid="b5669"/><h1 data-bid="b5670"><strong>Chương 17.2 – Áp dụng Concurrency với Async (Applying Concurrency with Async)</strong></h1><p data-bid="b5671">Tài liệu gốc: <a href="https://doc.rust-lang.org/stable/book/ch17-02-concurrency-with-async.html?utm_source=chatgpt.com">Rust Book – Chapter 17.2</a></p><p data-bid="b5672">Trong chương này, chúng ta áp dụng Async để giải quyết một số bài toán Concurrency đã thực hiện bằng Thread ở Chương 16. Nội dung tập trung vào sự khác biệt giữa Thread và Future.</p><h2 data-bid="b5673"><strong>1. Tạo Task mới với </strong><code>spawn_task</code></h2><p data-bid="b5674">Crate <code>trpl</code> cung cấp:</p><ul data-bid="b5675">
+<li><code>spawn_task()</code>: Tương tự <code>thread::spawn()</code>, dùng để tạo Async Task.</li>
+<li><code>sleep()</code>: Phiên bản bất đồng bộ của <code>thread::sleep()</code>.</li>
+</ul><p data-bid="b5676">Ví dụ:</p><pre data-bid="b5677"><code class="language-rust">trpl::block_on(async {
+    trpl::spawn_task(async {
+        for i in 1..10 {
+            println!("hi number {i} from the first task!");
+            trpl::sleep(Duration::from_millis(500)).await;
+        }
+    });
+
+    for i in 1..5 {
+        println!("hi number {i} from the second task!");
+        trpl::sleep(Duration::from_millis(500)).await;
+    }
+});
+</code></pre><ul data-bid="b5678">
+<li><code>block_on()</code> cho phép hàm <code>main</code> thực thi Async code.</li>
+<li>Hai vòng lặp chạy trong hai Async Task khác nhau.</li>
+<li><code>sleep().await</code> chờ 500ms trước khi tiếp tục gửi thông báo.</li>
+<li>Thứ tự xuất hiện của các thông báo có thể khác nhau.</li>
+</ul><p data-bid="b5679"><strong>Chờ Task hoàn thành:</strong></p><p data-bid="b5680">Task được tạo bằng <code>spawn_task()</code> sẽ bị dừng khi hàm <code>main</code> kết thúc, kể cả khi Task chưa hoàn thành.</p><p data-bid="b5681">Có thể sử dụng Join Handle để chờ Task:</p><pre data-bid="b5682"><code class="language-rust">let handle = trpl::spawn_task(async {
+    // Task thực hiện công việc
+});
+
+// Chờ Task hoàn thành
+handle.await.unwrap();
+</code></pre><p data-bid="b5683">Join Handle cũng là một Future nên có thể sử dụng <code>await</code>. Kết quả của nó là <code>Result</code>, vì vậy ví dụ sử dụng <code>unwrap()</code>.</p><h2 data-bid="b5684"><strong>2. Chờ nhiều Future bằng </strong><code>trpl::join()</code></h2><p data-bid="b5685">Không nhất thiết phải tạo Task riêng bằng <code>spawn_task()</code>. Vì Async block tạo ra Future, chúng ta có thể sử dụng <code>trpl::join()</code> để chờ nhiều Future.</p><pre data-bid="b5686"><code class="language-rust">let fut1 = async {
+    for i in 1..10 {
+        println!("hi number {i} from the first task!");
+        trpl::sleep(Duration::from_millis(500)).await;
+    }
+};
+
+let fut2 = async {
+    for i in 1..5 {
+        println!("hi number {i} from the second task!");
+        trpl::sleep(Duration::from_millis(500)).await;
+    }
+};
+
+trpl::join(fut1, fut2).await;
+</code></pre><ul data-bid="b5687">
+<li><code>join()</code> nhận hai Future và tạo ra một Future mới.</li>
+<li>Future mới chỉ hoàn thành khi cả hai Future ban đầu hoàn thành.</li>
+<li>Kết quả trả về là một tuple chứa kết quả của hai Future.</li>
+</ul><h3 data-bid="b5688"><strong>Fairness (Tính công bằng)</strong></h3><p data-bid="b5689"><code>trpl::join()</code> có tính Fairness:</p><ul data-bid="b5690">
+<li>Kiểm tra mỗi Future với tần suất như nhau.</li>
+<li>Luân phiên polling giữa các Future.</li>
+<li>Không để một Future chạy vượt lên khi Future còn lại cũng đã sẵn sàng.</li>
+</ul><p data-bid="b5691">Với Thread, hệ điều hành quyết định Thread nào được thực thi. Với Async Rust, Runtime quyết định Task nào được kiểm tra.</p><p data-bid="b5692">Runtime không bắt buộc phải đảm bảo Fairness cho mọi thao tác.</p><h2 data-bid="b5693"><strong>3. Truyền dữ liệu giữa hai Task bằng Message Passing</strong></h2><p data-bid="b5694">Tương tự Chương 16, có thể sử dụng Channel để truyền dữ liệu giữa các Future.</p><p data-bid="b5695">Ví dụ:</p><pre data-bid="b5696"><code class="language-rust">trpl::block_on(async {
+    let (tx, mut rx) = trpl::channel();
+
+    let val = String::from("hi");
+    tx.send(val).unwrap();
+
+    let received = rx.recv().await.unwrap();
+    println!("received '{received}'");
+});
+</code></pre><p data-bid="b5697">Trong đó:</p><ul data-bid="b5698">
+<li><code>tx</code>: Sender, dùng để gửi dữ liệu.</li>
+<li><code>rx</code>: Receiver, dùng để nhận dữ liệu.</li>
+<li><code>send()</code>: Gửi message.</li>
+<li><code>recv()</code>: Nhận message, trả về Future nên cần <code>await</code>.</li>
+</ul><p data-bid="b5699">Khác với Channel đồng bộ:</p><table data-bid="b5700">
+<thead>
+<tr>
+<th>Synchronous Channel</th>
+<th>Async Channel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recv()</code> chặn Thread cho đến khi nhận được message.</td>
+<td><code>recv().await</code> trả quyền điều khiển cho Runtime trong lúc chờ.</td>
+</tr>
+<tr>
+<td><code>recv()</code> trả về giá trị trực tiếp.</td>
+<td><code>recv()</code> trả về Future.</td>
+</tr>
+<tr>
+<td><code>send()</code> có thể chặn tùy loại Channel.</td>
+<td><code>send()</code> trong ví dụ không cần <code>await</code> vì Channel không giới hạn dung lượng.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5701">Không cần tạo Thread hoặc Task riêng để gửi và nhận dữ liệu. Chỉ cần <code>await</code> lời gọi <code>rx.recv()</code>.</p><p data-bid="b5702">Lưu ý: Code bên trong <code>block_on</code> có thể thực thi Async mà không chặn Thread khi chờ Future. Tuy nhiên, code bên ngoài vẫn chặn tại <code>block_on</code> cho đến khi nó hoàn thành.</p><p data-bid="b5703">Ở ví dụ này, mặc dù sử dụng Future nhưng chưa có Concurrency. Tất cả thao tác vẫn diễn ra tuần tự.</p><h2 data-bid="b5704"><strong>4. Nhận nhiều Message bằng </strong><code>while let</code></h2><p data-bid="b5705">Khi không biết trước số lượng message cần nhận, sử dụng vòng lặp <code>while let</code>.</p><pre data-bid="b5706"><code class="language-rust">while let Some(value) = rx.recv().await {
+    println!("received '{value}'");
+}
+</code></pre><p data-bid="b5707">Cách hoạt động:</p><ul data-bid="b5708">
+<li>Khi nhận được message, <code>recv()</code> trả về <code>Some(message)</code>.</li>
+<li>Khi Channel đóng và không còn message, <code>recv()</code> trả về <code>None</code>.</li>
+<li>Vòng lặp tiếp tục khi nhận được <code>Some</code>.</li>
+<li>Vòng lặp kết thúc khi nhận được <code>None</code>.</li>
+</ul><p data-bid="b5709">Runtime sẽ tạm dừng Future trong lúc chờ message mới.</p><h2 data-bid="b5710"><strong>5. Code trong cùng một Async Block vẫn thực thi tuần tự</strong></h2><p data-bid="b5711">Ví dụ gửi nhiều message và chờ 500ms giữa mỗi lần gửi:</p><pre data-bid="b5712"><code class="language-rust">let (tx, mut rx) = trpl::channel();
+
+let vals = vec![
+    String::from("hi"),
+    String::from("from"),
+    String::from("the"),
+    String::from("future"),
+];
+
+for val in vals {
+    tx.send(val).unwrap();
+    trpl::sleep(Duration::from_millis(500)).await;
+}
+
+while let Some(value) = rx.recv().await {
+    println!("received '{value}'");
+}
+</code></pre><p data-bid="b5713">Kết quả:</p><ul data-bid="b5714">
+<li>Các message được gửi đi trước.</li>
+<li>Chương trình chờ tổng cộng 2 giây.</li>
+<li>Sau đó mới nhận và in các message.</li>
+<li>Chương trình không kết thúc vì vẫn tiếp tục chờ message mới.</li>
+</ul><p data-bid="b5715"><strong>Nguyên nhân:</strong> Trong cùng một Async block, các câu lệnh vẫn thực thi theo thứ tự xuất hiện. Các điểm <code>await</code> không tự động tạo Concurrency.</p><h3 data-bid="b5716"><strong>Cách giải quyết</strong></h3><p data-bid="b5717">Tách thao tác gửi và nhận thành hai Async block riêng:</p><pre data-bid="b5718"><code class="language-rust">let tx_fut = async {
+    let vals = vec![
+        String::from("hi"),
+        String::from("from"),
+        String::from("the"),
+        String::from("future"),
+    ];
+
+    for val in vals {
+        tx.send(val).unwrap();
+        trpl::sleep(Duration::from_millis(500)).await;
+    }
+};
+
+let rx_fut = async {
+    while let Some(value) = rx.recv().await {
+        println!("received '{value}'");
+    }
+};
+
+trpl::join(tx_fut, rx_fut).await;
+</code></pre><p data-bid="b5719">Khi đó:</p><ul data-bid="b5720">
+<li><code>tx_fut</code> gửi message cách nhau 500ms.</li>
+<li><code>rx_fut</code> liên tục chờ và nhận message.</li>
+<li><code>join()</code> thực thi đồng thời hai Future.</li>
+<li>Message được in ra ngay khi nhận được.</li>
+</ul><h2 data-bid="b5721"><strong>6. Chuyển Ownership vào Async Block bằng </strong><code>async move</code></h2><p data-bid="b5722">Sau khi tách thành hai Async block, chương trình vẫn không kết thúc.</p><p data-bid="b5723">Nguyên nhân:</p><ol data-bid="b5724">
+<li><code>join()</code> chỉ hoàn thành khi cả hai Future hoàn thành.</li>
+<li><code>tx_fut</code> hoàn thành sau khi gửi hết message.</li>
+<li><code>rx_fut</code> chỉ hoàn thành khi vòng lặp <code>while let</code> kết thúc.</li>
+<li>Vòng lặp kết thúc khi <code>rx.recv().await</code> trả về <code>None</code>.</li>
+<li><code>recv()</code> chỉ trả về <code>None</code> khi phía gửi Channel đóng.</li>
+<li>Channel đóng khi gọi <code>rx.close()</code> hoặc Sender <code>tx</code> bị drop.</li>
+<li>Nhưng <code>tx</code> vẫn được giữ bởi Async block bên ngoài.</li>
+</ol><h3 data-bid="b5725"><strong>Giải pháp</strong></h3><p data-bid="b5726">Sử dụng <code>async move</code> thay cho <code>async</code>:</p><pre data-bid="b5727"><code class="language-rust">let tx_fut = async move {
+    let vals = vec![
+        String::from("hi"),
+        String::from("from"),
+        String::from("the"),
+        String::from("future"),
+    ];
+
+    for val in vals {
+        tx.send(val).unwrap();
+        trpl::sleep(Duration::from_millis(500)).await;
+    }
+};
+</code></pre><p data-bid="b5728"><code>async move</code> chuyển Ownership của <code>tx</code> vào Async block.</p><p data-bid="b5729">Khi <code>tx_fut</code> hoàn thành, <code>tx</code> được drop, Channel đóng và <code>rx.recv()</code> trả về <code>None</code>. Khi đó vòng lặp kết thúc và chương trình có thể thoát bình thường.</p><h2 data-bid="b5730"><strong>7. Chờ nhiều Future bằng Macro </strong><code>join!</code></h2><p data-bid="b5731">Async Channel hỗ trợ nhiều Sender. Có thể sử dụng <code>clone()</code> để tạo nhiều bên gửi dữ liệu.</p><p data-bid="b5732">Ví dụ:</p><pre data-bid="b5733"><code class="language-rust">let (tx, mut rx) = trpl::channel();
+
+let tx1 = tx.clone();
+
+let tx1_fut = async move {
+    // Gửi message bằng tx1
+};
+
+let rx_fut = async {
+    while let Some(value) = rx.recv().await {
+        println!("received '{value}'");
+    }
+};
+
+let tx_fut = async move {
+    // Gửi message bằng tx
+};
+
+trpl::join!(tx1_fut, tx_fut, rx_fut);
+</code></pre><p data-bid="b5734">Giải thích:</p><ul data-bid="b5735">
+<li><code>tx.clone()</code> tạo thêm Sender.</li>
+<li><code>tx1_fut</code> và <code>tx_fut</code> gửi dữ liệu độc lập.</li>
+<li><code>rx_fut</code> nhận dữ liệu từ cả hai Sender.</li>
+<li>Cả hai Async block gửi dữ liệu đều sử dụng <code>async move</code> để Sender được drop khi block hoàn thành.</li>
+<li><code>join!</code> chờ tất cả Future hoàn thành.</li>
+</ul><p data-bid="b5736"><strong>Khác biệt giữa </strong><code>join()</code><strong> và </strong><code>join!()</code><strong>:</strong></p><ul data-bid="b5737">
+<li><code>join()</code>: Function nhận hai Future.</li>
+<li><code>join!()</code>: Macro nhận số lượng Future tùy ý, miễn là số lượng đã biết tại thời điểm biên dịch.</li>
+</ul><p data-bid="b5738">Thứ tự khai báo Future không quyết định thứ tự thực thi. Điều quan trọng là thứ tự chúng được đưa vào quá trình polling.</p><h2 data-bid="b5739"><strong>8. Tổng kết kiến thức cần nhớ</strong></h2><table data-bid="b5740">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spawn_task()</code></td>
+<td>Tạo Async Task.</td>
+</tr>
+<tr>
+<td>Join Handle</td>
+<td>Chờ Task hoàn thành thông qua <code>await</code>.</td>
+</tr>
+<tr>
+<td><code>trpl::join()</code></td>
+<td>Chờ hai Future hoàn thành.</td>
+</tr>
+<tr>
+<td>Fairness</td>
+<td>Polling các Future công bằng.</td>
+</tr>
+<tr>
+<td><code>trpl::channel()</code></td>
+<td>Tạo Async Channel.</td>
+</tr>
+<tr>
+<td><code>tx.send()</code></td>
+<td>Gửi message.</td>
+</tr>
+<tr>
+<td><code>rx.recv().await</code></td>
+<td>Nhận message bất đồng bộ.</td>
+</tr>
+<tr>
+<td><code>while let</code></td>
+<td>Lặp nhận message cho đến khi Channel đóng.</td>
+</tr>
+<tr>
+<td><code>async move</code></td>
+<td>Chuyển Ownership vào Async block.</td>
+</tr>
+<tr>
+<td><code>trpl::join!()</code></td>
+<td>Chờ nhiều Future với số lượng biết trước tại thời điểm biên dịch.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5741"><strong>Ý chính của chương:</strong> Async cho phép thực thi nhiều Future đồng thời mà không nhất thiết phải tạo Thread riêng. Tuy nhiên, các thao tác trong cùng một Async block vẫn tuần tự. Cần tách các công việc thành những Future riêng, sử dụng <code>join()</code> hoặc <code>join!()</code> và quản lý Ownership để các Task kết thúc đúng cách.</p><hr data-bid="b5742"/><h1 data-bid="b5743"><strong>Chương 17.3 – Làm việc với nhiều Future hơn (Working With Any Number of Futures)</strong></h1><p data-bid="b5744">Tài liệu gốc: <a href="https://doc.rust-lang.org/stable/book/ch17-03-more-futures.html?utm_source=chatgpt.com">Rust Book – Chapter 17.3</a></p><h2 data-bid="b5745"><strong>1. Nhường quyền thực thi cho Runtime (Yielding Control to the Runtime)</strong></h2><p data-bid="b5746">Tại mỗi điểm <code>.await</code>, Rust cho Runtime cơ hội tạm dừng Task hiện tại và chuyển sang Task khác nếu Future đang chờ chưa sẵn sàng.</p><p data-bid="b5747">Ngược lại, Rust chỉ nhường quyền điều khiển cho Runtime tại các điểm <code>.await</code>. Code nằm giữa các điểm <code>.await</code> vẫn thực thi đồng bộ.</p><p data-bid="b5748">Nếu một Future thực hiện quá nhiều công việc mà không có điểm <code>.await</code>, nó có thể ngăn các Future khác tiến triển. Hiện tượng này gọi là <strong>Starvation</strong>.</p><h3 data-bid="b5749"><strong>Sử dụng </strong><code>sleep().await</code></h3><p data-bid="b5750">Tài liệu sử dụng hàm <code>slow()</code> để mô phỏng công việc mất nhiều thời gian:</p><pre data-bid="b5751"><code class="language-rust">fn slow(name: &amp;str, ms: u64) {
+    thread::sleep(Duration::from_millis(ms));
+    println!("'{name}' ran for {ms}ms");
+}
+</code></pre><p data-bid="b5752">Khi sử dụng <code>trpl::select(a, b)</code>, nếu không có điểm <code>.await</code> giữa các lần gọi <code>slow()</code>, Future <code>a</code> sẽ thực hiện toàn bộ công việc trước khi Future <code>b</code> được thực thi.</p><p data-bid="b5753">Để hai Future có thể luân phiên thực hiện, thêm <code>trpl::sleep()</code>:</p><pre data-bid="b5754"><code class="language-rust">let one_ms = Duration::from_millis(1);
+
+let a = async {
+    slow("a", 30);
+    trpl::sleep(one_ms).await;
+
+    slow("a", 10);
+    trpl::sleep(one_ms).await;
+
+    slow("a", 20);
+    trpl::sleep(one_ms).await;
+};
+</code></pre><p data-bid="b5755">Tương tự với Future <code>b</code>.</p><p data-bid="b5756">Khi đó, hai Future có thể luân phiên thực hiện công việc tại mỗi điểm <code>.await</code>.</p><h3 data-bid="b5757"><strong>Sử dụng </strong><code>yield_now().await</code></h3><p data-bid="b5758">Thực tế, chúng ta không cần chờ một khoảng thời gian mà chỉ muốn nhường quyền thực thi cho Runtime.</p><p data-bid="b5759">Rust cung cấp <code>trpl::yield_now()</code>:</p><pre data-bid="b5760"><code class="language-rust">let a = async {
+    slow("a", 30);
+    trpl::yield_now().await;
+
+    slow("a", 10);
+    trpl::yield_now().await;
+
+    slow("a", 20);
+    trpl::yield_now().await;
+};
+</code></pre><p data-bid="b5761"><code>yield_now()</code> giúp nhường quyền thực thi mà không cần chờ Timer như <code>sleep()</code>.</p><h3 data-bid="b5762"><strong>Cooperative Multitasking</strong></h3><p data-bid="b5763">Async sử dụng cơ chế <strong>Cooperative Multitasking (Đa nhiệm hợp tác)</strong>:</p><ul data-bid="b5764">
+<li>Mỗi Future quyết định khi nào nhường quyền thực thi thông qua các điểm <code>.await</code>.</li>
+<li>Mỗi Future có trách nhiệm không chiếm dụng quyền thực thi quá lâu.</li>
+<li>Async cũng có thể hữu ích với CPU-bound, nhưng phải tính đến chi phí của Async State Machine.</li>
+<li>Việc nhường quyền thực thi không miễn phí và có thể khiến chương trình chậm hơn nếu chia nhỏ công việc không hợp lý.</li>
+</ul><p data-bid="b5765">Trong thực tế, cần đo hiệu năng để xác định điểm nghẽn của chương trình.</p><h2 data-bid="b5766"><strong>2. Xây dựng Async Abstraction (Building Our Own Async Abstractions)</strong></h2><p data-bid="b5767">Có thể kết hợp nhiều Future để tạo ra các chức năng Async mới.</p><p data-bid="b5768">Ví dụ: Xây dựng hàm <code>timeout()</code> để giới hạn thời gian thực hiện một Future.</p><h3 data-bid="b5769"><strong>Khai báo hàm </strong><code>timeout()</code></h3><pre data-bid="b5770"><code class="language-rust">async fn timeout&lt;F: Future&gt;(
+    future_to_try: F,
+    max_time: Duration,
+) -&gt; Result&lt;F::Output, Duration&gt; {
+    // Implementation
+}
+</code></pre><p data-bid="b5771">Ý nghĩa:</p><ul data-bid="b5772">
+<li><code>future_to_try</code>: Future cần thực thi.</li>
+<li><code>max_time</code>: Thời gian chờ tối đa.</li>
+<li><code>F: Future</code>: Cho phép hàm nhận bất kỳ kiểu dữ liệu nào triển khai <code>Future</code>.</li>
+<li><code>F::Output</code>: Kiểu kết quả của Future.</li>
+<li><code>Result</code>: Trả về <code>Ok</code> nếu Future hoàn thành trước Timeout, hoặc <code>Err</code> nếu hết thời gian chờ.</li>
+</ul><h3 data-bid="b5773"><strong>Triển khai bằng </strong><code>select()</code><strong> và </strong><code>sleep()</code></h3><pre data-bid="b5774"><code class="language-rust">async fn timeout&lt;F: Future&gt;(
+    future_to_try: F,
+    max_time: Duration,
+) -&gt; Result&lt;F::Output, Duration&gt; {
+    match trpl::select(
+        future_to_try,
+        trpl::sleep(max_time)
+    ).await {
+        Either::Left(output) =&gt; Ok(output),
+        Either::Right(_) =&gt; Err(max_time),
+    }
+}
+</code></pre><p data-bid="b5775">Cách hoạt động:</p><ul data-bid="b5776">
+<li><code>select()</code> chờ Future công việc và Future Timer.</li>
+<li><code>Either::Left(output)</code>: Future công việc hoàn thành trước, trả về <code>Ok(output)</code>.</li>
+<li><code>Either::Right(_)</code>: Timer hoàn thành trước, trả về <code>Err(max_time)</code>.</li>
+</ul><p data-bid="b5777">Ví dụ:</p><pre data-bid="b5778"><code class="language-rust">let slow = async {
+    trpl::sleep(Duration::from_secs(5)).await;
+    "Finally finished"
+};
+
+match timeout(slow, Duration::from_secs(2)).await {
+    Ok(message) =&gt; println!("Succeeded with '{message}'"),
+    Err(duration) =&gt; {
+        println!("Failed after {} seconds", duration.as_secs())
+    }
+}
+</code></pre><p data-bid="b5779">Kết quả:</p><pre data-bid="b5780"><code class="language-plaintext">Failed after 2 seconds
+</code></pre><h3 data-bid="b5781"><strong>Thứ tự polling của </strong><code>select()</code></h3><p data-bid="b5782">Implementation <code>trpl::select()</code> không đảm bảo Fairness. Nó luôn polling các đối số theo thứ tự được truyền vào.</p><p data-bid="b5783">Vì vậy, tài liệu truyền Future công việc trước Timer:</p><pre data-bid="b5784"><code class="language-rust">trpl::select(future_to_try, trpl::sleep(max_time))
+</code></pre><p data-bid="b5785">Điều này giúp Future công việc có cơ hội hoàn thành trước, ngay cả khi thời gian Timeout rất ngắn.</p><p data-bid="b5786">Các implementation <code>select()</code> khác có thể chọn ngẫu nhiên Future được polling trước.</p><h3 data-bid="b5787"><strong>Kết hợp các Future</strong></h3><p data-bid="b5788">Vì Future có thể kết hợp với nhau nên chúng ta có thể xây dựng những công cụ phức tạp từ các thành phần Async nhỏ.</p><p data-bid="b5789">Ví dụ:</p><ul data-bid="b5790">
+<li>Kết hợp Timeout với Retry.</li>
+<li>Kết hợp Timeout và Retry với các thao tác Network Request.</li>
+</ul><p data-bid="b5791">Trong thực tế, chúng ta thường sử dụng trực tiếp <code>async</code>, <code>await</code>, cùng với các hàm như <code>select()</code> và macro <code>join!()</code> để điều khiển việc thực thi các Future bên ngoài.</p><h2 data-bid="b5792"><strong>3. Tổng kết kiến thức cần nhớ</strong></h2><table data-bid="b5793">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Await Point</td>
+<td>Điểm <code>.await</code> nơi Runtime có thể nhận lại quyền điều khiển.</td>
+</tr>
+<tr>
+<td>Starvation</td>
+<td>Một Future ngăn các Future khác tiến triển.</td>
+</tr>
+<tr>
+<td><code>yield_now()</code></td>
+<td>Nhường quyền thực thi cho Runtime.</td>
+</tr>
+<tr>
+<td>Cooperative Multitasking</td>
+<td>Mỗi Future chủ động quyết định thời điểm nhường quyền.</td>
+</tr>
+<tr>
+<td>Async Abstraction</td>
+<td>Kết hợp các Future để tạo chức năng Async mới.</td>
+</tr>
+<tr>
+<td><code>F: Future</code></td>
+<td>Generic cho phép nhận các kiểu triển khai Future.</td>
+</tr>
+<tr>
+<td><code>F::Output</code></td>
+<td>Kiểu kết quả của Future.</td>
+</tr>
+<tr>
+<td><code>select()</code></td>
+<td>Chờ Future hoàn thành trước.</td>
+</tr>
+<tr>
+<td><code>timeout()</code></td>
+<td>Giới hạn thời gian thực thi của Future.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5794"><strong>Ý chính:</strong> Future chỉ nhường quyền thực thi tại các điểm <code>.await</code>. Cần tránh để một Future chiếm dụng quyền thực thi quá lâu. Ngoài ra, có thể kết hợp các Future nhỏ để xây dựng những Async Abstraction như <code>timeout()</code>.</p><hr data-bid="b5795"/><h1 data-bid="b5796"><strong>Chương 17.4 – Streams: Các Future theo chuỗi (Streams: Futures in Sequence)</strong></h1><p data-bid="b5797">Tài liệu gốc: <a href="https://doc.rust-lang.org/stable/book/ch17-04-streams.html?utm_source=chatgpt.com">Rust Book – Chapter 17.4</a></p><h2 data-bid="b5798"><strong>1. Stream là gì?</strong></h2><p data-bid="b5799">Ở phần trước, chúng ta đã sử dụng Receiver của Async Channel. Phương thức <code>recv()</code> tạo ra một chuỗi các phần tử theo thời gian. Đây là một ví dụ của khái niệm tổng quát hơn gọi là <strong>Stream</strong>.</p><p data-bid="b5800">Nhiều loại dữ liệu có thể được biểu diễn dưới dạng Stream:</p><ul data-bid="b5801">
+<li>Các phần tử lần lượt xuất hiện trong hàng đợi.</li>
+<li>Các phần dữ liệu được đọc dần từ hệ thống tệp khi toàn bộ dữ liệu quá lớn để lưu trong bộ nhớ.</li>
+<li>Dữ liệu liên tục đến từ Network.</li>
+</ul><p data-bid="b5802">Vì Stream là Future, chúng ta có thể kết hợp nó với các Future khác để xây dựng những chức năng như:</p><ul data-bid="b5803">
+<li>Gom nhóm sự kiện để tránh gọi Network quá nhiều lần.</li>
+<li>Đặt Timeout cho chuỗi thao tác kéo dài.</li>
+<li>Giới hạn tần suất sự kiện giao diện để tránh thực hiện công việc không cần thiết.</li>
+</ul><h2 data-bid="b5804"><strong>2. So sánh Iterator và Stream</strong></h2><p data-bid="b5805">Stream tương tự như một dạng lặp bất đồng bộ của Iterator.</p><table data-bid="b5806">
+<thead>
+<tr>
+<th>Iterator</th>
+<th>Stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hoạt động đồng bộ (Synchronous).</td>
+<td>Hoạt động bất đồng bộ (Asynchronous).</td>
+</tr>
+<tr>
+<td>Sử dụng phương thức <code>next()</code>.</td>
+<td>Sử dụng <code>next().await</code>.</td>
+</tr>
+<tr>
+<td>Trả về phần tử tiếp theo ngay lập tức.</td>
+<td>Chờ bất đồng bộ để nhận phần tử tiếp theo.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5807">Stream có API tổng quát hơn Async Channel Receiver. Nó cung cấp phần tử tiếp theo tương tự Iterator, nhưng theo cách bất đồng bộ.</p><h2 data-bid="b5808"><strong>3. Tạo Stream từ Iterator</strong></h2><p data-bid="b5809">Rust cho phép tạo Stream từ bất kỳ Iterator nào.</p><p data-bid="b5810">Ví dụ:</p><pre data-bid="b5811"><code class="language-rust">extern crate trpl;
+
+fn main() {
+    trpl::block_on(async {
+        let values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        let iter = values.iter().map(|n| n * 2);
+        let mut stream = trpl::stream_from_iter(iter);
+
+        while let Some(value) = stream.next().await {
+            println!("The value was: {value}");
+        }
+    });
+}
+</code></pre><p data-bid="b5812">Các bước thực hiện:</p><ol data-bid="b5813">
+<li>Tạo một mảng số từ 1 đến 10.</li>
+<li>Chuyển mảng thành Iterator bằng <code>iter()</code>.</li>
+<li>Sử dụng <code>map()</code> để nhân đôi từng giá trị.</li>
+<li>Chuyển Iterator thành Stream bằng <code>trpl::stream_from_iter()</code>.</li>
+<li>Sử dụng <code>while let</code> và <code>stream.next().await</code> để lần lượt nhận các phần tử.</li>
+</ol><p data-bid="b5814">Tuy nhiên, đoạn code trên chưa biên dịch được vì chưa có phương thức <code>next()</code> trong phạm vi sử dụng.</p><h2 data-bid="b5815"><strong>4. Stream và StreamExt</strong></h2><p data-bid="b5816">Để sử dụng <code>next()</code> với Stream, cần đưa trait <code>StreamExt</code> vào phạm vi.</p><p data-bid="b5817">Thêm dòng:</p><pre data-bid="b5818"><code class="language-rust">use trpl::StreamExt;
+</code></pre><p data-bid="b5819">Code hoàn chỉnh:</p><pre data-bid="b5820"><code class="language-rust">extern crate trpl;
+
+use trpl::StreamExt;
+
+fn main() {
+    trpl::block_on(async {
+        let values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        let iter = values.iter().map(|n| n * 2);
+        let mut stream = trpl::stream_from_iter(iter);
+
+        while let Some(value) = stream.next().await {
+            println!("The value was: {value}");
+        }
+    });
+}
+</code></pre><p data-bid="b5821">Phân biệt hai trait:</p><ul data-bid="b5822">
+<li><code>Stream</code>: Định nghĩa giao diện cấp thấp, kết hợp các đặc điểm của <code>Iterator</code> và <code>Future</code>.</li>
+<li><code>StreamExt</code>: Cung cấp các API cấp cao hơn cho <code>Stream</code>, bao gồm <code>next()</code> và những phương thức tiện ích tương tự Iterator.</li>
+</ul><p data-bid="b5823"><code>Stream</code> và <code>StreamExt</code> hiện chưa thuộc Standard Library của Rust. Tuy nhiên, nhiều crate trong hệ sinh thái Rust sử dụng các định nghĩa tương tự.</p><p data-bid="b5824">Sau khi import <code>StreamExt</code>, chúng ta có thể sử dụng các phương thức tiện ích của trait này tương tự như khi làm việc với Iterator.</p><h2 data-bid="b5825"><strong>5. Tổng kết kiến thức</strong></h2><table data-bid="b5826">
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream</td>
+<td>Chuỗi các phần tử được cung cấp theo thời gian.</td>
+</tr>
+<tr>
+<td><code>Iterator</code></td>
+<td>Cơ chế lặp đồng bộ.</td>
+</tr>
+<tr>
+<td><code>Stream</code></td>
+<td>Cơ chế lặp bất đồng bộ.</td>
+</tr>
+<tr>
+<td><code>stream_from_iter()</code></td>
+<td>Chuyển Iterator thành Stream.</td>
+</tr>
+<tr>
+<td><code>StreamExt</code></td>
+<td>Trait cung cấp các phương thức tiện ích cho Stream.</td>
+</tr>
+<tr>
+<td><code>next().await</code></td>
+<td>Chờ và lấy phần tử tiếp theo của Stream.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5827"><strong>Ý chính:</strong> Stream là dạng lặp bất đồng bộ của Iterator. Nó cho phép xử lý các phần tử xuất hiện theo thời gian và có thể kết hợp với các Future khác.</p><hr data-bid="b5828"/><h1 data-bid="b5829"><strong>Chương 17.5 – Các Trait dành cho Async</strong></h1><p data-bid="b5830">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch17-05-traits-for-async.html?utm_source=chatgpt.com">Rust Book – A Closer Look at the Traits for Async</a></p><h2 data-bid="b5831"><strong>1. Future Trait</strong></h2><p data-bid="b5832">Định nghĩa <code>Future</code>:</p><pre data-bid="b5833"><code class="language-rust">pub trait Future {
+    type Output;
+
+    fn poll(
+        self: Pin&lt;&amp;mut Self&gt;,
+        cx: &amp;mut Context&lt;'_&gt;
+    ) -&gt; Poll&lt;Self::Output&gt;;
+}
+</code></pre><ul data-bid="b5834">
+<li><code>Output</code>: Kiểu kết quả của Future.</li>
+<li><code>poll()</code>: Kiểm tra trạng thái Future.</li>
+<li><code>Poll::Ready(value)</code>: Future hoàn thành.</li>
+<li><code>Poll::Pending</code>: Future chưa hoàn thành, cần kiểm tra lại sau.</li>
+</ul><p data-bid="b5835">Khi gặp <code>.await</code>, Rust biên dịch thành code gọi <code>poll()</code>. Async Runtime chịu trách nhiệm polling các Future và tạm dừng những Future chưa sẵn sàng để xử lý Future khác.</p><h2 data-bid="b5836"><strong>2. Pin và Unpin</strong></h2><p data-bid="b5837">Khi sử dụng <code>join_all()</code> với một <code>Vec</code> chứa nhiều Future khác kiểu, cần dùng Trait Object:</p><pre data-bid="b5838"><code class="language-rust">let futures: Vec&lt;Box&lt;dyn Future&lt;Output = ()&gt;&gt;&gt; =
+    vec![
+        Box::new(tx_fut),
+        Box::new(rx_fut),
+    ];
+
+trpl::join_all(futures).await;
+</code></pre><p data-bid="b5839">Tuy nhiên, code này không biên dịch vì <code>dyn Future</code> không triển khai <code>Unpin</code>.</p><p data-bid="b5840"><strong>Nguyên nhân:</strong></p><ul data-bid="b5841">
+<li>Compiler chuyển Async Block thành State Machine.</li>
+<li>Future có thể chứa Reference trỏ đến dữ liệu bên trong chính nó (Self-referential).</li>
+<li>Nếu Future bị di chuyển trong bộ nhớ, Reference nội bộ có thể trỏ đến vị trí cũ, gây mất an toàn.</li>
+</ul><p data-bid="b5842"><strong>Pin</strong> đảm bảo giá trị được pin không bị di chuyển trong bộ nhớ.</p><pre data-bid="b5843"><code class="language-rust">Pin&lt;Box&lt;SomeType&gt;&gt;
+</code></pre><p data-bid="b5844"><code>Box</code> có thể di chuyển, nhưng dữ liệu <code>SomeType</code> mà nó trỏ đến vẫn giữ nguyên vị trí.</p><p data-bid="b5845"><strong>Unpin</strong> là Marker Trait:</p><ul data-bid="b5846">
+<li><code>Unpin</code>: Kiểu dữ liệu có thể di chuyển an toàn.</li>
+<li><code>!Unpin</code>: Kiểu dữ liệu cần giữ nguyên vị trí bộ nhớ khi được pin.</li>
+<li>Compiler tự động triển khai <code>Unpin</code> cho các kiểu mà nó xác định là an toàn.</li>
+</ul><h3 data-bid="b5847"><strong>Sửa lỗi bằng </strong><code>pin!</code></h3><pre data-bid="b5848"><code class="language-rust">use std::pin::{Pin, pin};
+
+let tx_fut = pin!(async move {
+    // ...
+});
+
+let rx_fut = pin!(async {
+    // ...
+});
+
+let futures: Vec&lt;Pin&lt;&amp;mut dyn Future&lt;Output = ()&gt;&gt;&gt; =
+    vec![tx_fut, rx_fut];
+
+trpl::join_all(futures).await;
+</code></pre><p data-bid="b5849">Sau khi pin các Future, có thể đưa chúng vào <code>Vec</code> và sử dụng <code>join_all()</code>.</p><p data-bid="b5850"><code>Pin</code> và <code>Unpin</code> chủ yếu cần thiết khi xây dựng thư viện cấp thấp hoặc Async Runtime.</p><h2 data-bid="b5851"><strong>3. Stream Trait</strong></h2><p data-bid="b5852"><code>Stream</code> tương tự Iterator bất đồng bộ. Trait này kết hợp:</p><ul data-bid="b5853">
+<li><code>Iterator</code>: Chuỗi phần tử, trả về <code>Option&lt;Item&gt;</code>.</li>
+<li><code>Future</code>: Trạng thái sẵn sàng, trả về <code>Poll&lt;Output&gt;</code>.</li>
+</ul><p data-bid="b5854">Định nghĩa <code>Stream</code>:</p><pre data-bid="b5855"><code class="language-rust">trait Stream {
+    type Item;
+
+    fn poll_next(
+        self: Pin&lt;&amp;mut Self&gt;,
+        cx: &amp;mut Context&lt;'_&gt;
+    ) -&gt; Poll&lt;Option&lt;Self::Item&gt;&gt;;
+}
+</code></pre><p data-bid="b5856">Kiểu trả về <code>Poll&lt;Option&lt;Self::Item&gt;&gt;</code> có ý nghĩa:</p><ul data-bid="b5857">
+<li><code>Poll::Pending</code>: Chưa có phần tử sẵn sàng.</li>
+<li><code>Poll::Ready(Some(item))</code>: Có phần tử tiếp theo.</li>
+<li><code>Poll::Ready(None)</code>: Stream đã kết thúc.</li>
+</ul><h2 data-bid="b5858"><strong>4. StreamExt Trait</strong></h2><p data-bid="b5859">Thay vì gọi trực tiếp <code>poll_next()</code>, có thể sử dụng <code>next()</code> thông qua <code>StreamExt</code>.</p><pre data-bid="b5860"><code class="language-rust">trait StreamExt: Stream {
+    async fn next(&amp;mut self) -&gt; Option&lt;Self::Item&gt;
+    where
+        Self: Unpin;
+
+    // Other methods...
+}
+</code></pre><ul data-bid="b5861">
+<li><code>StreamExt</code> cung cấp <code>next()</code> và các phương thức tiện ích khác.</li>
+<li><code>StreamExt</code> được tự động triển khai cho mọi kiểu triển khai <code>Stream</code>.</li>
+<li>Hai trait được tách riêng để cộng đồng có thể bổ sung phương thức tiện ích mà không ảnh hưởng đến <code>Stream</code>.</li>
+<li>Khi tự xây dựng Stream, chỉ cần triển khai <code>Stream</code>; các phương thức của <code>StreamExt</code> có thể sử dụng tự động.</li>
+</ul><p data-bid="b5862">Trong phiên bản <code>trpl</code> được tài liệu sử dụng, <code>next()</code> có dạng:</p><pre data-bid="b5863"><code class="language-rust">fn next(&amp;mut self) -&gt; Next&lt;'_, Self&gt;
+where
+    Self: Unpin;
+</code></pre><p data-bid="b5864"><code>Next</code> là một Struct triển khai <code>Future</code>, cho phép sử dụng <code>.await</code>.</p><h2 data-bid="b5865"><strong>5. Tổng kết</strong></h2><table data-bid="b5866">
+<thead>
+<tr>
+<th>Trait / Type</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Future</code></td>
+<td>Đại diện cho kết quả sẽ có trong tương lai.</td>
+</tr>
+<tr>
+<td><code>poll()</code></td>
+<td>Kiểm tra trạng thái Future.</td>
+</tr>
+<tr>
+<td><code>Poll</code></td>
+<td>Biểu thị <code>Ready</code> hoặc <code>Pending</code>.</td>
+</tr>
+<tr>
+<td><code>Pin</code></td>
+<td>Đảm bảo dữ liệu được pin không bị di chuyển.</td>
+</tr>
+<tr>
+<td><code>Unpin</code></td>
+<td>Cho phép kiểu dữ liệu di chuyển an toàn.</td>
+</tr>
+<tr>
+<td><code>Stream</code></td>
+<td>Chuỗi phần tử bất đồng bộ.</td>
+</tr>
+<tr>
+<td><code>poll_next()</code></td>
+<td>Kiểm tra phần tử tiếp theo của Stream.</td>
+</tr>
+<tr>
+<td><code>StreamExt</code></td>
+<td>Cung cấp <code>next()</code> và các phương thức tiện ích cho Stream.</td>
+</tr>
+</tbody>
+</table><p data-bid="b5867"><strong>Ý chính:</strong> <code>Future</code> sử dụng <code>poll()</code> để kiểm tra trạng thái. <code>Pin</code> và <code>Unpin</code> đảm bảo an toàn với Future có Reference nội bộ. <code>Stream</code> mở rộng ý tưởng của Future thành chuỗi phần tử bất đồng bộ.</p><hr data-bid="b5868"/><h1 data-bid="b5869"><strong>Tổng hợp: Futures, Tasks và Threads</strong></h1><p data-bid="b5870">Nguồn: <a href="https://doc.rust-lang.org/stable/book/ch17-06-futures-tasks-threads.html?utm_source=chatgpt.com">Rust Book – Putting It All Together: Futures, Tasks, and Threads</a></p><h2 data-bid="b5871"><strong>1. Ba đơn vị xử lý đồng thời</strong></h2><p data-bid="b5872">Rust cung cấp ba cấp độ xử lý đồng thời:</p><ul data-bid="b5873">
+<li><strong>Threads:</strong> Đơn vị thực thi các thao tác đồng bộ. Được hệ điều hành quản lý.</li>
+<li><strong>Tasks:</strong> Đơn vị thực thi các thao tác bất đồng bộ. Được Runtime quản lý, không cần mỗi task có một thread riêng.</li>
+<li><strong>Futures:</strong> Đơn vị đồng thời nhỏ nhất. Một Future có thể chứa nhiều Future khác.</li>
+</ul><p data-bid="b5874">Runtime (cụ thể là Executor) quản lý Tasks, còn Tasks quản lý Futures.</p><p data-bid="b5875">Tasks tương tự các thread nhẹ, nhưng có thêm khả năng chuyển đổi giữa các Future trong quá trình thực thi.</p><h2 data-bid="b5876"><strong>2. So sánh Threads và Async</strong></h2><table data-bid="b5877">
+<thead>
+<tr>
+<th>Threads</th>
+<th>Async</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Được hệ điều hành quản lý</td>
+<td>Được Runtime quản lý</td>
+</tr>
+<tr>
+<td>Mỗi thread tiêu tốn một lượng bộ nhớ nhất định</td>
+<td>Nhiều task có thể chạy mà không cần thread riêng</td>
+</tr>
+<tr>
+<td>Phù hợp với xử lý song song</td>
+<td>Phù hợp với nhiều tác vụ chờ I/O</td>
+</tr>
+<tr>
+<td>Chạy đến khi hoàn thành, không có cơ chế Future tích hợp</td>
+<td>Có thể chuyển đổi giữa các Future</td>
+</tr>
+</tbody>
+</table><p data-bid="b5878">Không có phương pháp nào luôn tốt hơn phương pháp còn lại. Việc lựa chọn phụ thuộc vào loại công việc.</p><h2 data-bid="b5879"><strong>3. Khi nào nên dùng Threads hoặc Async?</strong></h2><ul data-bid="b5880">
+<li><strong>Threads:</strong> Phù hợp với công việc có thể chia nhỏ để xử lý song song, đặc biệt là công việc nặng CPU (<em>CPU-bound</em>).</li>
+<li><strong>Async:</strong> Phù hợp với nhiều công việc đồng thời, đặc biệt là công việc chờ I/O (<em>I/O-bound</em>), chẳng hạn nhận dữ liệu từ nhiều nguồn.</li>
+</ul><p data-bid="b5881">Có thể kết hợp cả hai khi ứng dụng cần cả xử lý song song và xử lý đồng thời.</p><h2 data-bid="b5882"><strong>4. Kết hợp Threads và Async</strong></h2><p data-bid="b5883">Ví dụ dưới đây sử dụng một thread để gửi dữ liệu qua async channel, sau đó một Future nhận dữ liệu bằng <code>recv().await</code>.</p><pre data-bid="b5884"><code class="language-rust">extern crate trpl;
+
+use std::{thread, time::Duration};
+
+fn main() {
+    let (tx, mut rx) = trpl::channel();
+
+    thread::spawn(move || {
+        for i in 1..11 {
+            tx.send(i).unwrap();
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+
+    trpl::block_on(async {
+        while let Some(message) = rx.recv().await {
+            println!("{message}");
+        }
+    });
+}
+</code></pre><p data-bid="b5885"><strong>Luồng hoạt động:</strong></p><ol data-bid="b5886">
+<li>Tạo một async channel gồm sender (<code>tx</code>) và receiver (<code>rx</code>).</li>
+<li>Tạo một thread bằng <code>thread::spawn</code>, chuyển quyền sở hữu <code>tx</code> vào thread bằng <code>move</code>.</li>
+<li>Thread gửi các số từ 1 đến 10, mỗi lần cách nhau một giây.</li>
+<li><code>trpl::block_on</code> chạy Future bất đồng bộ.</li>
+<li>Future chờ nhận dữ liệu bằng <code>rx.recv().await</code> và in từng message.</li>
+</ol><p data-bid="b5887">Một ví dụ thực tế khác: sử dụng thread riêng để mã hóa video vì công việc này nặng CPU, sau đó thông báo cho giao diện người dùng khi hoàn thành thông qua async channel.</p><h2 data-bid="b5888"><strong>5. Tổng kết</strong></h2><p data-bid="b5889">Threads và Async không loại trừ lẫn nhau. Có thể kết hợp chúng để tận dụng ưu điểm của từng phương pháp:</p><ul data-bid="b5890">
+<li>Threads phù hợp với công việc nặng CPU.</li>
+<li>Async phù hợp với công việc chờ I/O.</li>
+<li>Tasks và Futures giúp quản lý các thao tác bất đồng bộ.</li>
+<li>Runtime có thể sử dụng nhiều thread và tự động phân phối Tasks giữa chúng bằng cơ chế <em>work stealing</em> để cải thiện hiệu suất.</li>
+</ul><p data-bid="b5891">Rust cung cấp các công cụ để viết chương trình đồng thời an toàn và hiệu quả, từ web server đến hệ thống nhúng. </p><p data-bid="b5892"><a href="https://www.google.com/s2/favicons?domain=https://doc.rust-lang.org\&amp;sz=32">image</a></p><p data-bid="b5893">The Rust Programming Language</p>
+</main>
+<nav class="ch-nav"><a href="16-concurrency.html">← Chương 16: Đồng thời an toàn</a><span class="sp"></span><a href="../index.html">Mục lục sách</a><span class="sp"></span><span></span></nav>
+<script src="../assets/manifest.js"></script>
+<script src="../assets/book.js"></script>
+</body>
+</html>
